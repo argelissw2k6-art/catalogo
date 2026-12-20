@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Estudio de Precios · Compras en Claro (demo)</title>
+<meta name="robots" content="noindex">
+<style>
+  :root{
+    --navy:#0F5257;
+    --navy-light:#3A7D7B;
+    --paper:#F4F1EA;
+    --paper-line:#E4DFCF;
+    --ink:#1E2A2B;
+    --slate:#5B6472;
+    --gold:#D9A441;
+    --gold-bg:#F3E7CB;
+    --brick:#8C3B2E;
+    --brick-bg:#F3E0DB;
+    --green:#33613E;
+    --green-bg:#DEEBE0;
+    --border:#CFC9B8;
+    --surface:#FFFFFF;
+    --shadow: 0 1px 3px rgba(27,42,74,0.12);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:Arial, "Segoe UI", Helvetica, sans-serif;
+    padding:0 0 4rem;
+  }
+  .topbar{
+    background:var(--navy);
+    color:#fff;
+    padding:1.1rem 1.5rem;
+    display:flex;
+    align-items:center;
+    gap:14px;
+    border-bottom:4px solid var(--gold);
+  }
+  .topbar img{height:38px;display:block;background:#fff;padding:3px;border-radius:3px;}
+  .topbar .titles h1{font-size:16px;margin:0;font-weight:bold;letter-spacing:.3px;}
+  .topbar .titles p{margin:2px 0 0;font-size:12px;color:#D7E7E5;}
+  .wrap{max-width:1180px;margin:0 auto;padding:1.6rem 1.5rem 0;}
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:4px;box-shadow:var(--shadow);margin-bottom:1.4rem;}
+  .panel h2{
+    font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--navy);
+    margin:0;padding:.85rem 1rem;border-bottom:1px solid var(--border);background:#FAF8F2;
+    border-radius:4px 4px 0 0;display:flex;justify-content:space-between;align-items:center;
+  }
+  .panel h2 .hint{font-size:10.5px;text-transform:none;font-weight:normal;color:var(--slate);letter-spacing:0;}
+  .panel-body{padding:1rem;}
+  label{display:block;font-size:11px;font-weight:bold;color:var(--slate);margin:0 0 4px;text-transform:uppercase;letter-spacing:.3px;}
+  .field{margin-bottom:.85rem;}
+  input[type=text], input[type=date], input[type=number], textarea, select{
+    width:100%;padding:7px 9px;border:1px solid var(--border);border-radius:3px;font-size:13.5px;
+    font-family:inherit;background:#fff;color:var(--ink);
+  }
+  input:focus, textarea:focus, select:focus{outline:2px solid var(--navy-light);outline-offset:1px;border-color:var(--navy-light);}
+  input[readonly]{background:#F2EEE1;cursor:not-allowed;}
+  textarea{resize:vertical;min-height:44px;}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.8rem;}
+  @media(max-width:760px){.grid2,.grid3{grid-template-columns:1fr;}}
+  .btn{
+    display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:3px;border:1px solid var(--navy);
+    background:var(--navy);color:#fff;font-size:13px;font-weight:bold;cursor:pointer;font-family:inherit;
+  }
+  .btn:hover{background:var(--navy-light);}
+  .btn.secondary{background:#fff;color:var(--navy);border:1px solid var(--border);}
+  .btn.secondary:hover{border-color:var(--navy);}
+  .btn.gold{background:var(--gold);border-color:var(--gold);}
+  .btn.gold{color:#1E2A2B;}
+  .btn.gold:hover{background:#E6B65C;}
+  .btn.danger{background:#fff;color:var(--brick);border:1px solid var(--brick-bg);padding:5px 9px;font-size:12px;}
+  .btn.danger:hover{background:var(--brick-bg);}
+  .btn.small{padding:5px 10px;font-size:12px;}
+  .btn:disabled{opacity:.5;cursor:not-allowed;}
+  .prov-card{border:1px solid var(--border);border-radius:4px;margin-bottom:.8rem;background:#FDFCF9;}
+  .prov-head{display:flex;justify-content:space-between;align-items:center;padding:.5rem .75rem;border-bottom:1px solid var(--border);background:#F2EEE1;border-radius:4px 4px 0 0;}
+  .prov-head .name{font-weight:bold;font-size:13px;color:var(--navy);}
+  .prov-body{padding:.85rem .9rem;}
+  .chk-row{display:flex;align-items:center;gap:8px;margin-top:.4rem;}
+  .chk-row input{width:auto;}
+  .chk-row label{margin:0;text-transform:none;font-weight:normal;font-size:12.5px;color:var(--ink);}
+  .item-card{border:1px solid var(--border);border-radius:4px;margin-bottom:1rem;background:#FDFCF9;}
+  .item-head{display:flex;justify-content:space-between;align-items:center;padding:.55rem .8rem;border-bottom:1px solid var(--border);background:#F2EEE1;border-radius:4px 4px 0 0;}
+  .item-head .tag{font-family:"Courier New",monospace;font-weight:bold;font-size:12.5px;color:var(--navy);}
+  .item-body{padding:.9rem;}
+  .oferta-table{width:100%;border-collapse:collapse;margin-top:.6rem;font-size:12.5px;}
+  .oferta-table th{background:var(--gold-bg);color:#5E4415;text-align:left;padding:5px 6px;font-size:11px;text-transform:uppercase;letter-spacing:.2px;border:1px solid var(--border);}
+  .oferta-table td{padding:4px 6px;border:1px solid var(--border);vertical-align:middle;}
+  .oferta-table input, .oferta-table select{padding:4px 6px;font-size:12.5px;}
+  .oferta-table .prov-col{font-weight:bold;color:var(--navy);white-space:nowrap;}
+  .badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10.5px;font-weight:bold;}
+  .badge.win{background:var(--green-bg);color:var(--green);}
+  .badge.warn{background:var(--brick-bg);color:var(--brick);}
+  .toolbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:1rem;}
+  .empty-note{font-size:12.5px;color:var(--slate);padding:.6rem 0;}
+  .tabs{display:flex;gap:4px;padding:.7rem 1rem 0;flex-wrap:wrap;}
+  .tab-btn{padding:7px 13px;border:1px solid var(--border);border-bottom:none;background:#F2EEE1;color:var(--slate);
+    font-size:12px;font-weight:bold;cursor:pointer;border-radius:4px 4px 0 0;font-family:inherit;}
+  .tab-btn.active{background:#fff;color:var(--navy);border-color:var(--navy);}
+  .tab-panel{display:none;padding:1rem;overflow-x:auto;}
+  .tab-panel.active{display:block;}
+  .report-table{border-collapse:collapse;width:100%;font-size:11.5px;min-width:640px;}
+  .report-table th,.report-table td{border:1px solid #444;padding:4px 6px;}
+  .report-table th{background:#EDEDED;text-align:center;}
+  .report-table td.num{text-align:right;font-family:"Courier New",monospace;}
+  .report-table td.center{text-align:center;}
+  .report-title{font-weight:bold;font-size:13px;color:var(--navy);margin:0 0 .5rem;}
+  .report-meta{font-size:12px;margin:1px 0;}
+  .total-bar{
+    position:sticky;bottom:0;background:var(--navy);color:#fff;padding:.9rem 1.3rem;border-radius:4px;
+    display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:1rem;
+  }
+  .total-bar .amt{font-size:20px;font-weight:bold;}
+  .total-bar .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:#D7E7E5;}
+  .status-toast{position:fixed;bottom:20px;right:20px;background:var(--navy);color:#fff;padding:10px 16px;border-radius:4px;font-size:13px;box-shadow:var(--shadow);z-index:50;transition:opacity .3s;}
+  .status-toast.err{background:var(--brick);}
+  .footer-note{max-width:1180px;margin:1.2rem auto 0;padding:0 1.5rem;font-size:11px;color:var(--slate);}
+  .import-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:.8rem 1rem;background:#F2EEE1;border:1px dashed var(--border);border-radius:4px;margin:0 1rem 1rem;}
+  .import-row p{margin:0;font-size:12px;color:var(--slate);}
+  .var-pos{color:var(--brick);font-weight:bold;}
+  .var-neg{color:var(--green);font-weight:bold;}
+</style>
+<style>
+  .cc-demo-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#0F5257;color:#fff;
+    padding:8px 18px;font:13px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;border-bottom:3px solid #D9A441;position:relative;z-index:20}
+  .cc-demo-bar a.cc-brand{color:#fff;font-weight:700;text-decoration:none;letter-spacing:.03em;text-transform:uppercase;font-size:12px;
+    border-left:3px solid #D9A441;padding-left:8px}
+  .cc-demo-bar a.cc-brand:hover{text-decoration:underline}
+  .cc-demo-bar .cc-txt{flex:1;min-width:220px;opacity:.92}
+  .cc-demo-bar button{font:inherit;font-weight:700;background:#D9A441;color:#1E2A2B;border:none;border-radius:6px;padding:7px 14px;cursor:pointer}
+  .cc-demo-bar button:hover{background:#E6B65C}
+  @media print{.cc-demo-bar{display:none!important}}
+</style>
+<script src="../../datos/institucion.js"></script>
+<script>/* si el archivo se abre suelto, sin la carpeta datos/ */
+window.DEMO_INSTITUCION = window.DEMO_INSTITUCION || {"catalogo": {"nombre": "Compras en Claro"}, "institucion": {"nombre": "Instituto Nacional de Servicios Públicos Integrados", "siglas": "INSEPI", "direccion": "Av. Los Próceres Imaginarios núm. 100, Santo Domingo", "telefono": "809-000-0000", "correoCompras": "compras@insepi.demo", "web": "www.insepi.demo", "unidadCompras": "Departamento de Compras y Contrataciones"}};</script>
+</head>
+<body>
+<div class="cc-demo-bar" role="note"><a class="cc-brand" href="../../" title="Volver al catálogo">← Compras en Claro</a><span class="cc-txt">Demostración con datos ficticios del <b>INSEPI</b>. El ejemplo trae cinco ítems con precio histórico, de mercado y ofertado.</span><button type="button" id="cc-ejemplo">Cargar ejemplo</button></div>
+<div class="topbar">
+  <img id="logo-top" src="" alt="Logo del INSEPI (institución ficticia)">
+  <div class="titles">
+    <h1>Generador de Estudio de Precios</h1>
+    <p>Compara precio histórico, de mercado y ofertado, calcula la variación y el monto adjudicado · exporta a Excel (.xlsx)</p>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <div class="panel">
+    <h2>Datos del proceso</h2>
+    <div class="panel-body">
+      <div class="grid2">
+        <div class="field">
+          <label for="p-fecha">Fecha</label>
+          <input type="date" id="p-fecha">
+        </div>
+        <div class="field">
+          <label for="p-proceso">Proceso</label>
+          <input type="text" id="p-proceso" placeholder="INSEPI-CCC-CP-2026-0002">
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label for="p-preparadonombre">Preparado por (nombre)</label>
+          <input type="text" id="p-preparadonombre" placeholder="Nombre del analista">
+        </div>
+        <div class="field">
+          <label for="p-preparadocargo">Cargo</label>
+          <input type="text" id="p-preparadocargo" placeholder="Analista">
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label for="p-revisadonombre">Revisado por (nombre)</label>
+          <input type="text" id="p-revisadonombre" placeholder="Nombre de quien revisa">
+        </div>
+        <div class="field">
+          <label for="p-revisadocargo">Cargo</label>
+          <input type="text" id="p-revisadocargo" placeholder="Encargado de Compras y Contrataciones">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Ítems del estudio de precios</h2>
+    <div class="import-row">
+      <button type="button" class="btn secondary small" id="btn-import-items">Importar ítems desde Solicitud (JSON)</button>
+      <input type="file" id="file-import-items" accept="application/json,.json" style="display:none;">
+      <p>Sube el archivo .json exportado desde el Generador de Solicitud de Compra para traer los artículos sin volver a digitarlos.</p>
+    </div>
+    <div class="panel-body" id="items-container"></div>
+    <div class="panel-body" style="padding-top:0;">
+      <button type="button" class="btn secondary" id="btn-add-item">+ Agregar ítem</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Vista previa</h2>
+    <div id="report-panel" style="padding:1rem;overflow-x:auto;"></div>
+  </div>
+
+  <div class="total-bar">
+    <div>
+      <div class="lbl">Monto total adjudicado</div>
+      <div class="amt" id="total-adjudicado">RD$ 0.00</div>
+    </div>
+    <button type="button" class="btn gold" id="btn-download">Descargar Excel (.xlsx)</button>
+  </div>
+
+</div>
+
+<p class="footer-note">Los datos se guardan solo en tu navegador mientras trabajas en esta página.</p>
+
+<script id="logo-data" type="text/plain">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</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<script>
+(function(){
+  'use strict';
+  var LOGO_B64 = document.getElementById('logo-data').textContent.trim();
+  document.getElementById('logo-top').src = "data:image/png;base64," + LOGO_B64;
+
+  // ---------- state ----------
+  var state = {
+    proceso: { fecha:'', proceso:'', preparadoNombre:'', preparadoCargo:'', revisadoNombre:'', revisadoCargo:'' },
+    items: []
+  };
+
+  // ---------- utilidades ----------
+  function uid(){ return 'id' + Math.random().toString(36).slice(2,10); }
+  function round2(n){ return Math.round((Number(n)||0)*100)/100; }
+  function fmtMoney(n){ n = Number(n)||0; return 'RD$ ' + n.toLocaleString('es-DO',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+  function fmtNum(n){ n = Number(n)||0; return n.toLocaleString('es-DO',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+  function fmtPct(n){ if(n===null||n===undefined||isNaN(n)) return ''; return (n*100).toLocaleString('es-DO',{minimumFractionDigits:2,maximumFractionDigits:2}) + '%'; }
+  function escapeHtml(str){
+    return String(str==null?'':str).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function fmtFechaDisplay(iso){
+    if(!iso) return '';
+    var parts = iso.split('-');
+    if(parts.length!==3) return iso;
+    return parts[2] + '/' + parts[1] + '/' + parts[0];
+  }
+  function showStatus(msg, ok){
+    var el = document.createElement('div');
+    el.className = 'status-toast' + (ok?'':' err');
+    el.textContent = msg;
+    document.body.appendChild(el);
+    setTimeout(function(){ el.style.opacity='0'; setTimeout(function(){ el.remove(); }, 300); }, 2600);
+  }
+
+  // ---------- modelo de datos ----------
+  function nuevoItem(){
+    return {
+      id: uid(), codigo:'', descripcion:'', oferenteAdjudicado:'', cantidadSolicitada:1,
+      precioHistorico:0, precioMercado:0, precioOfertado:0, cantidadAdjudicada:1, observaciones:''
+    };
+  }
+
+  // ---------- cálculos ----------
+  function porcentajeVariacion(item){
+    var h = Number(item.precioHistorico)||0;
+    var o = Number(item.precioOfertado)||0;
+    if(!h) return null; // IFERROR -> vacío si no hay precio histórico
+    return (o - h) / h;
+  }
+  function totalAdjudicadoItem(item){
+    return (Number(item.cantidadAdjudicada)||0) * (Number(item.precioOfertado)||0);
+  }
+  function montoTotalAdjudicado(){
+    return state.items.reduce(function(s,item){ return s + totalAdjudicadoItem(item); }, 0);
+  }
+  function fraseFirma(){
+    var partes = [];
+    if(state.proceso.preparadoNombre){
+      partes.push('Preparado por ' + state.proceso.preparadoNombre + (state.proceso.preparadoCargo ? ', ' + state.proceso.preparadoCargo : ''));
+    }
+    if(state.proceso.revisadoNombre){
+      partes.push('revisado por ' + state.proceso.revisadoNombre + (state.proceso.revisadoCargo ? ', ' + state.proceso.revisadoCargo : ''));
+    }
+    return partes.join(' y ');
+  }
+
+  // ---------- render: items ----------
+  function renderItems(){
+    var wrap = document.getElementById('items-container');
+    wrap.innerHTML = '';
+    if(!state.items.length){
+      wrap.innerHTML = '<div class="empty-note">Agrega ítems manualmente o impórtalos desde una Solicitud de Compra (JSON).</div>';
+    } else {
+      state.items.forEach(function(item, idx){ wrap.appendChild(renderItemCard(item, idx)); });
+    }
+    renderReportPanel();
+    updateTotalBar();
+  }
+
+  function renderItemCard(item, idx){
+    var card = document.createElement('div');
+    card.className = 'item-card';
+    var head = document.createElement('div');
+    head.className = 'item-head';
+    head.innerHTML = '<span class="tag">Ítem ' + (idx+1) + '</span>';
+    var delBtn = document.createElement('button');
+    delBtn.type='button'; delBtn.className='btn danger'; delBtn.textContent='Eliminar';
+    delBtn.onclick = function(){
+      state.items = state.items.filter(function(x){return x.id!==item.id;});
+      renderItems();
+    };
+    head.appendChild(delBtn);
+    card.appendChild(head);
+
+    var body = document.createElement('div');
+    body.className = 'item-body';
+
+    function campo(label, field, type, placeholder){
+      var val = item[field];
+      return '<div class="field" style="margin-bottom:0;"><label>'+label+'</label>' +
+        '<input type="'+type+'" data-field="'+field+'" value="'+ (type==='text' ? escapeHtml(val) : val) +'" placeholder="'+(placeholder||'')+'"'+(type==='number'?' step="0.01" min="0"':'')+'></div>';
+    }
+
+    body.innerHTML =
+      '<div class="grid3">' +
+        campo('Código','codigo','text','80141607') +
+        campo('Descripción','descripcion','text','Descripción del bien/servicio') +
+        campo('Oferente adjudicado','oferenteAdjudicado','text','Razón social, S.R.L.') +
+      '</div>' +
+      '<div class="grid3" style="margin-top:.6rem;">' +
+        campo('Cantidad solicitada','cantidadSolicitada','number') +
+        campo('Precio histórico','precioHistorico','number') +
+        campo('Precio mercado','precioMercado','number') +
+      '</div>' +
+      '<div class="grid3" style="margin-top:.6rem;">' +
+        campo('Precio ofertado','precioOfertado','number') +
+        campo('Cantidad adjudicada','cantidadAdjudicada','number') +
+        '<div class="field" style="margin-bottom:0;"><label>Observaciones</label>' +
+          '<input type="text" data-field="observaciones" value="'+escapeHtml(item.observaciones)+'" placeholder="(Indicar observaciones)"></div>' +
+      '</div>' +
+      '<div class="grid2" style="margin-top:.7rem;">' +
+        '<div class="field" style="margin-bottom:0;"><label>% de Variación (calculado)</label>' +
+          '<input type="text" data-role="pctvar" value="" readonly></div>' +
+        '<div class="field" style="margin-bottom:0;"><label>Total adjudicado (calculado)</label>' +
+          '<input type="text" data-role="totaladj" value="" readonly></div>' +
+      '</div>';
+
+    function refrescarCalculados(){
+      var pct = porcentajeVariacion(item);
+      body.querySelector('[data-role="pctvar"]').value = pct===null ? '—' : fmtPct(pct);
+      body.querySelector('[data-role="totaladj"]').value = fmtMoney(totalAdjudicadoItem(item));
+    }
+    refrescarCalculados();
+
+    body.querySelectorAll('input[data-field]').forEach(function(el){
+      var f = el.getAttribute('data-field');
+      var esNumero = (f==='cantidadSolicitada'||f==='precioHistorico'||f==='precioMercado'||f==='precioOfertado'||f==='cantidadAdjudicada');
+      el.addEventListener('input', function(){
+        item[f] = esNumero ? (Number(el.value)||0) : el.value;
+        refrescarCalculados();
+        renderReportPanel();
+        updateTotalBar();
+      });
+    });
+
+    card.appendChild(body);
+    return card;
+  }
+
+  // ---------- importar ítems desde Solicitud de Compra (JSON) ----------
+  function importarItemsJson(file){
+    var reader = new FileReader();
+    reader.onload = function(e){
+      try{
+        var data = JSON.parse(e.target.result);
+        var lista = Array.isArray(data) ? data : data.items;
+        if(!Array.isArray(lista) || !lista.length) throw new Error('el archivo no contiene ítems reconocibles');
+        var agregados = 0;
+        lista.forEach(function(it){
+          var item = nuevoItem();
+          item.codigo = it.codigoItem || it.codigo || '';
+          item.descripcion = it.descripcion || it.descArticulo || '';
+          item.cantidadSolicitada = Number(it.cantidad)||1;
+          item.cantidadAdjudicada = Number(it.cantidad)||1;
+          state.items.push(item);
+          agregados++;
+        });
+        if(!Array.isArray(data)){
+          if(data.expediente && !state.proceso.proceso){ state.proceso.proceso = data.expediente; document.getElementById('p-proceso').value = data.expediente; }
+          if(data.fecha && !state.proceso.fecha){ state.proceso.fecha = data.fecha; document.getElementById('p-fecha').value = data.fecha; }
+        }
+        renderItems();
+        showStatus(agregados + ' ítem(s) importado(s) desde la Solicitud de Compra.', true);
+      } catch(err){
+        showStatus('No se pudo leer el archivo JSON (' + err.message + ').', false);
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  // ---------- vista previa ----------
+  function renderReportPanel(){
+    var wrap = document.getElementById('report-panel');
+    if(!state.items.length){
+      wrap.innerHTML = '<div class="empty-note">Agrega ítems para ver la vista previa.</div>';
+      return;
+    }
+    var head = '<tr><th>Ítem</th><th>Código</th><th>Descripción</th><th>Oferente adjudicado</th><th>Cant.</th><th>Precio Hist.</th><th>Precio Merc.</th><th>Precio Ofer.</th><th>% Variación</th><th>Cant. Adj.</th><th>Total Adj.</th><th>Observaciones</th></tr>';
+    var rows = state.items.map(function(item, idx){
+      var pct = porcentajeVariacion(item);
+      var pctClass = pct===null ? '' : (pct>0 ? 'var-pos' : (pct<0 ? 'var-neg' : ''));
+      return '<tr>' +
+        '<td class="center">'+(idx+1)+'</td>' +
+        '<td class="center">'+escapeHtml(item.codigo)+'</td>' +
+        '<td>'+escapeHtml(item.descripcion)+'</td>' +
+        '<td>'+escapeHtml(item.oferenteAdjudicado)+'</td>' +
+        '<td class="center">'+item.cantidadSolicitada+'</td>' +
+        '<td class="num">'+fmtNum(item.precioHistorico)+'</td>' +
+        '<td class="num">'+fmtNum(item.precioMercado)+'</td>' +
+        '<td class="num">'+fmtNum(item.precioOfertado)+'</td>' +
+        '<td class="center '+pctClass+'">'+(pct===null?'—':fmtPct(pct))+'</td>' +
+        '<td class="center">'+item.cantidadAdjudicada+'</td>' +
+        '<td class="num">'+fmtNum(totalAdjudicadoItem(item))+'</td>' +
+        '<td style="font-size:10.5px;">'+escapeHtml(item.observaciones)+'</td>' +
+      '</tr>';
+    }).join('');
+    var totalRow = '<tr><td colspan="10" style="text-align:right;font-weight:bold;">Monto total adjudicado</td><td class="num" style="font-weight:bold;">'+fmtNum(montoTotalAdjudicado())+'</td><td></td></tr>';
+
+    wrap.innerHTML =
+      '<div class="report-title">ESTUDIO DE PRECIOS</div>' +
+      '<div class="report-meta"><b>Fecha:</b> '+escapeHtml(fmtFechaDisplay(state.proceso.fecha))+' &nbsp; <b>Proceso:</b> '+escapeHtml(state.proceso.proceso)+'</div>' +
+      '<table class="report-table" style="margin-top:.6rem;"><thead>'+head+'</thead><tbody>'+rows+totalRow+'</tbody></table>' +
+      (fraseFirma() ? '<div class="report-meta" style="margin-top:.7rem;">'+escapeHtml(fraseFirma())+'</div>' : '');
+  }
+
+  function updateTotalBar(){
+    document.getElementById('total-adjudicado').textContent = fmtMoney(montoTotalAdjudicado());
+  }
+
+  // ---------- proceso field bindings ----------
+  function bindProcesoFields(){
+    var map = {
+      'p-fecha':'fecha', 'p-proceso':'proceso', 'p-preparadonombre':'preparadoNombre', 'p-preparadocargo':'preparadoCargo',
+      'p-revisadonombre':'revisadoNombre', 'p-revisadocargo':'revisadoCargo'
+    };
+    Object.keys(map).forEach(function(id){
+      var el = document.getElementById(id);
+      el.addEventListener('input', function(){
+        state.proceso[map[id]] = el.value;
+        renderReportPanel();
+      });
+    });
+  }
+
+  // ---------- exportación a Excel (con formato, usando ExcelJS) ----------
+  function colLetter(n){
+    var s = '';
+    while(n>0){
+      var m = (n-1)%26;
+      s = String.fromCharCode(65+m) + s;
+      n = Math.floor((n-1)/26);
+    }
+    return s;
+  }
+  var FUENTE = 'Times New Roman';
+  var COLOR_HEADER_FILL = 'FFDEEAF6';
+  var THIN = {style:'thin', color:{argb:'FF808080'}};
+  var BORDE_FINO = { top:THIN, bottom:THIN, left:THIN, right:THIN };
+
+  function styleTitleCell(cell, size){
+    cell.font = { name:FUENTE, size:size||14, bold:true };
+    cell.alignment = { horizontal:'center', vertical:'middle' };
+  }
+  function styleHeaderCell(cell){
+    cell.font = { name:FUENTE, size:11, bold:true };
+    cell.fill = { type:'pattern', pattern:'solid', fgColor:{argb:COLOR_HEADER_FILL} };
+    cell.alignment = { horizontal:'center', vertical:'middle', wrapText:true };
+    cell.border = BORDE_FINO;
+  }
+  function styleDataCell(cell, opts){
+    opts = opts || {};
+    cell.font = { name:FUENTE, size:10.5, bold: !!opts.bold, color: opts.color?{argb:opts.color}:undefined };
+    cell.alignment = { horizontal: opts.align||'left', vertical:'middle', wrapText: !!opts.wrap };
+    cell.border = BORDE_FINO;
+    if(opts.numFmt) cell.numFmt = opts.numFmt;
+    if(opts.fill) cell.fill = { type:'pattern', pattern:'solid', fgColor:{argb:opts.fill} };
+  }
+  var MONEY_FMT = '#,##0.00';
+  var PCT_FMT = '0.00%';
+
+  function colNum(letter){
+    var n = 0;
+    for(var i=0;i<letter.length;i++){ n = n*26 + (letter.charCodeAt(i)-64); }
+    return n;
+  }
+  function addLogoHeader(ws, wb, pageLabel, lastCol){
+    var totalCols = colNum(lastCol);
+    var imgId = wb.addImage({ base64: 'data:image/png;base64,'+LOGO_B64, extension:'png' });
+    ws.addImage(imgId, { tl:{ col:0.15, row:0.15 }, ext:{ width:150, height:36 } });
+    ws.getRow(1).height = 24;
+    ws.getRow(2).height = 24;
+
+    var textStartCol = 3;
+    var textEndCol = Math.max(textStartCol+2, Math.floor(totalCols*0.55));
+    var pageStartCol = Math.min(textEndCol+1, totalCols);
+
+    ws.mergeCells(colLetter(textStartCol)+'1:'+colLetter(textEndCol)+'2');
+    var titleCell = ws.getCell(colLetter(textStartCol)+'1');
+    var INST = (window.DEMO_INSTITUCION || {}).institucion || {};
+    titleCell.value = String(INST.nombre || 'Institución ficticia').toLocaleUpperCase('es') + '\n' + (INST.unidadCompras || 'Departamento de Compras y Contrataciones');
+    titleCell.font = { name:FUENTE, size:11, bold:true };
+    titleCell.alignment = { horizontal:'center', vertical:'middle', wrapText:true };
+
+    if(pageStartCol > textEndCol){
+      ws.mergeCells(colLetter(pageStartCol)+'1:'+colLetter(totalCols)+'1');
+      var pageCell = ws.getCell(colLetter(pageStartCol)+'1');
+      pageCell.value = pageLabel;
+      pageCell.font = { name:FUENTE, size:9, italic:true };
+      pageCell.alignment = { horizontal:'right', vertical:'middle' };
+    }
+    return 4;
+  }
+
+  function buildEstudioSheet(wb){
+    var ws = wb.addWorksheet('Estudio de precios');
+    ws.views = [{ showGridLines:false }];
+    var lastCol = 'L';
+    var r = addLogoHeader(ws, wb, 'Página 1 de 1', lastCol);
+
+    ws.mergeCells('A'+r+':'+lastCol+r);
+    ws.getCell('A'+r).value = 'ESTUDIO DE PRECIOS';
+    styleTitleCell(ws.getCell('A'+r), 14);
+    r += 2;
+
+    ws.getCell('A'+r).value = 'FECHA'; styleDataCell(ws.getCell('A'+r), {bold:true, fill:COLOR_HEADER_FILL});
+    ws.getCell('B'+r).value = fmtFechaDisplay(state.proceso.fecha); styleDataCell(ws.getCell('B'+r), {fill:COLOR_HEADER_FILL});
+    ws.getCell('D'+r).value = 'PROCESO'; styleDataCell(ws.getCell('D'+r), {bold:true, fill:COLOR_HEADER_FILL});
+    ws.mergeCells('E'+r+':'+lastCol+r);
+    ws.getCell('E'+r).value = state.proceso.proceso; styleDataCell(ws.getCell('E'+r), {fill:COLOR_HEADER_FILL});
+    r += 2;
+
+    var headers = ['Ítem','Código','Descripción del Bien, Servicio u Obra','Oferente adjudicado','Cantidad Solicitada','Precio Histórico','Precio Mercado','Precio Ofertado','Porcentaje de Variación','Cantidad Adjudicada','Total Adjudicado ($)','Observaciones'];
+    headers.forEach(function(h,i){ var cell = ws.getCell(colLetter(i+1)+r); cell.value = h; styleHeaderCell(cell); });
+    r++;
+
+    state.items.forEach(function(item){
+      var pct = porcentajeVariacion(item);
+      var vals = [
+        state.items.indexOf(item)+1, item.codigo, item.descripcion, item.oferenteAdjudicado, item.cantidadSolicitada,
+        round2(item.precioHistorico), round2(item.precioMercado), round2(item.precioOfertado),
+        pct===null ? '' : round2(pct*10000)/10000, item.cantidadAdjudicada, round2(totalAdjudicadoItem(item)), item.observaciones
+      ];
+      vals.forEach(function(v,i){
+        var cell = ws.getCell(colLetter(i+1)+r);
+        cell.value = v;
+        var opts = { align: (i===2||i===3||i===11) ? 'left' : 'center', wrap: (i===2||i===11) };
+        if(i>=5 && i<=7 || i===10){ opts.numFmt = MONEY_FMT; opts.align='right'; }
+        if(i===8){ opts.numFmt = PCT_FMT; opts.color = (typeof v==='number' && v<0) ? 'FF33613E' : (typeof v==='number' && v>0 ? 'FF8C3B2E' : null); opts.bold = true; }
+        if(i===10){ opts.bold = true; }
+        styleDataCell(cell, opts);
+      });
+      r++;
+    });
+
+    ws.mergeCells('A'+r+':J'+r);
+    ws.getCell('A'+r).value = 'Monto total adjudicado'; styleDataCell(ws.getCell('A'+r), {bold:true, align:'right'});
+    ws.getCell('K'+r).value = round2(montoTotalAdjudicado()); styleDataCell(ws.getCell('K'+r), {bold:true, align:'right', numFmt:MONEY_FMT, fill:'FFDEEBE0'});
+    r += 2;
+
+    if(fraseFirma()){
+      ws.mergeCells('A'+r+':'+lastCol+r);
+      ws.getCell('A'+r).value = fraseFirma();
+      styleDataCell(ws.getCell('A'+r), {});
+    }
+
+    ws.getColumn(1).width = 7;
+    ws.getColumn(2).width = 12;
+    ws.getColumn(3).width = 30;
+    ws.getColumn(4).width = 22;
+    ws.getColumn(5).width = 10;
+    ws.getColumn(6).width = 13;
+    ws.getColumn(7).width = 13;
+    ws.getColumn(8).width = 13;
+    ws.getColumn(9).width = 12;
+    ws.getColumn(10).width = 11;
+    ws.getColumn(11).width = 15;
+    ws.getColumn(12).width = 28;
+  }
+
+  function downloadExcel(){
+    if(!state.items.length){
+      showStatus('Agrega al menos un ítem antes de descargar.', false);
+      return;
+    }
+    var wb = new ExcelJS.Workbook();
+    buildEstudioSheet(wb);
+
+    wb.xlsx.writeBuffer().then(function(buffer){
+      var blob = new Blob([buffer], { type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      var nombre = 'Estudio_Precios_DEMO_' + (state.proceso.proceso||'proceso').replace(/[^a-zA-Z0-9_\-]+/g,'_') + '.xlsx';
+      a.href = url; a.download = nombre;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+      showStatus('Excel descargado: ' + nombre, true);
+    }).catch(function(err){
+      showStatus('Error al generar el Excel: ' + err.message, false);
+    });
+  }
+
+  // ---------- init ----------
+  function init(){
+    bindProcesoFields();
+    document.getElementById('btn-add-item').addEventListener('click', function(){
+      state.items.push(nuevoItem());
+      renderItems();
+    });
+    document.getElementById('btn-download').addEventListener('click', downloadExcel);
+    document.getElementById('btn-import-items').addEventListener('click', function(){
+      document.getElementById('file-import-items').click();
+    });
+    document.getElementById('file-import-items').addEventListener('change', function(e){
+      if(e.target.files && e.target.files[0]){
+        importarItemsJson(e.target.files[0]);
+        e.target.value = '';
+      }
+    });
+
+    var today = new Date();
+    state.proceso.fecha = today.toISOString().slice(0,10);
+    document.getElementById('p-fecha').value = state.proceso.fecha;
+
+    state.items.push(nuevoItem());
+    renderItems();
+  }
+
+
+  // ---------- ejemplo de 1 clic (demo, datos ficticios del INSEPI) ----------
+  function cargarEjemplo(){
+    var D = window.DEMO_INSTITUCION || {}, com = D.comite || [], prov = (D.proveedores || []).map(function(p){ return p.nombre; });
+    var enc = com.filter(function(c){ return /Encargado de Compras/i.test(c.rol); })[0] || {};
+    var daf = com.filter(function(c){ return /Administrativo Financiero/i.test(c.rol); })[0] || {};
+    var P = function(i, alt){ return prov[i] || alt; };
+    state.proceso = {
+      fecha: new Date().toISOString().slice(0,10), proceso: 'INSEPI-CCC-CP-2026-0002',
+      preparadoNombre: ((enc.titulo ? enc.titulo + ' ' : '') + (enc.nombre || 'Analista de compras')), preparadoCargo: enc.rol || 'Encargado de Compras y Contrataciones',
+      revisadoNombre: ((daf.titulo ? daf.titulo + ' ' : '') + (daf.nombre || 'Director Administrativo')), revisadoCargo: daf.rol || 'Director Administrativo Financiero'
+    };
+    var m = {'p-fecha':'fecha','p-proceso':'proceso','p-preparadonombre':'preparadoNombre','p-preparadocargo':'preparadoCargo','p-revisadonombre':'revisadoNombre','p-revisadocargo':'revisadoCargo'};
+    Object.keys(m).forEach(function(id){ document.getElementById(id).value = state.proceso[m[id]]; });
+    var filas = [
+      ['43211507','Computadora de escritorio, 16 GB RAM, SSD 512 GB', P(1,'Proveedor B'), 20, 48500, 51200, 46900, 20, 'Precio ofertado por debajo del histórico.'],
+      ['43211902','Monitor LED de 24 pulgadas', P(1,'Proveedor B'), 20, 9800, 10450, 10900, 20, 'Sobre el histórico, pero cerca del precio de mercado.'],
+      ['43212105','Impresora multifuncional láser monocromática', P(3,'Proveedor D'), 4, 23750, 25900, 27980, 4, 'Supera el histórico: justificar con el precio de mercado.'],
+      ['44121701','Bolígrafos azules (caja de 12)', P(0,'Proveedor A'), 60, 210, 245, 198, 60, ''],
+      ['14111507','Papel bond 8½ x 11, 20 lb (resma)', P(0,'Proveedor A'), 150, 285, 310, 279, 150, '']
+    ];
+    state.items = filas.map(function(f){
+      var it = nuevoItem();
+      it.codigo=f[0]; it.descripcion=f[1]; it.oferenteAdjudicado=f[2]; it.cantidadSolicitada=f[3];
+      it.precioHistorico=f[4]; it.precioMercado=f[5]; it.precioOfertado=f[6]; it.cantidadAdjudicada=f[7]; it.observaciones=f[8];
+      return it;
+    });
+    renderItems();
+    showStatus('Ejemplo cargado: 5 ítems del proceso ficticio INSEPI-CCC-CP-2026-0002. Prueba «Descargar Excel».', true);
+  }
+  document.getElementById('cc-ejemplo').addEventListener('click', cargarEjemplo);
+
+  init();
+
+})();
+</script>
+</body>
+</html>

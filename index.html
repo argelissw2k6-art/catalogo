@@ -26,6 +26,12 @@
   .card h3 { font-size:1rem; margin:0 0 6px; }
   .card p { color:var(--muted); font-size:.9rem; margin:0 0 12px; flex:1; }
   .badge { align-self:flex-start; font-size:.75rem; padding:2px 8px; border-radius:999px; border:1px solid var(--line); color:var(--muted); }
+  .badge.lista { border-color:var(--accent); color:var(--accent); font-weight:600; }
+  .card.disponible { border-color:var(--accent); box-shadow:0 1px 0 var(--line); }
+  .card .pie-card { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+  .card a.abrir { background:var(--accent); color:#fff; text-decoration:none; font-weight:600; font-size:.85rem; padding:6px 12px; border-radius:6px; }
+  .card a.abrir:hover { opacity:.9; }
+  @media (prefers-color-scheme: dark) { .card a.abrir { color:#0E1516; } }
   footer { padding-top:24px; padding-bottom:48px; color:var(--muted); font-size:.85rem; border-top:1px solid var(--line); }
 </style>
 </head>
@@ -34,7 +40,7 @@
     <p class="brand">Compras en Claro</p>
     <h1>Catálogo de herramientas de compras públicas</h1>
     <p>Herramientas para preparar, convertir y verificar la documentación de los procesos de compras. Cada una se abre en el navegador y se prueba con datos de ejemplo.</p>
-    <div class="notice">Entorno de demostración. Todos los datos son ficticios y corresponden a una institución inventada, el Instituto Nacional de Servicios Públicos Integrados (INSEPI). Las herramientas se irán habilitando una a una.</div>
+    <div class="notice">Entorno de demostración. Todos los datos son ficticios y corresponden a una institución inventada, el Instituto Nacional de Servicios Públicos Integrados (INSEPI). Las herramientas se van habilitando una a una: las que dicen «Demo disponible» ya se pueden abrir y probar con un ejemplo de un clic.</div>
     <nav>
       <a href="#generador">Generadores</a>
       <a href="#convertidor">Convertidores</a>
@@ -61,10 +67,10 @@
           <p>Orden del día en Word, con portada, tabla de etapas e hipervínculos.</p>
           <span class="badge">Próximamente</span>
         </article>
-        <article class="card" data-cat="generador">
+        <article class="card disponible" data-cat="generador">
           <h3>Generador de Fichas Técnicas</h3>
-          <p>Ficha técnica o pliego de condiciones según la modalidad.</p>
-          <span class="badge">Próximamente</span>
+          <p>Ficha técnica de comparación de precios en Word, a partir de los insumos del proceso. La demo trae el modelo de bienes.</p>
+          <div class="pie-card"><span class="badge lista">Demo disponible</span><a class="abrir" href="herramientas/generador-fichas-tecnicas/">Abrir demo</a></div>
         </article>
         <article class="card" data-cat="generador">
           <h3>Generador de Fichas de Compra Menor</h3>
@@ -111,10 +117,10 @@
           <p>Solicitud de compras lista para tramitar.</p>
           <span class="badge">Próximamente</span>
         </article>
-        <article class="card" data-cat="generador">
+        <article class="card disponible" data-cat="generador">
           <h3>Análisis y Estudios de Precios</h3>
-          <p>Análisis y estudio de precios de mercado.</p>
-          <span class="badge">Próximamente</span>
+          <p>Compara precio histórico, de mercado y ofertado por ítem, calcula la variación y exporta el estudio a Excel.</p>
+          <div class="pie-card"><span class="badge lista">Demo disponible</span><a class="abrir" href="herramientas/analisis-estudios-precios/">Abrir demo</a></div>
         </article>
       </div>
     </section>
@@ -157,6 +163,11 @@
           <p>Qué registrar al aprobarse una versión nueva del plan anual de compras.</p>
           <span class="badge">Próximamente</span>
         </article>
+        <article class="card disponible" data-cat="convertidor">
+          <h3>Consolidador de PDF del Expediente</h3>
+          <p>Une en un solo PDF los documentos de una carpeta, en el orden de su número, omite los editables y folia cada página.</p>
+          <div class="pie-card"><span class="badge lista">Demo disponible</span><a class="abrir" href="herramientas/consolidador-pdf/">Abrir demo</a></div>
+        </article>
         <article class="card" data-cat="convertidor">
           <h3>Consolidador de Imputación del Plan de Compras</h3>
           <p>Certificaciones y análisis económico a montos adjudicados, liberados y por cuenta.</p>
@@ -183,25 +194,25 @@
           <p>Revisa el expediente de entrada antes de redactar el acta.</p>
           <span class="badge">Próximamente</span>
         </article>
-        <article class="card" data-cat="verificador">
+        <article class="card disponible" data-cat="verificador">
           <h3>Detector de Fraccionamiento</h3>
-          <p>Evalúa una solicitud contra la base de solicitudes antes de registrarla.</p>
-          <span class="badge">Próximamente</span>
+          <p>Evalúa una solicitud contra la base de solicitudes antes de registrarla: acumula por rubro y avisa si exige una modalidad mayor.</p>
+          <div class="pie-card"><span class="badge lista">Demo disponible</span><a class="abrir" href="herramientas/detector-fraccionamiento/">Abrir demo</a></div>
         </article>
-        <article class="card" data-cat="verificador">
+        <article class="card disponible" data-cat="verificador">
           <h3>Analizador de Credenciales y Ofertas Técnicas</h3>
-          <p>Análisis de compras menores, con precarga y verificación por IA.</p>
-          <span class="badge">Próximamente</span>
+          <p>Análisis de compras menores: credenciales, precios por ítem y adjudicación en Excel, con precarga y verificación por IA opcional.</p>
+          <div class="pie-card"><span class="badge lista">Demo disponible</span><a class="abrir" href="herramientas/analizador-credenciales-ofertas/">Abrir demo</a></div>
         </article>
         <article class="card" data-cat="verificador">
           <h3>Depurador de Ofertas</h3>
           <p>Anonimiza datos protegidos en las ofertas técnicas.</p>
           <span class="badge">Próximamente</span>
         </article>
-        <article class="card" data-cat="verificador">
+        <article class="card disponible" data-cat="verificador">
           <h3>Generador de Códigos UNSPSC</h3>
-          <p>Asigna códigos del clasificador a los artículos, con IA.</p>
-          <span class="badge">Próximamente</span>
+          <p>Sugiere el código del clasificador para cada artículo, sin IA o con IA (clave propia), y lo exporta a Excel.</p>
+          <div class="pie-card"><span class="badge lista">Demo disponible</span><a class="abrir" href="herramientas/generador-codigos-unspsc/">Abrir demo</a></div>
         </article>
       </div>
     </section>

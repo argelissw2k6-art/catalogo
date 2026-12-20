@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Consolidador de PDFs · Compras en Claro (demo)</title>
+<meta name="robots" content="noindex">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<style>
+  :root {
+    --azul: #0F5257;
+    --azul-claro: #3A7D7B;
+    --gris-bg: #F4F1EA;
+    --gris-borde: #E2DCCF;
+    --verde: #3A7D7B;
+    --rojo: #c53030;
+    --texto: #1E2A2B;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0 !important;
+    font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--gris-bg);
+    color: var(--texto);
+    margin: 0;
+    padding: 24px;
+  }
+  .contenedor {
+    max-width: 780px;
+    margin: 0 auto;
+    background: #fff;
+    border: 1px solid var(--gris-borde);
+    border-radius: 10px;
+    padding: 28px 32px;
+  }
+  h1 {
+    font-size: 1.35rem;
+    color: var(--azul);
+    margin: 0 0 4px 0;
+  }
+  .subtitulo {
+    color: #5a6572;
+    font-size: 0.9rem;
+    margin-bottom: 22px;
+  }
+  .zona-carga {
+    border: 2px dashed var(--gris-borde);
+    border-radius: 8px;
+    padding: 28px;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  .zona-carga.activa { border-color: var(--azul-claro); background: #EAF3F2; }
+  button {
+    font-family: inherit;
+    font-size: 0.92rem;
+    border: none;
+    border-radius: 6px;
+    padding: 10px 18px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .btn-principal { background: var(--azul); color: #fff; }
+  .btn-principal:hover { background: var(--azul-claro); }
+  .btn-principal:disabled { background: #a0aec0; cursor: not-allowed; }
+  .btn-secundario { background: #eef1f4; color: var(--texto); padding: 5px 10px; font-size: 0.78rem; }
+  input[type="file"] { display: none; }
+  .seccion { margin-top: 22px; }
+  .seccion h2 {
+    font-size: 0.95rem;
+    color: var(--azul);
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .contador { font-weight: 400; color: #718096; font-size: 0.82rem; }
+  ul.lista { list-style: none; padding: 0; margin: 0; }
+  .item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border: 1px solid var(--gris-borde);
+    border-radius: 6px;
+    margin-bottom: 6px;
+    background: #fafbfc;
+    font-size: 0.87rem;
+  }
+  .item.pdf { cursor: grab; }
+  .item.pdf:active { cursor: grabbing; }
+  .item.pdf.arrastrando { opacity: 0.4; }
+  .numero {
+    background: var(--azul);
+    color: #fff;
+    border-radius: 4px;
+    min-width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.78rem;
+    flex-shrink: 0;
+  }
+  .nombre { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .item.omitido .numero { background: #a0aec0; }
+  .item.omitido .nombre { color: #718096; }
+  .etiqueta { font-size: 0.7rem; color: #718096; border: 1px solid var(--gris-borde); border-radius: 4px; padding: 1px 6px; }
+  .controles-orden { display: flex; gap: 4px; }
+  .controles-orden button { padding: 2px 7px; font-size: 0.75rem; }
+  .barra-progreso {
+    height: 8px;
+    background: var(--gris-borde);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-top: 14px;
+  }
+  .barra-progreso .relleno {
+    height: 100%;
+    background: var(--verde);
+    width: 0%;
+    transition: width 0.2s;
+  }
+  .estado { font-size: 0.85rem; margin-top: 10px; color: #4a5568; }
+  .resultado {
+    margin-top: 16px;
+    padding: 14px;
+    background: #f0fff4;
+    border: 1px solid #9ae6b4;
+    border-radius: 8px;
+    display: none;
+  }
+  .resultado a {
+    color: var(--verde);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .vacio { color: #a0aec0; font-size: 0.85rem; font-style: italic; }
+  .opciones-folio { display: flex; flex-direction: column; gap: 10px; font-size: 0.87rem; }
+  .opcion-linea { display: flex; align-items: center; gap: 8px; }
+  .opciones-folio input[type="number"], .opciones-folio select {
+    font-family: inherit;
+    font-size: 0.85rem;
+    padding: 4px 6px;
+    border: 1px solid var(--gris-borde);
+    border-radius: 5px;
+  }
+  .error { color: var(--rojo); font-size: 0.82rem; margin-top: 6px; }
+</style>
+<style>
+  .cc-demo-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#0F5257;color:#fff;
+    padding:8px 18px;font:13px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;border-bottom:3px solid #D9A441;position:relative;z-index:20}
+  .cc-demo-bar a.cc-brand{color:#fff;font-weight:700;text-decoration:none;letter-spacing:.03em;text-transform:uppercase;font-size:12px;
+    border-left:3px solid #D9A441;padding-left:8px}
+  .cc-demo-bar a.cc-brand:hover{text-decoration:underline}
+  .cc-demo-bar .cc-txt{flex:1;min-width:220px;opacity:.92}
+  .cc-demo-bar button{font:inherit;font-weight:700;background:#D9A441;color:#1E2A2B;border:none;border-radius:6px;padding:7px 14px;cursor:pointer}
+  .cc-demo-bar button:hover{background:#E6B65C}
+  @media print{.cc-demo-bar{display:none!important}}
+</style>
+<script src="../../datos/institucion.js"></script>
+<script>/* si el archivo se abre suelto, sin la carpeta datos/ */
+window.DEMO_INSTITUCION = window.DEMO_INSTITUCION || {"catalogo": {"nombre": "Compras en Claro"}, "institucion": {"nombre": "Instituto Nacional de Servicios Públicos Integrados", "siglas": "INSEPI", "direccion": "Av. Los Próceres Imaginarios núm. 100, Santo Domingo", "telefono": "809-000-0000", "correoCompras": "compras@insepi.demo", "web": "www.insepi.demo", "unidadCompras": "Departamento de Compras y Contrataciones"}};</script>
+</head>
+<body>
+<div class="cc-demo-bar" role="note"><a class="cc-brand" href="../../" title="Volver al catálogo">← Compras en Claro</a><span class="cc-txt">Demostración con datos ficticios del <b>INSEPI</b>. Los PDF se unen en tu navegador: no se suben a ningún servidor.</span><button type="button" id="cc-ejemplo">Cargar ejemplo</button></div>
+<div style="padding:24px">
+
+<div class="contenedor">
+  <h1>Consolidador de PDFs</h1>
+  <div class="subtitulo">Selecciona una carpeta: los PDF se ordenan por el número en su nombre y se unen en un solo archivo. Los editables (Word, Excel, PowerPoint) se omiten automáticamente.</div>
+
+  <div class="zona-carga" id="zonaCarga">
+    <button class="btn-principal" id="btnSeleccionar">Seleccionar carpeta</button>
+    <input type="file" id="inputCarpeta" webkitdirectory directory multiple>
+    <div class="estado" id="estadoCarga"></div>
+  </div>
+
+  <div id="resumen" style="display:none;">
+
+    <div class="seccion">
+      <h2>PDF a consolidar <span class="contador" id="contadorPdf"></span></h2>
+      <div class="opciones-folio" style="margin-bottom:10px;">
+        <div class="opcion-linea">
+          <label for="criterioOrden">Ordenar por:</label>
+          <select id="criterioOrden">
+            <option value="numerico" selected>Número en el nombre</option>
+            <option value="fecha-asc">Fecha del archivo (más antiguo primero)</option>
+            <option value="fecha-desc">Fecha del archivo (más reciente primero)</option>
+          </select>
+          <label class="opcion-linea" style="margin-left:6px;">
+            <input type="checkbox" id="chkInvertir">
+            Invertir orden
+          </label>
+        </div>
+      </div>
+      <ul class="lista" id="listaPdf"></ul>
+    </div>
+
+    <div class="seccion">
+      <h2>Editables omitidos <span class="contador" id="contadorEditables"></span></h2>
+      <ul class="lista" id="listaEditables"></ul>
+    </div>
+
+    <div class="seccion">
+      <h2>Otros archivos ignorados <span class="contador" id="contadorOtros"></span></h2>
+      <ul class="lista" id="listaOtros"></ul>
+    </div>
+
+    <div class="seccion">
+      <h2>Numeración de folios</h2>
+      <div class="opciones-folio">
+        <label class="opcion-linea">
+          <input type="checkbox" id="chkFoliar" checked>
+          Numerar cada página del PDF final
+        </label>
+        <div class="opcion-linea">
+          <label for="numeroInicial">Empezar en:</label>
+          <input type="number" id="numeroInicial" value="1" min="1" style="width:70px;">
+          <label for="posicionFolio">Posición:</label>
+          <select id="posicionFolio">
+            <option value="abajo-derecha" selected>Abajo derecha</option>
+            <option value="abajo-centro">Abajo centro</option>
+            <option value="arriba-derecha">Arriba derecha</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="seccion">
+      <button class="btn-principal" id="btnConsolidar">Consolidar y descargar PDF</button>
+      <div class="barra-progreso" id="barraProgreso" style="display:none;"><div class="relleno" id="relleno"></div></div>
+      <div class="estado" id="estadoMerge"></div>
+      <div class="resultado" id="resultado">
+        Listo — <a id="enlaceDescarga" download="Consolidado.pdf">descargar Consolidado.pdf</a>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const escHtml = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const EXT_EDITABLES = ['doc','docx','xls','xlsx','ppt','pptx','odt','ods','odp'];
+
+let archivosPdf = []; // { file, nombre }
+let archivosEditables = [];
+let archivosOtros = [];
+
+document.getElementById('btnSeleccionar').addEventListener('click', () => {
+  document.getElementById('inputCarpeta').click();
+});
+
+document.getElementById('inputCarpeta').addEventListener('change', (e) => {
+  procesarArchivos(Array.from(e.target.files));
+});
+
+document.getElementById('criterioOrden').addEventListener('change', ordenarLista);
+document.getElementById('chkInvertir').addEventListener('change', ordenarLista);
+
+function ordenarLista() {
+  if (!archivosPdf.length) return;
+  const criterio = document.getElementById('criterioOrden').value;
+  if (criterio === 'fecha-asc') {
+    archivosPdf.sort((a, b) => a.file.lastModified - b.file.lastModified);
+  } else if (criterio === 'fecha-desc') {
+    archivosPdf.sort((a, b) => b.file.lastModified - a.file.lastModified);
+  } else {
+    archivosPdf.sort((a, b) => compararNatural(a.nombre, b.nombre));
+  }
+  if (document.getElementById('chkInvertir').checked) {
+    archivosPdf.reverse();
+  }
+  renderizarListas();
+}
+
+function extension(nombre) {
+  const partes = nombre.split('.');
+  return partes.length > 1 ? partes.pop().toLowerCase() : '';
+}
+
+// Orden natural: compara segmentos numéricos y alfabéticos por separado
+function compararNatural(a, b) {
+  const re = /(\d+)|(\D+)/g;
+  const partesA = a.match(re) || [];
+  const partesB = b.match(re) || [];
+  const len = Math.max(partesA.length, partesB.length);
+  for (let i = 0; i < len; i++) {
+    const pa = partesA[i] || '';
+    const pb = partesB[i] || '';
+    const numA = /^\d+$/.test(pa);
+    const numB = /^\d+$/.test(pb);
+    if (numA && numB) {
+      const diff = parseInt(pa, 10) - parseInt(pb, 10);
+      if (diff !== 0) return diff;
+    } else {
+      const cmp = pa.localeCompare(pb, 'es', { sensitivity: 'base' });
+      if (cmp !== 0) return cmp;
+    }
+  }
+  return 0;
+}
+
+function procesarArchivos(archivos) {
+  archivosPdf = [];
+  archivosEditables = [];
+  archivosOtros = [];
+
+  archivos.forEach(file => {
+    // File.webkitRelativePath da la ruta dentro de la carpeta, usamos solo el nombre
+    const nombre = file.name;
+    const ext = extension(nombre);
+    if (ext === 'pdf') {
+      archivosPdf.push({ file, nombre });
+    } else if (EXT_EDITABLES.includes(ext)) {
+      archivosEditables.push(nombre);
+    } else {
+      archivosOtros.push(nombre);
+    }
+  });
+
+  archivosPdf.sort((a, b) => compararNatural(a.nombre, b.nombre));
+  archivosEditables.sort((a, b) => compararNatural(a, b));
+  archivosOtros.sort((a, b) => compararNatural(a, b));
+  document.getElementById('criterioOrden').value = 'numerico';
+  document.getElementById('chkInvertir').checked = false;
+
+  document.getElementById('estadoCarga').textContent =
+    archivos.length ? `${archivos.length} archivo(s) leído(s) de la carpeta.` : '';
+
+  renderizarListas();
+  document.getElementById('resumen').style.display = archivos.length ? 'block' : 'none';
+  document.getElementById('resultado').style.display = 'none';
+  document.getElementById('estadoMerge').textContent = '';
+}
+
+function renderizarListas() {
+  const listaPdf = document.getElementById('listaPdf');
+  listaPdf.innerHTML = '';
+  document.getElementById('contadorPdf').textContent = `(${archivosPdf.length})`;
+  if (!archivosPdf.length) {
+    listaPdf.innerHTML = '<div class="vacio">No se encontraron PDF en la carpeta.</div>';
+  }
+  archivosPdf.forEach((item, i) => {
+    const li = document.createElement('li');
+    li.className = 'item pdf';
+    li.draggable = true;
+    li.dataset.index = i;
+    const fecha = new Date(item.file.lastModified).toLocaleDateString('es-DO');
+    li.innerHTML = `
+      <span class="numero">${i + 1}</span>
+      <span class="nombre">${escHtml(item.nombre)}</span>
+      <span class="etiqueta">${fecha}</span>
+      <div class="controles-orden">
+        <button class="btn-secundario" onclick="moverItem(${i}, -1)" title="Subir">↑</button>
+        <button class="btn-secundario" onclick="moverItem(${i}, 1)" title="Bajar">↓</button>
+      </div>`;
+    agregarEventosDrag(li);
+    listaPdf.appendChild(li);
+  });
+
+  const listaEditables = document.getElementById('listaEditables');
+  listaEditables.innerHTML = '';
+  document.getElementById('contadorEditables').textContent = `(${archivosEditables.length})`;
+  if (!archivosEditables.length) {
+    listaEditables.innerHTML = '<div class="vacio">Ninguno.</div>';
+  }
+  archivosEditables.forEach(nombre => {
+    const li = document.createElement('li');
+    li.className = 'item omitido';
+    li.innerHTML = `<span class="numero">—</span><span class="nombre">${escHtml(nombre)}</span><span class="etiqueta">editable</span>`;
+    listaEditables.appendChild(li);
+  });
+
+  const listaOtros = document.getElementById('listaOtros');
+  listaOtros.innerHTML = '';
+  document.getElementById('contadorOtros').textContent = `(${archivosOtros.length})`;
+  if (!archivosOtros.length) {
+    listaOtros.innerHTML = '<div class="vacio">Ninguno.</div>';
+  }
+  archivosOtros.forEach(nombre => {
+    const li = document.createElement('li');
+    li.className = 'item omitido';
+    li.innerHTML = `<span class="numero">—</span><span class="nombre">${escHtml(nombre)}</span><span class="etiqueta">ignorado</span>`;
+    listaOtros.appendChild(li);
+  });
+}
+
+function moverItem(indice, direccion) {
+  const nuevo = indice + direccion;
+  if (nuevo < 0 || nuevo >= archivosPdf.length) return;
+  [archivosPdf[indice], archivosPdf[nuevo]] = [archivosPdf[nuevo], archivosPdf[indice]];
+  renderizarListas();
+}
+
+let arrastrado = null;
+function agregarEventosDrag(li) {
+  li.addEventListener('dragstart', () => { arrastrado = Number(li.dataset.index); li.classList.add('arrastrando'); });
+  li.addEventListener('dragend', () => li.classList.remove('arrastrando'));
+  li.addEventListener('dragover', (e) => e.preventDefault());
+  li.addEventListener('drop', (e) => {
+    e.preventDefault();
+    const destino = Number(li.dataset.index);
+    if (arrastrado === null || arrastrado === destino) return;
+    const [movido] = archivosPdf.splice(arrastrado, 1);
+    archivosPdf.splice(destino, 0, movido);
+    arrastrado = null;
+    renderizarListas();
+  });
+}
+
+document.getElementById('btnConsolidar').addEventListener('click', consolidarPdfs);
+
+/* ================= Ejemplo de 1 clic (demo) =================
+   Arma en el navegador una "carpeta" de expediente ficticio del INSEPI: PDF numerados en desorden,
+   un editable y un archivo que no es PDF, para ver el orden natural, lo omitido y la foliación. */
+async function crearPdfEjemplo(titulo, paginas, codigo){
+  const { PDFDocument, StandardFonts, rgb } = PDFLib;
+  const inst = (window.DEMO_INSTITUCION || {}).institucion || {};
+  const doc = await PDFDocument.create({ updateMetadata: false });
+  const negrita = await doc.embedFont(StandardFonts.HelveticaBold);
+  const normal = await doc.embedFont(StandardFonts.Helvetica);
+  for (let i = 1; i <= paginas; i++) {
+    const p = doc.addPage([612, 792]);
+    p.drawRectangle({ x: 0, y: 742, width: 612, height: 50, color: rgb(0.059, 0.322, 0.341) });
+    p.drawText((inst.siglas || 'INSEPI') + ' · ' + (inst.nombre || ''), { x: 40, y: 762, size: 11, font: negrita, color: rgb(1, 1, 1) });
+    p.drawText(titulo, { x: 40, y: 690, size: 20, font: negrita, color: rgb(0.118, 0.165, 0.169) });
+    p.drawText('Expediente ' + codigo + ' · página ' + i + ' de ' + paginas, { x: 40, y: 664, size: 11, font: normal, color: rgb(0.33, 0.38, 0.37) });
+    const lineas = ['Documento ficticio generado para la demostración de Compras en Claro.',
+      'No corresponde a ningún proceso, persona ni empresa real.',
+      'Úsalo para probar el orden por número, el orden manual y la foliación.'];
+    lineas.forEach((t, k) => p.drawText(t, { x: 40, y: 610 - k * 18, size: 11, font: normal, color: rgb(0.2, 0.2, 0.2) }));
+    p.drawRectangle({ x: 40, y: 200, width: 532, height: 360, borderColor: rgb(0.886, 0.863, 0.812), borderWidth: 1 });
+    p.drawText('[contenido de ejemplo]', { x: 250, y: 375, size: 12, font: normal, color: rgb(0.6, 0.6, 0.6) });
+  }
+  return new Uint8Array(await doc.save());
+}
+async function cargarEjemplo(){
+  const btn = document.getElementById('cc-ejemplo');
+  btn.disabled = true; btn.textContent = 'Preparando…';
+  try {
+    const codigo = 'INSEPI-DAF-CM-2026-0003';
+    const defs = [
+      ['10 Informe de evaluación técnica.pdf', 'Informe de evaluación técnica', 2, 6],
+      ['2 Certificación de existencia de fondos.pdf', 'Certificación de existencia de fondos', 1, 1],
+      ['1 Solicitud de compra.pdf', 'Solicitud de compra', 1, 0],
+      ['3 Especificaciones técnicas.pdf', 'Especificaciones técnicas', 3, 2],
+      ['4 Invitación a participar.pdf', 'Invitación a participar', 1, 3],
+    ];
+    const ahora = Date.now(), dia = 86400000, files = [];
+    for (const [nombre, titulo, pags, dias] of defs) {
+      const bytes = await crearPdfEjemplo(titulo, pags, codigo);
+      files.push(new File([bytes], nombre, { type: 'application/pdf', lastModified: ahora - (10 - dias) * dia }));
+    }
+    files.push(new File(['(editable de ejemplo)'], '5 Formulario de oferta económica.docx', { lastModified: ahora }));
+    files.push(new File(['notas'], 'notas del analista.txt', { lastModified: ahora }));
+    procesarArchivos(files);
+    document.getElementById('estadoCarga').textContent = 'Ejemplo cargado: carpeta ficticia del expediente ' + codigo + ' (7 archivos). Pulsa «Consolidar y descargar PDF».';
+  } catch (e) {
+    document.getElementById('estadoCarga').textContent = 'No se pudo preparar el ejemplo: ' + e.message;
+  } finally { btn.disabled = false; btn.textContent = 'Cargar ejemplo'; }
+}
+document.getElementById('cc-ejemplo').addEventListener('click', cargarEjemplo);
+
+
+async function consolidarPdfs() {
+  if (!archivosPdf.length) return;
+  const btn = document.getElementById('btnConsolidar');
+  const barra = document.getElementById('barraProgreso');
+  const relleno = document.getElementById('relleno');
+  const estado = document.getElementById('estadoMerge');
+  const resultado = document.getElementById('resultado');
+
+  btn.disabled = true;
+  barra.style.display = 'block';
+  resultado.style.display = 'none';
+  estado.textContent = '';
+  relleno.style.width = '0%';
+
+  try {
+    const { PDFDocument, StandardFonts, rgb } = PDFLib;
+    const pdfFinal = await PDFDocument.create({ updateMetadata: false });
+    let fallidos = [];
+
+    for (let i = 0; i < archivosPdf.length; i++) {
+      const { file, nombre } = archivosPdf[i];
+      estado.textContent = `Procesando ${i + 1} de ${archivosPdf.length}: ${nombre}`;
+      try {
+        const bytes = await file.arrayBuffer();
+        const pdfOrigen = await PDFDocument.load(bytes, { ignoreEncryption: true });
+        const paginas = await pdfFinal.copyPages(pdfOrigen, pdfOrigen.getPageIndices());
+        paginas.forEach(p => pdfFinal.addPage(p));
+      } catch (err) {
+        fallidos.push(nombre);
+      }
+      relleno.style.width = `${Math.round(((i + 1) / archivosPdf.length) * 100)}%`;
+    }
+
+    const foliar = document.getElementById('chkFoliar').checked;
+    if (foliar) {
+      const inicio = parseInt(document.getElementById('numeroInicial').value, 10) || 1;
+      const posicion = document.getElementById('posicionFolio').value;
+      const fuente = await pdfFinal.embedFont(StandardFonts.HelveticaBold);
+      const margen = 28;
+      const tamFuente = 10;
+
+      pdfFinal.getPages().forEach((pagina, idx) => {
+        const numero = String(inicio + idx);
+        const { width, height } = pagina.getSize();
+        const anchoTexto = fuente.widthOfTextAtSize(numero, tamFuente);
+        let x, y;
+        if (posicion === 'abajo-centro') {
+          x = (width - anchoTexto) / 2;
+          y = margen * 0.6;
+        } else if (posicion === 'arriba-derecha') {
+          x = width - anchoTexto - margen;
+          y = height - margen;
+        } else {
+          x = width - anchoTexto - margen;
+          y = margen * 0.6;
+        }
+        pagina.drawText(numero, {
+          x, y,
+          size: tamFuente,
+          font: fuente,
+          color: rgb(0, 0, 0)
+        });
+      });
+    }
+
+    const bytesFinal = await pdfFinal.save({ updateFieldAppearances: false });
+    const blob = new Blob([bytesFinal], { type: 'application/pdf' });
+    const url = URL.createObjectURL(blob);
+    const enlace = document.getElementById('enlaceDescarga');
+    enlace.href = url;
+
+    if (fallidos.length) {
+      estado.innerHTML = `<div class="error">No se pudieron leer ${fallidos.length} archivo(s): ${escHtml(fallidos.join(', '))}</div>`;
+    } else {
+      estado.textContent = `Consolidación completa: ${archivosPdf.length} PDF unidos.`;
+    }
+    resultado.style.display = 'block';
+  } catch (err) {
+    estado.innerHTML = `<div class="error">Error al consolidar: ${escHtml(err.message)}</div>`;
+  } finally {
+    btn.disabled = false;
+  }
+}
+</script>
+</div>
+</body>
+</html>

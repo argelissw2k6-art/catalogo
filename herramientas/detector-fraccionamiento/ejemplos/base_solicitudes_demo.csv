@@ -1,0 +1,13 @@
+﻿ID,No_Solicitud,Codigo_Proceso,nombre Objeto,Fecha,Codigo_Rubro,Desc_Articulo,Monto,MIPYME,Estado_Proceso,Estado_Fraccionamiento,Creado
+1,301,INSEPI-DAF-CDU-2026-0088,Adquisición de material gastable de oficina,12/8/2026,44121701,Bolígrafos azules (caja de 12),"18,500.00",No,,Regular,12/8/2026 9:11 AM
+2,301,INSEPI-DAF-CDU-2026-0088,Adquisición de material gastable de oficina,12/8/2026,14111507,Papel bond 8½ x 11 (resma),"46,200.00",No,,Regular,12/8/2026 9:12 AM
+3,305,INSEPI-DAF-CM-2026-0094,Mantenimiento preventivo de vehículos de la flota,28/8/2026,78181507,Mantenimiento preventivo de vehículos,"412,000.00",No,,Regular,28/8/2026 9:13 AM
+4,312,INSEPI-DAF-CM-2026-0101,Adquisición de computadoras para el Área de Servicio al Ciudadano,15/9/2026,43211507,Computadora de escritorio,"1,250,000.00",No,,Regular,15/9/2026 9:14 AM
+5,318,INSEPI-DAF-CDU-2026-0105,Adquisición de artículos de limpieza,2/10/2026,47131810,Detergente líquido (galón),"38,900.00",No,,Regular,2/10/2026 9:15 AM
+6,318,INSEPI-DAF-CDU-2026-0105,Adquisición de artículos de limpieza,2/10/2026,47131502,Paños de microfibra,"12,400.00",No,,Regular,2/10/2026 9:16 AM
+7,321,INSEPI-DAF-CDU-2026-0109,Adquisición de marcadores y resaltadores,9/10/2026,44121708,Marcadores permanentes,"40,150.00",No,,Regular,9/10/2026 9:17 AM
+8,324,INSEPI-DAF-CM-2026-0112,Adquisición de laptops para supervisores de campo,20/10/2026,43211503,Laptop 14 pulgadas,"690,000.00",No,,Presunción,20/10/2026 9:18 AM
+9,327,INSEPI-DAF-CM-2026-0115,Adquisición de impresoras multifuncionales,27/10/2026,43212105,Impresora multifuncional láser,"535,000.00",No,Desierto,,27/10/2026 9:19 AM
+10,330,INSEPI-DAF-CM-2026-0118,Adquisición de monitores (proceso dirigido a MIPYME),4/11/2026,43211902,Monitor LED 24 pulgadas,"610,000.00",Sí,,Regular,4/11/2026 9:20 AM
+11,333,INSEPI-DAF-CM-2026-0121,Servicio de mantenimiento correctivo de vehículos,10/11/2026,78181507,Mantenimiento correctivo de vehículos,"298,000.00",No,,Presunción,10/11/2026 9:21 AM
+12,336,INSEPI-DAF-CDU-2026-0124,Adquisición de agua purificada,13/11/2026,50202301,Botellón de agua de 5 galones,"27,600.00",No,,Regular,13/11/2026 9:22 AM
