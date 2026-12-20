@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Convertidor de Cronograma → Alertas · Compras en Claro (demo)</title>
+<meta name="robots" content="noindex">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+<style>
+  :root{
+    --verde:#3A7D7B; --verde-osc:#0F5257; --gris-bg:#F4F1EA; --borde:#E2DCCF;
+    --texto:#1E2A2B; --texto-2:#5F5E5A; --azul:#185FA5; --rojo:#A32D2D; --ambar:#854F0B;
+  }
+  *{box-sizing:border-box}
+  body{font-family:Arial,Helvetica,sans-serif;color:var(--texto);margin:0;background:#fff;line-height:1.5}
+  header{background:var(--verde-osc);color:#fff;padding:20px 28px}
+  header h1{margin:0;font-size:20px;font-weight:600}
+  header p{margin:6px 0 0;font-size:13px;opacity:.9}
+  main{max-width:1180px;margin:0 auto;padding:24px 28px 60px}
+  .paso{border:1px solid var(--borde);border-radius:10px;padding:20px;margin-bottom:22px;background:#fff}
+  .paso h2{margin:0 0 4px;font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px}
+  .paso .num{background:var(--verde);color:#fff;width:24px;height:24px;border-radius:50%;
+    display:inline-flex;align-items:center;justify-content:center;font-size:13px;flex:0 0 auto}
+  .paso .desc{font-size:13px;color:var(--texto-2);margin:0 0 16px}
+  .campos{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  label{display:block;font-size:12px;font-weight:600;margin-bottom:5px;color:var(--texto-2)}
+  input[type=text],textarea,input[type=date],select{
+    width:100%;padding:8px 10px;border:1px solid var(--borde);border-radius:6px;font-size:13px;
+    font-family:inherit;color:var(--texto)}
+  input:focus,textarea:focus,select:focus{outline:2px solid var(--verde);border-color:var(--verde)}
+  textarea{resize:vertical;min-height:56px}
+  .dropzone{border:2px dashed var(--borde);border-radius:8px;padding:28px;text-align:center;
+    cursor:pointer;transition:.15s;background:var(--gris-bg)}
+  .dropzone:hover,.dropzone.drag{border-color:var(--verde);background:#EAF3F2}
+  .dropzone strong{color:var(--verde-osc)}
+  .dropzone small{display:block;margin-top:6px;color:var(--texto-2);font-size:12px}
+  button{font-family:inherit;cursor:pointer;border:none;border-radius:6px;font-weight:600;font-size:13px}
+  .btn-primario{background:var(--verde);color:#fff;padding:11px 22px}
+  .btn-primario:hover{background:var(--verde-osc)}
+  .btn-primario:disabled{background:var(--borde);color:var(--texto-2);cursor:not-allowed}
+  .btn-sec{background:#fff;color:var(--texto);border:1px solid var(--borde);padding:7px 14px}
+  .btn-sec:hover{border-color:var(--verde);color:var(--verde-osc)}
+  .tabs{display:flex;gap:6px;margin-bottom:14px;border-bottom:1px solid var(--borde)}
+  .tab{background:none;color:var(--texto-2);padding:8px 14px;border-radius:6px 6px 0 0;
+    border:1px solid transparent;border-bottom:none;margin-bottom:-1px}
+  .tab:hover{color:var(--verde-osc)}
+  .tab.activo{background:#fff;color:var(--verde-osc);border-color:var(--borde);border-bottom:1px solid #fff}
+  .tabla-wrap{overflow-x:auto;border:1px solid var(--borde);border-radius:8px;margin-top:4px}
+  table{border-collapse:collapse;width:100%;font-size:12.5px;min-width:980px}
+  th{background:var(--gris-bg);text-align:left;padding:9px 10px;font-weight:600;
+    border-bottom:2px solid var(--borde);white-space:nowrap;position:sticky;top:0}
+  td{padding:5px 8px;border-bottom:1px solid var(--borde);vertical-align:middle}
+  td input,td select{padding:6px 7px;font-size:12.5px;min-width:110px}
+  td.act input{min-width:280px}
+  td.plazo{font-size:11.5px;color:var(--texto-2);white-space:nowrap}
+  .clave{font-family:'Courier New',monospace;font-size:11px;color:var(--texto-2);
+    max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block}
+  tr.sinfecha td.fecha input{border-color:var(--ambar);background:#FAEEDA}
+  .barra{display:flex;gap:12px;align-items:center;margin-top:18px;flex-wrap:wrap}
+  .aviso{font-size:12.5px;color:var(--ambar);background:#FAEEDA;border:1px solid #EF9F27;
+    border-radius:6px;padding:8px 12px;margin-top:12px}
+  .info{font-size:12.5px;color:var(--azul);background:#E6F1FB;border:1px solid #85B7EB;
+    border-radius:6px;padding:10px 14px;margin-bottom:16px}
+  .oculto{display:none}
+  tr.sospechosa td.fecha input{border-color:var(--rojo);background:#FCEBEB;color:var(--rojo);font-weight:700}
+  .alerta{font-size:12.5px;color:var(--rojo);background:#FCEBEB;border:1px solid #E09A9A;
+    border-radius:6px;padding:8px 12px;margin-top:12px}
+  .prev{max-width:100%;max-height:220px;border:1px solid var(--borde);border-radius:6px;margin-top:12px;display:block}
+  .barraprog{height:6px;background:var(--gris-bg);border-radius:3px;overflow:hidden;margin-top:12px}
+  .barraprog span{display:block;height:100%;width:0;background:var(--verde);transition:width .2s}
+  .del{background:none;color:var(--rojo);font-size:16px;line-height:1;padding:2px 6px;border-radius:4px}
+  .del:hover{background:#FCEBEB}
+  .conteo{font-size:12.5px;color:var(--texto-2)}
+  code{background:var(--gris-bg);padding:1px 5px;border-radius:4px;font-size:12px;color:var(--texto)}
+  header code{background:rgba(255,255,255,.22);color:#fff}
+</style>
+<style>
+  .cc-demo-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#0F5257;color:#fff;
+    padding:8px 18px;font:13px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;border-bottom:3px solid #D9A441;position:relative;z-index:20}
+  .cc-demo-bar a.cc-brand{color:#fff;font-weight:700;text-decoration:none;letter-spacing:.03em;text-transform:uppercase;font-size:12px;
+    border-left:3px solid #D9A441;padding-left:8px}
+  .cc-demo-bar a.cc-brand:hover{text-decoration:underline}
+  .cc-demo-bar .cc-txt{flex:1;min-width:220px;opacity:.92}
+  .cc-demo-bar button{font:inherit;font-weight:700;background:#D9A441;color:#1E2A2B;border:none;border-radius:6px;padding:7px 14px;cursor:pointer}
+  .cc-demo-bar button:hover{background:#E6B65C}
+  @media print{.cc-demo-bar{display:none!important}}
+</style>
+<script src="../../datos/institucion.js"></script>
+<script>/* si el archivo se abre suelto, sin la carpeta datos/ */
+window.DEMO_INSTITUCION = window.DEMO_INSTITUCION || {"catalogo": {"nombre": "Compras en Claro"}, "institucion": {"nombre": "Instituto Nacional de Servicios Públicos Integrados", "siglas": "INSEPI", "direccion": "Av. Los Próceres Imaginarios núm. 100, Santo Domingo", "telefono": "809-000-0000", "correoCompras": "compras@insepi.demo", "web": "www.insepi.demo", "unidadCompras": "Departamento de Compras y Contrataciones"}};</script>
+</head>
+<body>
+<div class="cc-demo-bar" role="note"><a class="cc-brand" href="../../" title="Volver al catálogo">← Compras en Claro</a><span class="cc-txt">Demostración con datos ficticios del <b>INSEPI</b>. El ejemplo pega el cronograma de una comparación de precios y llena los datos del proceso.</span><button type="button" id="cc-ejemplo">Cargar ejemplo</button></div>
+<header>
+  <h1>Convertidor de Cronograma → Alertas de Cronogramas</h1>
+  <p>Extrae las actividades de un cronograma Word o del texto copiado del portal y genera el Excel (tabla <code>tblAlertas</code>) para cargar la Lista vía Power Automate.</p>
+</header>
+<main>
+
+  <!-- PASO 1 -->
+  <div class="paso">
+    <h2><span class="num">1</span> Datos del proceso <span style="font-weight:400;color:var(--texto-2);font-size:12px">(se aplican a todas las actividades)</span></h2>
+    <p class="desc">Estos valores no vienen en el cronograma; se escriben una vez y se copian a cada fila.</p>
+    <div class="campos">
+      <div>
+        <label for="proceso">Proceso (código) *</label>
+        <input type="text" id="proceso" placeholder="Ej: INSEPI-CCC-CP-2026-0008" oninput="recalcularClaves()">
+      </div>
+      <div>
+        <label for="responsable">Responsable del proceso</label>
+        <input type="text" id="responsable" list="listaResp" autocomplete="off"
+               placeholder="Escribe el nombre o eligelo de la lista">
+        <datalist id="listaResp"></datalist>
+      </div>
+      <div style="grid-column:1 / -1">
+        <label for="descripcion">Descripción (nombre de la contratación) *</label>
+        <input type="text" id="descripcion" placeholder="Ej: Adquisición de materiales de oficina">
+      </div>
+    </div>
+  </div>
+
+  <!-- PASO 2 -->
+  <div class="paso">
+    <h2><span class="num">2</span> Cargar el cronograma</h2>
+    <p class="desc">Dos vías: el .docx del cronograma, o el texto copiado directamente de la pantalla del portal.</p>
+
+    <div class="tabs">
+      <button class="tab activo" id="tabDocx" onclick="verTab('docx')">Subir .docx</button>
+      <button class="tab" id="tabTexto" onclick="verTab('texto')">Pegar texto del portal</button>
+      <button class="tab" id="tabImg" onclick="verTab('img')">Imagen / captura (OCR)</button>
+    </div>
+
+    <div id="panelDocx">
+      <div class="dropzone" id="dz" onclick="document.getElementById('file').click()">
+        <strong>Haz clic o arrastra el archivo .docx aquí</strong>
+        <small id="dzmsg">Se leen las actividades de la tabla; si no hay tabla, se lee el texto corrido.</small>
+      </div>
+      <input type="file" id="file" accept=".docx" class="oculto">
+    </div>
+
+    <div id="panelTexto" class="oculto">
+      <label for="pegado">Texto del cronograma copiado del portal</label>
+      <textarea id="pegado" rows="10" placeholder="Publicación del aviso de convocatoria    22 días de tiempo transcurrido (25/11/2026 13:40:04(UTC-04:00) Georgetown, La Paz, Manaus, San Juan)&#10;Presentación de Oferta Económica    16 días de tiempo transcurrido (01/12/2026 14:00:00(UTC-04:00) Georgetown, La Paz, Manaus, San Juan)"></textarea>
+      <div class="barra">
+        <button class="btn-primario" onclick="procesarPegado()">Procesar texto</button>
+        <button class="btn-sec" onclick="document.getElementById('pegado').value='';document.getElementById('pegMsg').textContent='';">Limpiar</button>
+        <span class="conteo" id="pegMsg"></span>
+      </div>
+    </div>
+
+    <div id="panelImg" class="oculto">
+      <div class="info">Sirve una captura de pantalla del cronograma (PNG o JPG). También puedes copiar la imagen y pegarla aquí con Ctrl+V. La imagen se amplía al doble antes de leerla, que es lo que evita que confunda dígitos en los años.</div>
+      <div class="dropzone" id="dzImg" onclick="document.getElementById('fileImg').click()">
+        <strong>Haz clic, arrastra la imagen o pega con Ctrl+V</strong>
+        <small id="dzImgMsg">Formatos: PNG, JPG. La primera lectura descarga el motor de OCR, tarda unos segundos.</small>
+      </div>
+      <input type="file" id="fileImg" accept="image/*" class="oculto">
+      <div class="barraprog oculto" id="prog"><span id="progBar"></span></div>
+      <img id="preview" class="prev oculto" alt="">
+    </div>
+  </div>
+
+  <!-- PASO 3 -->
+  <div class="paso oculto" id="paso3">
+    <h2><span class="num">3</span> Revisar y completar</h2>
+    <p class="desc">Ajusta las fechas (las resaltadas en ámbar quedaron vacías: ponlas manual), el estado y si se notifica. La Clave se genera sola. La columna Plazo es solo de referencia y no se exporta.</p>
+    <div class="tabla-wrap">
+      <table id="tabla">
+        <thead>
+          <tr>
+            <th>Actividad (Title)</th>
+            <th>FechaFin</th>
+            <th>Plazo (ref.)</th>
+            <th>Estado</th>
+            <th>Notificar</th>
+            <th>Clave (auto)</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <div class="aviso" id="avisoFechas"></div>
+    <div class="alerta" id="alertaFechas" style="display:none"></div>
+    <div class="barra">
+      <button class="btn-sec" onclick="agregarFila()">+ Agregar actividad</button>
+      <button class="btn-sec" onclick="vaciarTabla()">Vaciar tabla</button>
+      <span class="conteo" id="conteo"></span>
+    </div>
+    <div class="barra" style="margin-top:20px">
+      <button class="btn-primario" id="btnExport" onclick="exportar()">Descargar Excel (.xlsx)</button>
+      <span class="conteo" id="exportMsg"></span>
+    </div>
+  </div>
+
+</main>
+
+<script>
+const ESTADOS = ["Pendiente","En proceso","Completada"];
+
+// ---------- Responsables ----------
+// Nombres fijos del desplegable. Escribe aqui los de tu equipo si los quieres
+// siempre cargados, entre comillas y separados por coma. Puedes dejarlo vacio:
+// cualquier nombre que escribas en el campo queda guardado y aparece la proxima vez.
+const RESPONSABLES = [];
+const CLAVE_RESP = 'alertas_responsables';
+
+function respGuardados(){
+  try { return JSON.parse(localStorage.getItem(CLAVE_RESP) || '[]'); } catch(e){ return []; }
+}
+function pintarResponsables(){
+  const dl = document.getElementById('listaResp');
+  if(!dl) return;
+  const vistos = new Set(), lista = [];
+  RESPONSABLES.concat(respGuardados()).forEach(n=>{
+    const t = (n||'').trim();
+    if(t && !vistos.has(t.toLowerCase())){ vistos.add(t.toLowerCase()); lista.push(t); }
+  });
+  lista.sort((a,b)=>a.localeCompare(b,'es'));
+  dl.innerHTML = lista.map(n=>'<option value="'+escaparAttr(n)+'"></option>').join('');
+}
+function recordarResponsable(nombre){
+  const t = (nombre||'').trim();
+  if(!t) return;
+  try {
+    const g = respGuardados();
+    if(!g.some(n=>(n||'').trim().toLowerCase() === t.toLowerCase())){
+      g.push(t);
+      localStorage.setItem(CLAVE_RESP, JSON.stringify(g.slice(-30)));
+    }
+  } catch(e){}
+  pintarResponsables();
+}
+pintarResponsables();
+
+// ---------- Pestañas de entrada ----------
+const PANELES = {docx:['panelDocx','tabDocx'], texto:['panelTexto','tabTexto'], img:['panelImg','tabImg']};
+function verTab(cual){
+  Object.keys(PANELES).forEach(k=>{
+    const [panel,tab]=PANELES[k];
+    document.getElementById(panel).classList.toggle('oculto', k!==cual);
+    document.getElementById(tab).classList.toggle('activo', k===cual);
+  });
+}
+
+// ---------- Utilidades de texto ----------
+function limpiarEspacios(s){ return (s||'').replace(/\u00A0/g,' ').replace(/\s+/g,' ').trim(); }
+
+// Limpia el fragmento que antecede a una fecha para dejar solo el nombre de la actividad.
+function limpiarActividad(s){
+  let x = (s||'').replace(/\u00A0/g,' ');
+  // Si hay líneas en blanco, el nombre real es el último bloque (descarta títulos y encabezados).
+  const bloques = x.split(/\n\s*\n/);
+  x = bloques[bloques.length-1];
+  return x.replace(/\(UTC[^)]*\)/gi,' ')
+          .replace(/\s+/g,' ')
+          .replace(/^[\s.\-\u2013\u2014|\u2022\u00B7)>]+/,'')
+          .replace(/[\s.\-\u2013\u2014|\u2022\u00B7]+$/,'')
+          .trim();
+}
+
+// Detecta una fecha en texto libre; devuelve 'YYYY-MM-DD' o '' si no hay.
+function detectarFecha(txt){
+  if(!txt) return '';
+  const meses = {enero:'01',febrero:'02',marzo:'03',abril:'04',mayo:'05',junio:'06',
+    julio:'07',agosto:'08',septiembre:'09',setiembre:'09',octubre:'10',noviembre:'11',diciembre:'12'};
+  let m;
+  // 12 de agosto de 2026 / 12 de agosto 2026
+  m = txt.match(/(\d{1,2})\s+de\s+([a-zA-Z\u00E1\u00E9\u00ED\u00F3\u00FA]+)\s+(?:de\s+)?(\d{4})/i);
+  if(m && meses[m[2].toLowerCase()]) return m[3]+'-'+meses[m[2].toLowerCase()]+'-'+m[1].padStart(2,'0');
+  // dd/mm/yyyy o dd-mm-yyyy
+  m = txt.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+  if(m) return m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');
+  // yyyy-mm-dd
+  m = txt.match(/(\d{4})-(\d{2})-(\d{2})/);
+  if(m) return m[1]+'-'+m[2]+'-'+m[3];
+  return '';
+}
+
+function detectarPlazo(txt){
+  const m = (txt||'').match(/(\d+)\s*(d[i\u00ED]as?|horas?|minutos?|semanas?|meses?)/i);
+  return m ? (m[1]+' '+m[2].toLowerCase()) : '';
+}
+
+// ---------- Parser del formato del portal ----------
+// Reconoce: "<actividad>  N días de tiempo transcurrido (DD/MM/YYYY HH:MM:SS(UTC-04:00) Ciudad, Ciudad)"
+const PATRON_PORTAL = '(\\d+)\\s*(d[i\\u00ED]as?|horas?|minutos?|semanas?|meses?)\\s+de\\s+tiempo\\s+transcurrido[\\s\\S]{0,60}?(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})(?:[\\s,]+\\d{1,2}:\\d{2}(?::\\d{2})?)?';
+
+function parsearPortal(texto){
+  const t = (texto||'').replace(/\u00A0/g,' ');
+  const re = new RegExp(PATRON_PORTAL,'gi');
+  const acts = [];
+  let last = 0, m;
+  while((m = re.exec(t)) !== null){
+    const act = limpiarActividad(t.slice(last, m.index));
+    const fecha = m[5]+'-'+String(m[4]).padStart(2,'0')+'-'+String(m[3]).padStart(2,'0');
+    const plazo = m[1]+' '+m[2].toLowerCase();
+    if(act) acts.push({actividad:act, fecha:fecha, plazo:plazo});
+    last = re.lastIndex;
+    // Consumir la cola del paréntesis de zona horaria para que no contamine la siguiente actividad.
+    const resto = t.slice(last);
+    let cola = resto.match(/^[^\S\n]*\(?\s*UTC[^)]*\)[^)\n]*\)?/i);
+    if(!cola) cola = resto.match(/^[^\S\n]*\)/);
+    if(cola){ last += cola[0].length; re.lastIndex = last; }
+  }
+  return acts;
+}
+
+// ---------- Parser de tabla Word ----------
+function parsearTabla(tabla){
+  const acts = [];
+  [...tabla.querySelectorAll('tr')].forEach((tr,i)=>{
+    const celdas = [...tr.querySelectorAll('td,th')].map(c=>c.textContent);
+    if(!celdas.length) return;
+    // 1) ¿La fila completa viene en formato del portal?
+    const p = parsearPortal(celdas.join('  '));
+    if(p.length === 1 && p[0].actividad){ acts.push(p[0]); return; }
+    // 2) Formato clásico: actividad en la primera celda, fecha en el resto.
+    const primera = limpiarActividad(celdas[0]);
+    if(i === 0 && /actividad|etapa|descripci|hito/i.test(primera)) return;
+    if(!primera) return;
+    const resto = limpiarEspacios(celdas.slice(1).join(' '));
+    acts.push({actividad:primera, fecha:detectarFecha(resto), plazo:detectarPlazo(resto)});
+  });
+  return acts;
+}
+
+// ---------- Lectura del Word ----------
+const dz = document.getElementById('dz');
+const fileInput = document.getElementById('file');
+fileInput.addEventListener('change', e => { if(e.target.files[0]) leerDocx(e.target.files[0]); });
+['dragover','dragenter'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('drag');}));
+['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('drag');}));
+dz.addEventListener('drop', e=>{ const f=e.dataTransfer.files[0]; if(f && f.name.endsWith('.docx')) leerDocx(f); });
+
+function leerDocx(file){
+  document.getElementById('dzmsg').textContent = 'Leyendo ' + file.name + '…';
+  const reader = new FileReader();
+  reader.onload = function(ev){
+    mammoth.convertToHtml({arrayBuffer: ev.target.result})
+      .then(res=>{
+        const doc = new DOMParser().parseFromString(res.value,'text/html');
+        let acts = [], via = '';
+        const tablas = [...doc.querySelectorAll('table')];
+        for(const t of tablas){
+          const r = parsearTabla(t);
+          if(r.length > acts.length){ acts = r; via = 'tabla'; }
+        }
+        if(!acts.length){
+          // Sin tabla utilizable: leer el texto corrido con el patrón del portal.
+          const texto = [...doc.body.querySelectorAll('p,div,li,td,th')]
+            .map(n=>n.textContent).join('\n') || doc.body.textContent || '';
+          acts = parsearPortal(texto);
+          via = 'texto del documento';
+        }
+        if(!acts.length){
+          document.getElementById('dzmsg').textContent = 'No se encontraron actividades legibles en el documento.';
+          return;
+        }
+        pintarTabla(acts);
+        document.getElementById('dzmsg').textContent =
+          file.name + ' — ' + acts.length + ' actividades detectadas (' + via + ').';
+      })
+      .catch(err=>{ document.getElementById('dzmsg').textContent='Error al leer: '+err.message; });
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+// ---------- Lectura del texto pegado ----------
+function procesarPegado(){
+  const msg = document.getElementById('pegMsg');
+  const txt = document.getElementById('pegado').value;
+  if(!txt.trim()){ msg.textContent='No hay texto pegado.'; msg.style.color='var(--rojo)'; return; }
+  let acts = parsearPortal(txt);
+  if(!acts.length){
+    // Respaldo: una actividad por línea, con la fecha que traiga.
+    acts = txt.split(/\n/).map(l=>l.trim()).filter(Boolean).map(l=>{
+      const f = detectarFecha(l);
+      const act = limpiarActividad(f ? l.slice(0, l.search(/\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4}|\d{4}-\d{2}-\d{2}|\d+\s*(d[i\u00ED]as?|horas?)/i)) : l);
+      return {actividad:act || limpiarEspacios(l), fecha:f, plazo:detectarPlazo(l)};
+    }).filter(a=>a.actividad);
+  }
+  if(!acts.length){ msg.textContent='No se reconoció ninguna actividad en el texto.'; msg.style.color='var(--rojo)'; return; }
+  pintarTabla(acts);
+  msg.textContent = acts.length + ' actividades detectadas.';
+  msg.style.color = 'var(--verde-osc)';
+}
+
+// ---------- Lectura de imagen (OCR + reconstruccion por columnas) ----------
+const dzImg = document.getElementById('dzImg');
+const fileImg = document.getElementById('fileImg');
+fileImg.addEventListener('change', e=>{ if(e.target.files[0]) leerImagen(e.target.files[0]); });
+['dragover','dragenter'].forEach(ev=>dzImg.addEventListener(ev,e=>{e.preventDefault();dzImg.classList.add('drag');}));
+['dragleave','drop'].forEach(ev=>dzImg.addEventListener(ev,e=>{e.preventDefault();dzImg.classList.remove('drag');}));
+dzImg.addEventListener('drop', e=>{ const f=e.dataTransfer.files[0]; if(f && /^image\//.test(f.type)) leerImagen(f); });
+
+// Pegar la captura con Ctrl+V en cualquier parte de la pagina.
+document.addEventListener('paste', e=>{
+  const items = (e.clipboardData && e.clipboardData.items) || [];
+  for(const it of items){
+    if(it.type && it.type.indexOf('image')===0){
+      const f = it.getAsFile();
+      if(f){ e.preventDefault(); verTab('img'); leerImagen(f); }
+      return;
+    }
+  }
+});
+
+function msgImg(t){ document.getElementById('dzImgMsg').textContent = t; }
+function progreso(v){
+  const p=document.getElementById('prog');
+  if(v==null){ p.classList.add('oculto'); return; }
+  p.classList.remove('oculto');
+  document.getElementById('progBar').style.width = Math.round(v*100)+'%';
+}
+
+function cargarImagen(file){
+  return new Promise((ok,err)=>{
+    const url=URL.createObjectURL(file);
+    const img=new Image();
+    img.onload=()=>{ ok(img); };
+    img.onerror=()=>err(new Error('No se pudo abrir la imagen.'));
+    img.src=url;
+  });
+}
+
+// Amplia y pasa a gris: sin esto el OCR confunde digitos en los anios.
+function prepararCanvas(img){
+  let escala = 2400 / img.naturalWidth;
+  escala = Math.max(1, Math.min(3, escala));
+  const c=document.createElement('canvas');
+  c.width = Math.round(img.naturalWidth*escala);
+  c.height = Math.round(img.naturalHeight*escala);
+  const ctx=c.getContext('2d', {willReadFrequently:true});
+  ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high';
+  ctx.fillStyle='#fff'; ctx.fillRect(0,0,c.width,c.height);
+  ctx.drawImage(img,0,0,c.width,c.height);
+  const d=ctx.getImageData(0,0,c.width,c.height), px=d.data;
+  for(let i=0;i<px.length;i+=4){
+    const g = 0.299*px[i] + 0.587*px[i+1] + 0.114*px[i+2];
+    px[i]=px[i+1]=px[i+2]=g;
+  }
+  ctx.putImageData(d,0,0);
+  return c;
+}
+
+// Saca las palabras con sus coordenadas, sea cual sea la forma que devuelva Tesseract.
+function palabrasDe(data){
+  const out=[];
+  const meter=w=>{
+    const b=w.bbox||w; const t=(w.text||'').trim();
+    if(!t || b.x0==null) return;
+    out.push({t:t, x:b.x0, y:b.y0, w:b.x1-b.x0, h:b.y1-b.y0});
+  };
+  (data.blocks||[]).forEach(b=>(b.paragraphs||[]).forEach(p=>(p.lines||[]).forEach(l=>(l.words||[]).forEach(meter))));
+  if(!out.length) (data.words||[]).forEach(meter);
+  if(!out.length) (data.lines||[]).forEach(l=>(l.words||[]).forEach(meter));
+  return out;
+}
+
+// Agrupa palabras en lineas visuales por solape vertical (no depende del orden de lectura).
+function agruparLineas(ws){
+  if(!ws.length) return [];
+  const hs=ws.map(w=>w.h).sort((a,b)=>a-b);
+  const alt=hs[Math.floor(hs.length/2)]||10;
+  const aux=ws.slice().sort((a,b)=>(a.y+a.h/2)-(b.y+b.h/2));
+  const grupos=[]; let cur=[aux[0]]; let ref=aux[0].y+aux[0].h/2;
+  for(let i=1;i<aux.length;i++){
+    const w=aux[i], c=w.y+w.h/2;
+    if(Math.abs(c-ref)>alt*0.6){ grupos.push(cur); cur=[]; }
+    cur.push(w);
+    ref = cur.reduce((a,z)=>a+z.y+z.h/2,0)/cur.length;
+  }
+  grupos.push(cur);
+  return grupos.map(g=>{
+    g.sort((a,b)=>a.x-b.x);
+    return {yc:g.reduce((a,z)=>a+z.y+z.h/2,0)/g.length, ws:g, txt:g.map(z=>z.t).join(' ')};
+  }).sort((a,b)=>a.yc-b.yc);
+}
+
+const RE_FRASE = /(\d{1,3})\s+(d[i\u00EDl]as?|horas?|minutos?|semanas?|meses?)\s+de\s+tiempo\s+transcurrido/i;
+
+// Separa las dos columnas por la X donde empieza el plazo y rearma cada actividad.
+function extraerPorColumnas(ws){
+  const lins = agruparLineas(ws);
+  const anclas = [];
+  lins.forEach(l=>{
+    const m = l.txt.match(RE_FRASE);
+    if(!m) return;
+    const f = l.txt.slice(m.index+m[0].length).match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+    if(!f) return;
+    let xa=null;
+    for(let i=0;i<l.ws.length;i++){
+      if(l.ws[i].t.replace(/\D/g,'')===m[1] && RE_FRASE.test(l.ws.slice(i).map(z=>z.t).join(' '))){ xa=l.ws[i].x; break; }
+    }
+    if(xa===null) xa = l.ws[l.ws.length-1].x;
+    anclas.push({x:xa, yc:l.yc, plazo:m[1]+' '+m[2].toLowerCase(),
+      fecha:f[3]+'-'+String(f[2]).padStart(2,'0')+'-'+String(f[1]).padStart(2,'0'), partes:[]});
+  });
+  if(!anclas.length) return [];
+  const borde = Math.min.apply(null, anclas.map(a=>a.x)) - 5;
+  lins.forEach(l=>{
+    const txt = l.ws.filter(w=>w.x<borde).map(w=>w.t).join(' ').trim();
+    if(!txt) return;
+    let mejor=anclas[0];
+    anclas.forEach(a=>{ if(Math.abs(a.yc-l.yc) < Math.abs(mejor.yc-l.yc)) mejor=a; });
+    mejor.partes.push({yc:l.yc, txt:txt});
+  });
+  return anclas.sort((a,b)=>a.yc-b.yc).map(a=>({
+    actividad: limpiarActividad(a.partes.sort((x,y)=>x.yc-y.yc).map(p=>p.txt).join(' ')),
+    fecha: a.fecha, plazo: a.plazo
+  })).filter(a=>a.actividad);
+}
+
+let ocrOcupado = false;
+async function leerImagen(file){
+  if(ocrOcupado){ msgImg('Espera: hay una lectura en curso.'); return; }
+  if(typeof Tesseract === 'undefined'){ msgImg('No cargo el motor de OCR. Revisa la conexion a internet y recarga.'); return; }
+  ocrOcupado = true;
+  let worker=null;
+  try{
+    msgImg('Preparando la imagen...'); progreso(0.02);
+    const img = await cargarImagen(file);
+    const prev = document.getElementById('preview');
+    prev.src = img.src; prev.classList.remove('oculto');
+    const canvas = prepararCanvas(img);
+    msgImg('Leyendo con OCR (' + canvas.width + 'x' + canvas.height + ')...');
+    worker = await Tesseract.createWorker('spa', 1, {
+      logger: m => { if(m.status==='recognizing text') progreso(0.1 + m.progress*0.9); }
+    });
+    await worker.setParameters({ tessedit_pageseg_mode: '6', preserve_interword_spaces: '1' });
+    let data;
+    try { data = (await worker.recognize(canvas, {}, {blocks:true, text:true})).data; }
+    catch(e){ data = (await worker.recognize(canvas)).data; }
+    const ws = palabrasDe(data);
+    if(!ws.length){ msgImg('El OCR no devolvio posiciones de palabras. Prueba con la pestania de pegar texto.'); return; }
+    let acts = extraerPorColumnas(ws);
+    if(!acts.length) acts = parsearPortal(data.text||'');
+    if(!acts.length){ msgImg('No se reconocio ninguna actividad en la imagen. Prueba con una captura mas grande o mas nitida.'); return; }
+    pintarTabla(acts);
+    msgImg(acts.length + ' actividades leidas de la imagen. Revisa las fechas marcadas en rojo, si las hay.');
+  }catch(err){
+    msgImg('Error en la lectura: ' + (err && err.message ? err.message : err));
+  }finally{
+    progreso(null);
+    if(worker){ try{ await worker.terminate(); }catch(e){} }
+    ocrOcupado = false;
+  }
+}
+
+// ---------- Tabla editable ----------
+const tbody = document.getElementById('tbody');
+
+function pintarTabla(acts){
+  tbody.innerHTML='';
+  acts.forEach(a=>agregarFila(a.actividad, a.fecha, a.plazo));
+  document.getElementById('paso3').classList.remove('oculto');
+  refrescar();
+  const p3=document.getElementById('paso3');
+  if(p3.scrollIntoView) p3.scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function vaciarTabla(){ tbody.innerHTML=''; refrescar(); }
+
+function agregarFila(actividad='', fecha='', plazo=''){
+  const tr=document.createElement('tr');
+  tr.innerHTML = `
+    <td class="act"><input type="text" value="${escaparAttr(actividad)}" oninput="recalcularClaves();refrescar()"></td>
+    <td class="fecha"><input type="date" value="${fecha}" oninput="refrescar()"></td>
+    <td class="plazo">${escaparHtml(plazo)}</td>
+    <td><select>${ESTADOS.map(e=>`<option${e==='Pendiente'?' selected':''}>${e}</option>`).join('')}</select></td>
+    <td><select class="notif"><option value="Sí" selected>Sí</option><option value="No">No</option></select></td>
+    <td><span class="clave"></span></td>
+    <td><button class="del" title="Eliminar" onclick="this.closest('tr').remove();recalcularClaves();refrescar()">×</button></td>`;
+  tbody.appendChild(tr);
+  if(document.getElementById('paso3')) refrescar();
+}
+
+function escaparAttr(s){ return (s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;'); }
+function escaparHtml(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function recalcularClaves(){
+  const proc = document.getElementById('proceso').value.trim();
+  [...tbody.rows].forEach(tr=>{
+    const act = tr.querySelector('.act input').value.trim();
+    const cl = (proc || act) ? `${proc} | ${act}` : '';
+    tr.querySelector('.clave').textContent = cl;
+    tr.querySelector('.clave').title = cl;
+  });
+}
+
+function refrescar(){
+  recalcularClaves();
+  let sinFecha=0;
+  [...tbody.rows].forEach(tr=>{
+    const f = tr.querySelector('.fecha input').value;
+    if(!f){ tr.classList.add('sinfecha'); sinFecha++; } else { tr.classList.remove('sinfecha'); }
+  });
+  document.getElementById('conteo').textContent = tbody.rows.length + ' actividades';
+  const av = document.getElementById('avisoFechas');
+  if(sinFecha>0){ av.style.display='block'; av.innerHTML = `⚠ ${sinFecha} actividad(es) sin fecha (resaltadas en ámbar). Complétalas antes de cargar, o el item quedará sin FechaFin en la Lista.`; }
+  else { av.style.display='none'; }
+  validarCoherencia();
+}
+
+// Un cronograma siempre va en orden. Una fecha que retrocede o que cae en un año
+// lejano al del resto casi siempre es un dígito mal leído: se marca en rojo.
+function validarCoherencia(){
+  const filas = [...tbody.rows];
+  const fechas = filas.map(tr=>tr.querySelector('.fecha input').value);
+  const anios = fechas.filter(Boolean).map(f=>parseInt(f.slice(0,4),10));
+  let moda=null;
+  if(anios.length){
+    const c={}; anios.forEach(a=>c[a]=(c[a]||0)+1);
+    moda = parseInt(Object.keys(c).sort((a,b)=>c[b]-c[a]||a-b)[0],10);
+  }
+  const malas=[];
+  let prev='';
+  filas.forEach((tr,i)=>{
+    tr.classList.remove('sospechosa');
+    const f=fechas[i];
+    if(!f) return;
+    let mal=false;
+    if(moda!==null && Math.abs(parseInt(f.slice(0,4),10)-moda)>1) mal=true;
+    if(prev && f<prev) mal=true;
+    if(mal){ tr.classList.add('sospechosa'); malas.push(i+1); }
+    prev=f;
+  });
+  const al=document.getElementById('alertaFechas');
+  if(!al) return;
+  if(malas.length){
+    al.style.display='block';
+    al.innerHTML = '⛔ Revisa la(s) fila(s) <strong>' + malas.join(', ') + '</strong>: la fecha retrocede respecto a la anterior o tiene un año fuera de lo esperado. ' +
+      'Si la leíste de una imagen, lo más probable es que sea un dígito mal reconocido. Compárala con el cronograma antes de descargar.';
+  } else { al.style.display='none'; }
+}
+
+// ---------- Exportar ----------
+function colLetter(n){ let s=''; while(n>0){ let m=(n-1)%26; s=String.fromCharCode(65+m)+s; n=Math.floor((n-1)/26);} return s; }
+function escXml(v){ return String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function sello(){
+  const d=new Date(), p=n=>String(n).padStart(2,'0');
+  return `${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
+}
+
+async function exportar(){
+  const proc = document.getElementById('proceso').value.trim();
+  const descr = document.getElementById('descripcion').value.trim();
+  const resp  = document.getElementById('responsable').value.trim();
+  const msg = document.getElementById('exportMsg');
+  if(!proc){ msg.textContent='Falta el código de Proceso (paso 1).'; msg.style.color='var(--rojo)'; return; }
+  if(!tbody.rows.length){ msg.textContent='No hay actividades.'; msg.style.color='var(--rojo)'; return; }
+
+  const headers = ["Clave","Proceso","Title","Descripción","Responsable","FechaFin","Estado","Notificar"];
+  const rows = [...tbody.rows].map(tr=>{
+    const act = tr.querySelector('.act input').value.trim();
+    const fecha = tr.querySelector('.fecha input').value;
+    return {
+      Clave: `${proc} | ${act}`,
+      Proceso: proc,
+      Title: act,
+      "Descripción": descr,
+      Responsable: resp,
+      FechaFin: fecha || "",
+      Estado: tr.querySelector('select').value,
+      Notificar: tr.querySelector('.notif').value
+    };
+  });
+
+  const buf = await construirXlsx(headers, rows);
+  const nombre = `Alertas_${proc.replace(/[^\w\-]/g,'_')}_${sello()}.xlsx`;
+  const blob = new Blob([buf], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = nombre; a.click();
+  URL.revokeObjectURL(a.href);
+  recordarResponsable(resp);
+  msg.textContent = 'Excel generado (tabla tblAlertas): ' + nombre +
+    (resp ? '' : '  — ojo: sin Responsable.');
+  msg.style.color = resp ? 'var(--verde-osc)' : 'var(--ambar)';
+}
+
+// Construye el .xlsx con JSZip escribiendo el XML de la tabla nombrada directamente.
+// Este método garantiza que tblAlertas persista (SheetJS a veces la omite en el navegador).
+async function construirXlsx(headers, rows){
+  const zip = new JSZip();
+  const nCols = headers.length, nRows = rows.length + 1;
+  const ref = `A1:${colLetter(nCols)}${nRows}`;
+
+  let sheet = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><dimension ref="${ref}"/><sheetData>`;
+  sheet += `<row r="1">`;
+  headers.forEach((h,i)=>{ sheet += `<c r="${colLetter(i+1)}1" t="inlineStr"><is><t xml:space="preserve">${escXml(h)}</t></is></c>`; });
+  sheet += `</row>`;
+  rows.forEach((row,ri)=>{
+    const rn = ri+2;
+    sheet += `<row r="${rn}">`;
+    headers.forEach((h,ci)=>{
+      const val = row[h]==null ? '' : row[h];
+      sheet += `<c r="${colLetter(ci+1)}${rn}" t="inlineStr"><is><t xml:space="preserve">${escXml(val)}</t></is></c>`;
+    });
+    sheet += `</row>`;
+  });
+  sheet += `</sheetData><tableParts count="1"><tablePart r:id="rId1"/></tableParts></worksheet>`;
+
+  const tableCols = headers.map((h,i)=>`<tableColumn id="${i+1}" name="${escXml(h)}"/>`).join('');
+  const table = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" id="1" name="tblAlertas" displayName="tblAlertas" ref="${ref}" totalsRowShown="0"><autoFilter ref="${ref}"/><tableColumns count="${nCols}">${tableCols}</tableColumns><tableStyleInfo name="TableStyleMedium2" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>`;
+
+  zip.file('[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/tables/table1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.table+xml"/></Types>`);
+  zip.file('_rels/.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`);
+  zip.file('xl/workbook.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Alertas" sheetId="1" r:id="rId1"/></sheets></workbook>`);
+  zip.file('xl/_rels/workbook.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>`);
+  zip.file('xl/worksheets/_rels/sheet1.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/table" Target="../tables/table1.xml"/></Relationships>`);
+  zip.file('xl/worksheets/sheet1.xml', sheet);
+  zip.file('xl/tables/table1.xml', table);
+
+  return await zip.generateAsync({type:'arraybuffer'});
+}
+
+/* ====================== Ejemplo de 1 clic (demo) ======================
+   Cronograma ficticio de una comparación de precios del INSEPI, tal como se copia de la
+   pantalla del portal (también en ejemplos/cronograma_portal_demo.txt). */
+const EJEMPLO_CRONOGRAMA = "Publicación del aviso de convocatoria    0 días de tiempo transcurrido (12/01/2027 09:00:00(UTC-04:00) Georgetown, La Paz, Manaus, San Juan)\nPeríodo para realizar consultas por parte de los interesados    5 días de tiempo transcurrido (19/01/2027 17:00:00(UTC-04:00) Georgetown, La Paz, Manaus, San Juan)\nPlazo para emitir respuesta por parte del Comité de Compras    3 días de tiempo transcurrido (22/01/2027 17:00:00(UTC-04:00) Georgetown, La Paz, Manaus, San Juan)\nRecepción de ofertas técnicas y económicas    5 días de tiempo transcurrido (29/01/2027 10:00:00(UTC-04:00) Georgetown, La Paz, Manaus, San Juan)\nApertura de ofertas técnicas    0 días de tiempo transcurrido (29/01/2027 10:30:00(UTC-04:00) Georgetown, La Paz, Manaus, San Juan)\nEvaluación de ofertas técnicas    4 días de tiempo transcurrido (04/02/2027 17:00:00(UTC-04:00) Georgetown, La Paz, Manaus, San Juan)\nNotificación de errores u omisiones de naturaleza subsanable    1 días de tiempo transcurrido (05/02/2027 17:00:00(UTC-04:00) Georgetown, La Paz, Manaus, San Juan)\nApertura de ofertas económicas    3 días de tiempo transcurrido (10/02/2027 10:00:00(UTC-04:00) Georgetown, La Paz, Manaus, San Juan)\nAdjudicación    3 días de tiempo transcurrido (15/02/2027 17:00:00(UTC-04:00) Georgetown, La Paz, Manaus, San Juan)\nNotificación y publicación de adjudicación    5 días de tiempo transcurrido (22/02/2027 17:00:00(UTC-04:00) Georgetown, La Paz, Manaus, San Juan)\nPlazo para la constitución de la garantía de fiel cumplimiento    5 días de tiempo transcurrido (01/03/2027 17:00:00(UTC-04:00) Georgetown, La Paz, Manaus, San Juan)\nSuscripción del contrato    10 días de tiempo transcurrido (15/03/2027 17:00:00(UTC-04:00) Georgetown, La Paz, Manaus, San Juan)";
+document.getElementById('cc-ejemplo').onclick = () => {
+  document.getElementById('proceso').value = 'INSEPI-CCC-CP-2027-0003';
+  document.getElementById('descripcion').value = 'Adquisición de mobiliario de oficina para las oficinas regionales (demo)';
+  document.getElementById('responsable').value = 'Laura Pimentel (ficticia)';
+  verTab('texto');
+  document.getElementById('pegado').value = EJEMPLO_CRONOGRAMA;
+  procesarPegado();
+};
+</script>
+</body>
+</html>

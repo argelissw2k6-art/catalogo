@@ -1,0 +1,68 @@
+{
+  "fComunicacion": "DCC-0197-2027",
+  "fFechaOficio": "2027-02-08",
+  "fReferencia": "INSEPI-CCC-LPN-2026-0002",
+  "fTipoProceso": "LPN",
+  "fAdjudicacion": "items",
+  "fObjeto": "para la contratación de servicios de limpieza y mantenimiento de áreas verdes de la Sede Central del INSEPI, por doce (12) meses",
+  "fFechaApertura": "2027-02-15",
+  "fHoraApertura": "10:00 A.M.",
+  "fLugarApertura": "el salón de reuniones del primer piso de la Sede Central del INSEPI, ubicada en la Av. Los Próceres Imaginarios núm. 100, Santo Domingo, República Dominicana",
+  "fDespedida": "Sin otro particular por el momento, se despide,",
+  "fFirmante": "Ramiro Antonio Bisonó Herrera",
+  "fCargo": "Encargado de Compras y Contrataciones (ficticio).",
+  "fIniciales": "RB/ld",
+  "destinatarios": [
+    {
+      "nombre": "SUMINISTROS BRISA DEL VALLE, S.R.L.",
+      "resultado": "habilitado",
+      "aperturaItems": "ítems 1 y 2",
+      "items": [
+        {
+          "num": "1",
+          "descripcion": "Servicio de limpieza de oficinas",
+          "estado": "habilitado",
+          "causa": ""
+        },
+        {
+          "num": "2",
+          "descripcion": "Mantenimiento de áreas verdes",
+          "estado": "habilitado",
+          "causa": ""
+        }
+      ]
+    },
+    {
+      "nombre": "CONSTRUCTORA LOMA SERENA, S.R.L.",
+      "resultado": "habilitado",
+      "aperturaItems": "ítem 2",
+      "items": [
+        {
+          "num": "1",
+          "descripcion": "Servicio de limpieza de oficinas",
+          "estado": "no",
+          "causa": "No cumple: experiencia mínima de tres (3) años en servicios de limpieza; documento no presentado/no subsanado."
+        },
+        {
+          "num": "2",
+          "descripcion": "Mantenimiento de áreas verdes",
+          "estado": "habilitado",
+          "causa": ""
+        }
+      ]
+    },
+    {
+      "nombre": "PAPELERÍA Y EQUIPOS MAR DE CORAL, S.R.L.",
+      "resultado": "no",
+      "aperturaItems": "",
+      "items": [
+        {
+          "num": "1",
+          "descripcion": "Servicio de limpieza de oficinas",
+          "estado": "no",
+          "causa": "No cumple: el personal propuesto no cuenta con la certificación de manejo de productos químicos requerida en la ficha técnica."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Registro de Facturas · Compras en Claro (demo)</title>
+<meta name="robots" content="noindex">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<style>
+  :root{
+    --ink:#1E2A2B; --paper:#F4F1EA; --line:#d9d4c8; --line2:#e8e4da;
+    --sello:#0F5257; --sello-soft:#EAF3F2; --amber:#B07F1F; --amber-soft:#f7ecd8;
+    --red:#a4292a; --red-soft:#f6e4e2; --muted:#6b6a63; --field:#fff;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:"Segoe UI",system-ui,-apple-system,sans-serif; font-size:14px; line-height:1.5;
+  }
+  header{
+    padding:26px 30px 22px;
+    background:linear-gradient(120deg, #0F5257 0%, #3A7D7B 70%, #D9A441 140%);
+    color:#fff; border-bottom:none;
+    display:flex; align-items:baseline; gap:16px; flex-wrap:wrap;
+    box-shadow:0 2px 14px rgba(15,82,87,.25);
+  }
+  header .mark{
+    font-size:26px; font-weight:800; letter-spacing:-.5px;
+    display:flex; align-items:center; gap:10px; color:#fff;
+  }
+  header .mark span{font-size:30px; filter:drop-shadow(0 2px 3px rgba(0,0,0,.2))}
+  header .sub{color:rgba(255,255,255,.9); font-size:13px; max-width:52ch}
+  main{padding:22px 30px 60px; max-width:1360px; margin:0 auto}
+
+  .drop{
+    border:2px dashed var(--line); border-radius:14px; background:#fff;
+    padding:34px; text-align:center; transition:.15s; cursor:pointer;
+  }
+  .drop:hover,.drop.over{border-color:var(--sello); background:var(--sello-soft)}
+  .drop b{font-size:16px}
+  .drop small{color:var(--muted); display:block; margin-top:6px}
+  #file{display:none}
+
+  .bar{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:18px 0}
+  button{
+    font:inherit; font-weight:600; border:1px solid var(--ink); background:var(--ink);
+    color:#fff; padding:9px 16px; border-radius:9px; cursor:pointer;
+  }
+  button.ghost{background:#fff; color:var(--ink)}
+  button.reset{background:#fff; color:var(--red); border-color:var(--red)}
+  button.reset:hover{background:var(--red); color:#fff}
+  button:disabled{opacity:.4; cursor:not-allowed}
+  .status{color:var(--muted); font-size:13px}
+  .status.work{color:var(--amber)}
+
+  .queue{margin:14px 0; display:flex; flex-direction:column; gap:6px}
+  .q{display:flex; align-items:center; gap:10px; font-size:13px; color:var(--muted)}
+  .q .dot{width:9px;height:9px;border-radius:50%;background:var(--line)}
+  .q.done .dot{background:var(--sello)} .q.err .dot{background:var(--red)}
+  .q.run .dot{background:var(--amber); animation:pulse 1s infinite}
+  @keyframes pulse{50%{opacity:.3}}
+
+  .tablewrap{overflow-x:auto; border:1px solid var(--line); border-radius:12px; background:#fff}
+  table{border-collapse:collapse; width:100%; font-size:13px; min-width:1200px}
+  th,td{border-bottom:1px solid var(--line2); padding:8px 10px; text-align:left; white-space:nowrap}
+  th{background:#f3f0e8; font-weight:700; position:sticky; top:0; border-bottom:2px solid var(--line)}
+  td[contenteditable]{cursor:text}
+  td[contenteditable]:focus{outline:2px solid var(--amber); background:var(--amber-soft)}
+  td.num{text-align:right; font-variant-numeric:tabular-nums}
+  tr.bad td.check{color:var(--red); font-weight:700; background:var(--red-soft)}
+  tr.ok td.check{color:var(--sello); font-weight:700}
+  .rownum{color:var(--muted); text-align:center; font-size:12px}
+  .del{border:none;background:none;color:var(--red);cursor:pointer;font-weight:700;padding:0 4px}
+  .hint{font-size:12px; color:var(--muted); margin:8px 2px}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:10px 0}
+  .legend b{color:var(--ink)}
+  .empty{padding:40px; text-align:center; color:var(--muted)}
+  .apibar{display:flex; align-items:center; gap:10px; flex-wrap:wrap; background:#fff;
+    border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin-bottom:16px}
+  .apilabel{font-weight:600; font-size:13px}
+  #apikey{flex:1; min-width:220px; font:inherit; font-size:13px; padding:7px 10px;
+    border:1px solid var(--line); border-radius:8px}
+  .apihelp{font-size:12px; color:var(--sello); text-decoration:none; font-weight:600}
+  .apihelp:hover{text-decoration:underline}
+  .apistate{font-size:12px; font-weight:600}
+  .apistate.ok{color:var(--sello)} .apistate.no{color:var(--red)}
+</style>
+<style>
+  .cc-demo-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#0F5257;color:#fff;
+    padding:8px 18px;font:13px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;border-bottom:3px solid #D9A441;position:relative;z-index:20}
+  .cc-demo-bar a.cc-brand{color:#fff;font-weight:700;text-decoration:none;letter-spacing:.03em;text-transform:uppercase;font-size:12px;
+    border-left:3px solid #D9A441;padding-left:8px}
+  .cc-demo-bar a.cc-brand:hover{text-decoration:underline}
+  .cc-demo-bar .cc-txt{flex:1;min-width:220px;opacity:.92}
+  .cc-demo-bar button{font:inherit;font-weight:700;background:#D9A441;color:#1E2A2B;border:none;border-radius:6px;padding:7px 14px;cursor:pointer}
+  .cc-demo-bar button:hover{background:#E6B65C}
+  @media print{.cc-demo-bar{display:none!important}}
+</style>
+<script src="../../datos/institucion.js"></script>
+<script>/* si el archivo se abre suelto, sin la carpeta datos/ */
+window.DEMO_INSTITUCION = window.DEMO_INSTITUCION || {"catalogo": {"nombre": "Compras en Claro"}, "institucion": {"nombre": "Instituto Nacional de Servicios Públicos Integrados", "siglas": "INSEPI", "direccion": "Av. Los Próceres Imaginarios núm. 100, Santo Domingo", "telefono": "809-000-0000", "correoCompras": "compras@insepi.demo", "web": "www.insepi.demo", "unidadCompras": "Departamento de Compras y Contrataciones"}};</script>
+</head>
+<body>
+<div class="cc-demo-bar" role="note"><a class="cc-brand" href="../../" title="Volver al catálogo">← Compras en Claro</a><span class="cc-txt">Demostración con datos ficticios del <b>INSEPI</b>. El ejemplo carga el texto de tres facturas de proveedores inventados y las pasa por el lector, sin usar IA.</span><button type="button" id="cc-ejemplo">Cargar ejemplo</button></div>
+<header>
+  <div class="mark"><span>🧾</span>Registro de Facturas</div>
+  <div class="sub">Sube las facturas (PDF nativo o escaneado). Se leen los campos, los revisas y corriges, y exportas el Excel listo para cargar a la Lista.</div>
+</header>
+
+<main>
+  <div class="apibar" id="apibar">
+    <span class="apilabel">🔑 Clave de IA (Google Gemini):</span>
+    <input type="password" id="apikey" placeholder="Pega aquí tu API key (AIza...)" autocomplete="off">
+    <button class="ghost" id="btnSaveKey">Guardar</button>
+    <a href="https://aistudio.google.com/apikey" target="_blank" class="apihelp">¿Cómo obtenerla? →</a>
+    <span class="apistate" id="apistate"></span>
+  </div>
+
+  <label class="drop" id="drop" for="file">
+    <b>Arrastra facturas aquí o haz clic para elegir</b>
+    <small>PDF · una o varias a la vez · la IA lee cada factura como imagen</small>
+  </label>
+  <input type="file" id="file" accept="application/pdf,image/*" multiple>
+
+  <div class="queue" id="queue"></div>
+
+  <div class="bar">
+    <button id="btnExport" disabled>Exportar Excel</button>
+    <button class="ghost" id="btnAdd" disabled>Agregar fila vacía</button>
+    <button class="ghost" id="btnClear" disabled>Limpiar todo</button>
+    <button class="reset" id="btnReset">↺ Reiniciar</button>
+    <span class="status" id="status">Esperando archivos…</span>
+  </div>
+
+  <div class="legend">
+    <span><b>Doble clic</b> en cualquier celda para corregir.</span>
+    <span><b style="color:var(--sello)">Cuadra</b> = Subtotal − Descuento + ITBIS = Total.</span>
+    <span><b style="color:var(--red)">Revisar</b> = no cuadra; verifica los montos.</span>
+  </div>
+
+  <div class="tablewrap">
+    <table id="tbl">
+      <thead><tr>
+        <th>#</th>
+        <th>Title (No. Factura)</th>
+        <th>🏢 Proveedor</th>
+        <th>🆔 RNC</th>
+        <th>NCF</th>
+        <th>🗓️ Fecha Factura</th>
+        <th>⏰ Vencimiento</th>
+        <th>💰 Subtotal</th>
+        <th>🏷️ Descuento %</th>
+        <th>🧮 ITBIS</th>
+        <th>💵 Total</th>
+        <th>No. Proceso</th>
+        <th>No. Orden Compra</th>
+        <th>Cuadra</th>
+        <th></th>
+      </tr></thead>
+      <tbody id="tbody">
+        <tr><td colspan="15" class="empty">Aún no hay facturas cargadas.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="hint">Columnas <b>Estado, Analista, Fecha de Despacho, Observaciones, Tipo ITBIS, Archivo Factura</b> se dejan para llenar en SharePoint. Las calculadas y de sistema no se exportan.</p>
+</main>
+
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+const MESES={enero:1,febrero:2,marzo:3,abril:4,mayo:5,junio:6,julio:7,agosto:8,septiembre:9,setiembre:9,octubre:10,noviembre:11,diciembre:12};
+const rows=[]; // objetos de datos
+const $=s=>document.querySelector(s);
+const tbody=$("#tbody"), queue=$("#queue"), statusEl=$("#status");
+
+// ---------- utilidades de parseo ----------
+function toNum(s){ if(s==null) return null; s=(""+s).replace(/[^0-9,.\-]/g,""); if(!s) return null;
+  // formato dominicano: 1,234.56  -> quitar comas de miles
+  if(/,\d{3}(\D|$)/.test(s)||/\.\d{3},/.test(s)){/*heurística*/}
+  s=s.replace(/,(?=\d{3}(\D|$))/g,""); s=s.replace(/,/g,"."); const n=parseFloat(s); return isNaN(n)?null:n; }
+function fmt(n){ return n==null?"":n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}); }
+
+function normFecha(raw){
+  if(!raw) return "";
+  raw=raw.trim();
+  // dd/Mes/aaaa  ó dd de Mes de aaaa
+  let m=raw.match(/(\d{1,2})[\/\s.deDE]+([A-Za-zÁÉÍÓÚáéíóú]+)[\/\s.deDE]+(\d{2,4})/);
+  if(m && MESES[m[2].toLowerCase()]){
+    const y=m[3].length===2?"20"+m[3]:m[3];
+    return `${y}-${String(MESES[m[2].toLowerCase()]).padStart(2,"0")}-${m[1].padStart(2,"0")}`;
+  }
+  // dd/mm/aaaa
+  m=raw.match(/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/);
+  if(m){ const y=m[3].length===2?"20"+m[3]:m[3];
+    return `${y}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`; }
+  return raw;
+}
+
+function grab(text,labels){ // busca la primera etiqueta y captura el valor a su derecha/misma línea
+  for(const lab of labels){
+    const re=new RegExp(lab+"\\s*[:#]?\\s*([^\\n]+)","i");
+    const m=text.match(re); if(m){ return m[1].trim(); }
+  }
+  return "";
+}
+function grabMoney(text,labels,opts){
+  opts=opts||{};
+  let best=null;
+  for(const lab of labels){
+    // número en la MISMA línea que la etiqueta (evita saltar a otra fila del OCR)
+    const re=new RegExp(lab+"[^\\S\\n]*[:\\-]?[^\\S\\n]*(?:RD\\$?|RDS|DOP|\\$)?[^\\S\\n]*([0-9][0-9.,]{2,})","ig");
+    let m;
+    while((m=re.exec(text))!==null){
+      const n=toNum(m[1]);
+      if(n==null) continue;
+      if(opts.last!==false){ best={n,idx:m.index}; }
+      else if(best===null){ return n; }
+    }
+    if(best) return best.n;
+  }
+  return null;
+}
+
+// RNC de la institución compradora (cliente). En la demo viene de datos/institucion.js.
+const RNC_CLIENTE = String(((window.DEMO_INSTITUCION||{}).institucion||{}).rnc||'000-00000-0').replace(/[^0-9]/g,'');
+function extractInvoice(text){
+  const clean=text.replace(/\r/g,"");
+  const o={};
+  // Proveedor: primera línea del encabezado que sea un NOMBRE, no una etiqueta de formulario.
+  const ETIQ=/^(DIRECCI|TEL[ÉE]FONO|CLIENTE|VENDEDOR|CAJA|ENVIAR|RNC|NCF|FACTURA|FECHA|CONDICION|VENCIMIENTO|ORDEN|SUBTOTAL|ITBIS|TOTAL|DESCUENTO|CODIGO|DESCRIPCION|CANT|UNIDAD|PRECIO|IMPORTE|INSTITUTO|INSEPI|GUBERNAMENTAL|COMPROBANTE|ORIGINAL|VENDIDO|GERENCIA|COMPROB|PAG|VALIDA|CALLE|AV|C\/|ASESOR|REPUBLICA|DISTRITO|SANTO)/i;
+  const segsP=clean.split(/\n/).map(s=>s.trim()).filter(Boolean);
+  let prov="";
+  // 1) preferir una línea que contenga SRL / S.R.L. / EIRL (razón social)
+  prov = segsP.find(l=>/\b(S\.?\s?R\.?\s?L\.?|E\.?I\.?R\.?L\.?|SA|S\.A\.)\b/i.test(l)
+             && l.replace(/[^A-Za-zÁÉÍÓÚÑ]/g,"").length>=5 && !ETIQ.test(l) && !/CLIENTE/i.test(l)) || "";
+  // 2) si no, primera línea "nombre" del encabezado
+  if(!prov){
+    for(const l of segsP.slice(0,14)){
+      const limpio=l.replace(/[^A-Za-zÁÉÍÓÚÑ&.\- ]/g,"").trim();
+      if(limpio.replace(/[^A-Za-zÁÉÍÓÚÑ]/g,"").length<6) continue;
+      if(ETIQ.test(l)) continue;
+      if(l.includes(":")) continue;
+      prov=limpio; break;
+    }
+  }
+  prov = prov.replace(/[^A-Za-zÁÉÍÓÚÑ&.,\- ]/g,"").replace(/\s{2,}/g," ").trim();
+  o.proveedor = prov;
+
+  // RNC proveedor: el que NO es del cliente (INSEPI, ficticio: 000-00000-0)
+  let rnc="";
+  const rncMatches=[...clean.matchAll(/RNC[^A-Za-z0-9]{0,8}([0-9][0-9\-]{7,15})/gi)];
+  for(const rm of rncMatches){
+    const ctx=clean.slice(Math.max(0,rm.index-14),rm.index).toUpperCase();
+    const val=rm[1].replace(/[^0-9]/g,"");
+    if(ctx.includes("CLIENTE")) continue;
+    if(val===RNC_CLIENTE) continue; // RNC de la institución (cliente)
+    rnc=rm[1]; break;
+  }
+  if(!rnc){ // respaldo: primer RNC que no sea el de la institución
+    for(const rm of rncMatches){ const v=rm[1].replace(/[^0-9]/g,""); if(v!==RNC_CLIENTE){ rnc=rm[1]; break; } }
+  }
+  o.rnc=rnc.replace(/\s/g,"");
+
+  // NCF: e-CF "E45..." o gubernamental "B15..."; OCR puede meter espacios o leer B como 8.
+  let ncf=(clean.match(/NCF[^A-Z0-9]{0,6}([EB8]\d{2}\s?\d{7,11})/i)||[])[1]
+       || (clean.match(/\b([EB8]1[5]\s?\d{7,11})\b/)||[])[1]
+       || (clean.match(/\b([EB]\d{2}\s?\d{7,11})\b/)||[])[1] || "";
+  ncf=ncf.replace(/\s/g,"");
+  if(/^8/.test(ncf)) ncf="B"+ncf.slice(1);   // 8150... -> B150...
+  o.ncf=ncf;
+
+  // No. Factura (Title): primer token alfanumérico tras la etiqueta.
+  let fac = grab(clean,["FT\\s*No\\.?","FACTURA\\s*NO\\.?","FACTURA\\s*N[°º]","No\\.?\\s*Factura","FACTURA\\s*NUM"]);
+  fac = (fac.match(/([A-Z]*\d[A-Z0-9]*)/i)||[])[1] || fac.split(/\s+/)[0] || "";
+  fac = fac.replace(/^([A-Z]{2,5})O(?=\d)/i,"$1"+"0").replace(/O(?=\d)/g,"0");
+  o.factura = fac.replace(/[^\w\-]/g,"");
+
+  // Fechas
+  o.fecha = normFecha(grab(clean,["FECHA(?!\\s*DE\\s*FIRMA)(?!\\s*DE\\s*VENC)","FECHA\\s*FACTURA","FECHA\\s*NO"]));
+  o.venc  = normFecha(grab(clean,["VENCIMIENTO","VENCE","FECHA\\s*DE\\s*VENCIMIENTO"]));
+
+  // Montos: priorizar el bloque de totales (etiqueta + ':' + número), tomando el último match.
+  o.subtotal = grabMoney(clean,["SUBTOTAL\\s*:","SUB[\\s\\-]*TOTAL\\s*:?","SUBTOTAL","SUB[\\s\\-]*TOTAL","SUBT\\.?\\s*EXENTO"]);
+  o.itbis    = grabMoney(clean,["ITBIS\\s*:?","I\\.?T\\.?B\\.?I\\.?S"]);
+  o.total    = grabMoney(clean,["GRAND\\s*TOTAL\\s*RD?\\s*\\$?","TOTAL[,\\.]?\\s*FACTURA\\s*:?","TOTAL\\s*RD","TOTAL\\s*DOP","TOTAL\\s*GENERAL\\s*:?","\\bTOTAL\\b"]);
+  const descMonto = grabMoney(clean,["DESCUENTO\\s*:","DESCUENTO"]);
+  o.descPct = (descMonto!=null && o.subtotal) ? +(descMonto/o.subtotal*100).toFixed(2) : (descMonto===0?0:null);
+  // Factura exenta: si subtotal ≈ total y no se leyó ITBIS, el ITBIS es 0.
+  if(o.itbis==null && o.subtotal!=null && o.total!=null && Math.abs(o.subtotal-o.total)<1){ o.itbis=0; }
+
+  // RED DE SEGURIDAD: si faltan montos, deducirlos de todos los números con formato de dinero.
+  // Toma la zona del bloque de totales (después de "SUBTOTAL" o de la última línea de la tabla).
+  if(o.subtotal==null || o.total==null || o.itbis==null){
+    const nums=[...clean.matchAll(/\b\d{1,3}(?:[.,]\d{3})+[.,]\d{2}\b/g)].map(x=>toNum(x[0])).filter(n=>n!=null);
+    // buscar una tripleta subtotal + itbis = total (con tolerancia)
+    let hallado=false;
+    for(let i=0;i<nums.length && !hallado;i++){
+      for(let j=0;j<nums.length && !hallado;j++){
+        for(let k=0;k<nums.length && !hallado;k++){
+          if(i===j||j===k||i===k) continue;
+          if(Math.abs(nums[i]+nums[j]-nums[k])<1 && nums[k]>nums[i] && nums[k]>nums[j]){
+            // nums[k]=total, el mayor de i,j = subtotal, el menor = itbis
+            const sub=Math.max(nums[i],nums[j]), it=Math.min(nums[i],nums[j]);
+            if(o.subtotal==null) o.subtotal=sub;
+            if(o.itbis==null) o.itbis=it;
+            if(o.total==null) o.total=nums[k];
+            hallado=true;
+          }
+        }
+      }
+    }
+    // si aún falta el total y tenemos sub+itbis, calcularlo
+    if(o.total==null && o.subtotal!=null && o.itbis!=null) o.total=+(o.subtotal+o.itbis).toFixed(2);
+    // si falta itbis y tenemos sub y total
+    if(o.itbis==null && o.subtotal!=null && o.total!=null) o.itbis=+(o.total-o.subtotal).toFixed(2);
+    // si falta subtotal y tenemos total e itbis
+    if(o.subtotal==null && o.total!=null && o.itbis!=null) o.subtotal=+(o.total-o.itbis).toFixed(2);
+  }
+  // Validación: si tenemos subtotal e ITBIS y el total leído NO cuadra, confiar en la suma
+  // (el total impreso suele quedar dentro de un sello/fondo oscuro que el OCR no lee bien).
+  if(o.subtotal!=null && o.itbis!=null){
+    const calc=+(o.subtotal - (o.descPct? o.subtotal*o.descPct/100:0) + o.itbis).toFixed(2);
+    if(o.total==null || Math.abs(calc-o.total)>1){ o.total=calc; }
+  }
+
+  // Proceso: tras "PROCESO" o suelto (INSEPI-DAF-CM-2026-0003 / CP-2025-27)
+  o.proceso = (clean.match(/PROCESO\s*(?:NO\.?|N[°º])?\s*[:\-]?\s*([A-Z]{2,}(?:[-\/][A-Z0-9]+){2,})/i)||[])[1]
+            || (clean.match(/\b((?:INSEPI|CP|CM)[-\/][A-Z0-9]+(?:[-\/][A-Z0-9]+){1,})/i)||[])[1] || "";
+  // Orden de compra: "ORDEN: 00032653-8" / "OC00032876" / "Orden de compra OC..."
+  let ord = (clean.match(/ORDEN\s*(?:DE\s*COMPRA)?\s*(?:NO\.?|N[°º])?\s*[:\-]?\s*(OC\d[\d\-]*\d|\d[\d\-]*\d)/i)||[])[1]
+         || (clean.match(/\b(OC\d{4,})\b/i)||[])[1] || "";
+  o.orden = ord.replace(/\s/g,"");
+
+  // Proveedor confiable por RNC (se puede ampliar esta tabla con más proveedores frecuentes).
+  // El RNC se lee bien casi siempre; el nombre por OCR a veces sale sucio, así que este mapa manda.
+  const RNC2NOMBRE = Object.fromEntries((((window.DEMO_INSTITUCION||{}).proveedores)||[])
+    .map(p=>[String(p.rnc).replace(/[^0-9]/g,''), p.nombre]));   // demo: proveedores ficticios de datos/institucion.js
+  const rncKey=(o.rnc||"").replace(/[^0-9]/g,"");
+  if(RNC2NOMBRE[rncKey]) o.proveedor=RNC2NOMBRE[rncKey];
+
+  return o;
+}
+
+// ---------- clasificación de páginas ----------
+// ¿esta página es (o continúa) una FACTURA?
+function esFactura(t){
+  const u=t.toUpperCase();
+  return /\bFACTURA\b/.test(u) || /\bNCF\b/.test(u) || /\bFT\s*NO/.test(u)
+      || (/SUBTOTAL/.test(u) && /ITBIS/.test(u) && /TOTAL/.test(u));
+}
+// ¿esta página es el INICIO de OTRO documento (anexo)? -> detener
+function esOtroDoc(t){
+  const u=t.toUpperCase();
+  return /ORDEN\s+DE\s+COMPRA/.test(u)
+      || /OFERTA\s+(ECON[ÓO]MICA|T[ÉE]CNICA)/.test(u)
+      || /CERTIFICACI[ÓO]N/.test(u)
+      || /DIRECCI[ÓO]N\s+GENERAL\s+DE\s+IMPUESTOS/.test(u)
+      || /TESORER[ÍI]A\s+DE\s+LA\s+SEGURIDAD/.test(u)
+      || /MINISTERIO\s+DE\s+HACIENDA/.test(u);
+}
+function conTimeout(promesa,ms,etiqueta){
+  return Promise.race([promesa,
+    new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout "+etiqueta)),ms))]);
+}
+
+// ---------- lectura de PDF (texto o OCR), solo páginas de la factura ----------
+async function readPDF(file,onStep){
+  const buf=await file.arrayBuffer();
+  const pdf=await pdfjsLib.getDocument({data:buf}).promise;
+
+  // 1) sacar texto nativo de cada página
+  const pagText=[];
+  for(let p=1;p<=pdf.numPages;p++){
+    const page=await pdf.getPage(p);
+    const tc=await page.getTextContent();
+    pagText.push(tc.items.map(i=>i.str).join(" "));
+  }
+
+  // 2) OCR bajo demanda por página (con timeout) y caché
+  const ocrCache={};
+  async function ocrPage(p){
+    if(ocrCache[p]!=null) return ocrCache[p];
+    onStep&&onStep(`OCR página ${p}…`);
+    const page=await pdf.getPage(p);
+    const vp=page.getViewport({scale:2.2});
+    const c=document.createElement("canvas"); c.width=vp.width; c.height=vp.height;
+    await page.render({canvasContext:c.getContext("2d"),viewport:vp}).promise;
+    let txt="";
+    try{ const r=await conTimeout(Tesseract.recognize(c,"spa"),120000,"OCR p"+p); txt=r.data.text; }
+    catch(e){ throw new Error("El OCR no respondió (¿red bloqueando el modelo de idioma?). "+e.message); }
+    return (ocrCache[p]=txt);
+  }
+  // texto "efectivo" de una página: nativo si lo hay, si no OCR
+  async function textoDe(p){
+    const nat=pagText[p-1]||"";
+    if(nat.replace(/\s/g,"").length>40) return nat;
+    return await ocrPage(p);
+  }
+
+  // 3) encontrar dónde EMPIEZA la factura y seguir mientras sea continuación
+  const N=pdf.numPages;
+  // buscar primera página que sea factura (probando texto nativo, y OCR si la página no tiene texto)
+  let inicio=-1;
+  for(let p=1;p<=N;p++){
+    const t=await textoDe(p);
+    if(esOtroDoc(t) && !esFactura(t)) continue; // anexo antes de la factura: saltar
+    if(esFactura(t)){ inicio=p; break; }
+  }
+  if(inicio===-1){ // no clasificó nada como factura: usar la 1ª página tal cual
+    onStep&&onStep("No detecté encabezado de factura; leyendo la primera página.");
+    return await textoDe(1);
+  }
+
+  // acumular desde 'inicio' hasta que empiece otro documento o deje de ser factura
+  let out=await textoDe(inicio);
+  for(let p=inicio+1;p<=N;p++){
+    const t=await textoDe(p);
+    if(esOtroDoc(t)) break;            // empezó un anexo -> parar
+    if(esFactura(t)) { out+="\n"+t; }   // sigue siendo factura (multipágina) -> acumular
+    else break;                         // ni factura ni continuación clara -> parar
+  }
+  return out;
+}
+
+// (legacy) OCR de todas las páginas — ya no se usa
+async function _readPDFall(file){
+  const buf=await file.arrayBuffer();
+  const pdf=await pdfjsLib.getDocument({data:buf}).promise;
+  let text="";
+  for(let p=1;p<=pdf.numPages;p++){
+    const page=await pdf.getPage(p);
+    const tc=await page.getTextContent();
+    text+= tc.items.map(i=>i.str).join(" ")+"\n";
+  }
+  if(text.replace(/\s/g,"").length>40){ return text; }
+  let ocr="";
+  for(let p=1;p<=pdf.numPages;p++){
+    const page=await pdf.getPage(p);
+    const vp=page.getViewport({scale:2.2});
+    const c=document.createElement("canvas"); c.width=vp.width; c.height=vp.height;
+    await page.render({canvasContext:c.getContext("2d"),viewport:vp}).promise;
+    const r=await Tesseract.recognize(c,"spa");
+    ocr+=r.data.text+"\n";
+  }
+  return ocr;
+}
+async function readImage(file){
+  const url=URL.createObjectURL(file);
+  const r=await Tesseract.recognize(url,"spa"); URL.revokeObjectURL(url);
+  return r.data.text;
+}
+
+// ---------- UI ----------
+function render(){
+  if(!rows.length){ tbody.innerHTML='<tr><td colspan="15" class="empty">Aún no hay facturas cargadas.</td></tr>'; return; }
+  tbody.innerHTML="";
+  rows.forEach((r,i)=>{
+    const sub=toNum(r.subtotal), it=toNum(r.itbis), tot=toNum(r.total), dp=toNum(r.descPct);
+    const desc = (sub!=null&&dp!=null)? sub*dp/100 : 0;
+    const calc = (sub!=null&&it!=null)? sub-desc+it : null;
+    const cuadra = (calc!=null&&tot!=null)? Math.abs(calc-tot)<1.0 : null;
+    const tr=document.createElement("tr");
+    tr.className = cuadra===true?"ok":(cuadra===false?"bad":"");
+    const cell=(k,v,cls="")=>`<td contenteditable class="${cls}" data-k="${k}" data-i="${i}">${v??""}</td>`;
+    tr.innerHTML=
+      `<td class="rownum">${i+1}</td>`+
+      cell("factura",r.factura)+
+      cell("proveedor",r.proveedor)+
+      cell("rnc",r.rnc)+
+      cell("ncf",r.ncf)+
+      cell("fecha",r.fecha)+
+      cell("venc",r.venc)+
+      cell("subtotal",fmt(sub),"num")+
+      cell("descPct",dp??"","num")+
+      cell("itbis",fmt(it),"num")+
+      cell("total",fmt(tot),"num")+
+      cell("proceso",r.proceso)+
+      cell("orden",r.orden)+
+      `<td class="check">${cuadra===true?"✔ Cuadra":cuadra===false?"✖ Revisar":"—"}</td>`+
+      `<td><button class="del" data-del="${i}">✕</button></td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+tbody.addEventListener("input",e=>{
+  const td=e.target.closest("td[contenteditable]"); if(!td) return;
+  rows[+td.dataset.i][td.dataset.k]=td.textContent.trim();
+});
+tbody.addEventListener("blur",e=>{
+  const td=e.target.closest("td[contenteditable]"); if(!td) return;
+  render();
+},true);
+tbody.addEventListener("click",e=>{
+  const b=e.target.closest("[data-del]"); if(!b) return;
+  rows.splice(+b.dataset.del,1); render(); refreshButtons();
+});
+
+function refreshButtons(){
+  const has=rows.length>0;
+  $("#btnExport").disabled=!has; $("#btnClear").disabled=!has; $("#btnAdd").disabled=false;
+  statusEl.textContent = has? `${rows.length} factura(s) en la tabla.` : "Esperando archivos…";
+}
+
+// ====== IA DE VISIÓN (Google Gemini) ======
+// Preferencias; si no, se descubren automáticamente los modelos de la clave.
+const GEMINI_PREFERIDOS=["gemini-2.5-flash","gemini-2.0-flash","gemini-2.0-flash-001","gemini-2.5-pro","gemini-2.5-flash-lite","gemini-1.5-flash","gemini-1.5-pro"];
+let _modelosDisponibles=null;  // se llena consultando la API
+
+async function descubrirModelos(key,onStep){
+  if(_modelosDisponibles) return _modelosDisponibles;
+  onStep&&onStep("detectando modelos de IA…");
+  const url=`https://generativelanguage.googleapis.com/v1beta/models?pageSize=100`;
+  const resp=await fetch(url,{headers:{"x-goog-api-key":key}});
+  if(!resp.ok){
+    let m=`no se pudo listar modelos (${resp.status})`;
+    try{ const e=await resp.json(); if(e.error&&e.error.message) m=e.error.message; }catch(_){}
+    throw new Error(m);
+  }
+  const data=await resp.json();
+  // quedarnos SOLO con modelos que aceptan imagen y generan texto (lectura de facturas).
+  // Excluir: TTS/audio, generación de imagen/video, embeddings, live/realtime, thinking-only.
+  const EXCLUIR=/embedding|aqa|imagen|image-generation|vision-generation|tts|audio|speech|live|realtime|video|veo|dialog/i;
+  const todos=(data.models||[])
+    .filter(m=>(m.supportedGenerationMethods||[]).includes("generateContent"))
+    .map(m=>m.name.replace(/^models\//,""))
+    .filter(n=>/^gemini/i.test(n) && !EXCLUIR.test(n));
+  // preferir estables (sin -preview / -exp) y flash; dejar preview/exp al final
+  const esEstable=n=>!/preview|exp/i.test(n);
+  const pref=GEMINI_PREFERIDOS.filter(p=>todos.includes(p));
+  const resto=todos.filter(n=>!pref.includes(n)).sort((a,b)=>{
+    const ea=esEstable(a)?0:1, eb=esEstable(b)?0:1; if(ea!==eb) return ea-eb;
+    const fa=/flash/i.test(a)?0:1, fb=/flash/i.test(b)?0:1; return fa-fb;
+  });
+  _modelosDisponibles=[...pref,...resto];
+  return _modelosDisponibles;
+}
+function getKey(){ return (document.getElementById("apikey").value||localStorage.getItem("gemini_key")||"").trim(); }
+
+// Renderiza páginas del PDF a imágenes JPEG (base64). Detecta dónde está la factura.
+async function pdfPaginasFactura(file,onStep){
+  const buf=await file.arrayBuffer();
+  const pdf=await pdfjsLib.getDocument({data:buf}).promise;
+  const N=pdf.numPages;
+  const esOtro=t=>/ORDEN\s+DE\s+COMPRA|OFERTA\s+(ECON|T[ÉE]C)|CERTIFICACI|IMPUESTOS\s+INTERNOS|TESORER[ÍI]A|MINISTERIO\s+DE\s+HACIENDA|CONDUCE\s+DE\s+SALIDA/i.test(t);
+  const esFact=t=>/FACTURA|NCF|COMPROBANTE|SUBTOTAL|ITBIS/i.test(t);
+  // texto rápido por página para ubicar la factura
+  const txt=[];
+  for(let p=1;p<=N;p++){ const pg=await pdf.getPage(p); const tc=await pg.getTextContent(); txt.push(tc.items.map(i=>i.str).join(" ")); }
+  let inicio=1;
+  for(let p=1;p<=N;p++){ if(esFact(txt[p-1])){ inicio=p; break; } }
+  // función para renderizar una página a JPEG realzado
+  async function renderPag(p){
+    const pg=await pdf.getPage(p);
+    const vp=pg.getViewport({scale:3.0});
+    const c=document.createElement("canvas"); c.width=vp.width; c.height=vp.height;
+    const cx=c.getContext("2d");
+    cx.fillStyle="#fff"; cx.fillRect(0,0,c.width,c.height);
+    await pg.render({canvasContext:cx,viewport:vp}).promise;
+    realzarImagen(c);
+    return c.toDataURL("image/jpeg",0.92).split(",")[1];
+  }
+
+  // ¿el PDF tiene texto nativo? (si no, es todo escaneado y no podemos clasificar por texto)
+  const hayTexto = txt.some(t=>t.replace(/\s/g,"").length>40);
+
+  const paginas=[];
+  if(!hayTexto){
+    // PDF escaneado sin texto: enviamos las primeras páginas (factura + su orden de compra suelen ir al inicio).
+    // La IA distingue factura vs orden. Limitamos para no incluir certificaciones ni gastar de más.
+    const maxPags=Math.min(N,4);
+    for(let p=1;p<=maxPags;p++){
+      onStep&&onStep(`preparando página ${p} de ${maxPags}…`);
+      paginas.push(await renderPag(p));
+    }
+    return paginas;
+  }
+
+  let finFactura=inicio;
+  for(let p=inicio;p<=N;p++){
+    if(p>inicio && esOtro(txt[p-1])) break;               // empezó un anexo
+    if(p>inicio && !esFact(txt[p-1]) && txt[p-1].replace(/\s/g,"").length>40) break;
+    onStep&&onStep(`preparando página ${p}…`);
+    paginas.push(await renderPag(p));
+    finFactura=p;
+    if(paginas.length>=3) break;                          // máx 3 páginas de factura
+  }
+
+  // Buscar la ORDEN DE COMPRA de la institución (trae el No. Proceso y la OC oficial) y añadirla.
+  const esOrdenConsejo=t=>/ORDEN\s+DE\s+COMPRA/i.test(t) && /(INSEPI|N[ÚU]MERO\s*:?\s*OC|PROCESO)/i.test(t);
+  for(let p=finFactura+1;p<=N;p++){
+    if(esOrdenConsejo(txt[p-1])){
+      onStep&&onStep(`leyendo orden de compra (pág ${p})…`);
+      paginas.push(await renderPag(p));
+      break;                                              // solo la primera página de la orden
+    }
+  }
+  return paginas;
+}
+
+// Realce: sube contraste y aclara fondos grises para que la IA lea texto tenue/borroso.
+function realzarImagen(canvas){
+  try{
+    const cx=canvas.getContext("2d");
+    const im=cx.getImageData(0,0,canvas.width,canvas.height);
+    const d=im.data;
+    const contraste=1.35, brillo=8;                        // realce moderado
+    const f=(259*(contraste*255+255))/(255*(259-contraste*255));
+    for(let i=0;i<d.length;i+=4){
+      for(let k=0;k<3;k++){
+        let v=d[i+k];
+        v=f*(v-128)+128+brillo;                            // contraste + brillo
+        d[i+k]=v<0?0:v>255?255:v;
+      }
+    }
+    cx.putImageData(im,0,0);
+  }catch(_){/* si falla, se envía la imagen sin realce */}
+}
+async function imagenAJpegB64(file){
+  const url=URL.createObjectURL(file);
+  const img=await new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=url;});
+  const c=document.createElement("canvas"); c.width=img.naturalWidth; c.height=img.naturalHeight;
+  c.getContext("2d").drawImage(img,0,0); URL.revokeObjectURL(url);
+  return c.toDataURL("image/jpeg",0.85).split(",")[1];
+}
+
+const PROMPT_FACTURA=`Eres un experto en leer facturas gubernamentales de la República Dominicana.
+Analiza la(s) imagen(es) de ESTA factura y devuelve SOLO un JSON (sin texto adicional, sin markdown) con estos campos exactos:
+{
+ "factura": "número de la factura (FACTURA NO. / FT No. / Factura No.)",
+ "proveedor": "nombre/razón social del PROVEEDOR que emite (NO el cliente, que es la institución compradora)",
+ "rnc": "RNC del PROVEEDOR emisor, NUNCA el del cliente (el RNC de la institución compradora, ignóralo)",
+ "ncf": "NCF / e-CF (empieza con E o B seguido de dígitos, ej. E450000000205 o B1500000044)",
+ "fecha": "fecha de la factura en formato AAAA-MM-DD (OJO: en la factura las fechas están en formato día/mes/año, ej. 2/7/2026 significa 2 de julio de 2026, NO 7 de febrero)",
+ "vencimiento": "fecha de vencimiento en formato AAAA-MM-DD, interpretando el original como día/mes/año (vacío si no aparece)",
+ "subtotal": número sin comas ni símbolos (ej. 273726.00),
+ "itbis": número del ITBIS sin comas (0 si es exenta),
+ "total": número del total general sin comas,
+ "descuento": número del descuento en monto (0 si no hay),
+ "proceso": "número de proceso de la institución (ej. INSEPI-DAF-CM-2026-0003, CM-2025-170). Búscalo en la factura O en la orden de compra anexa si viene",
+ "orden": "número de ORDEN DE COMPRA de la institución (formato OCxxxxxxxx, ej. OC00004127). NO uses los números SO-xxxx internos del proveedor. Búscalo en la factura o en la orden de compra anexa"
+}
+Puede que además de la factura recibas la imagen de la ORDEN DE COMPRA de la institución: úsala SOLO para completar el No. Proceso y la Orden de Compra (OC) si no están en la factura. Todos los demás datos (proveedor, RNC, NCF, montos, fechas) deben salir de la FACTURA, no de la orden.
+Reglas: usa punto decimal, sin separador de miles. Si un dato no aparece, ponlo como "" (texto) o null (número). Verifica que subtotal - descuento + itbis = total; si no cuadra, revisa los números leídos.
+IMPORTANTE sobre el RNC y el proveedor:
+- El RNC del PROVEEDOR suele estar cerca de su logo o nombre, arriba en la factura. A veces está impreso SOBRE o junto al logo.
+- El RNC del CLIENTE es el de la institución compradora (aparece junto a "CLIENTE"). NUNCA uses ese como RNC del proveedor.
+- El proveedor es quien EMITE la factura (el del logo), no la institución compradora.
+Si la imagen está borrosa o tenue, esfuérzate en leer los dígitos con cuidado; es preferible leer bien el RNC, NCF y los montos que dejarlos vacíos.`;
+
+let _modeloOK=null;  // recordar el primer modelo que funcione
+async function llamarGemini(imagenesB64,onStep){
+  const key=getKey();
+  if(!key) throw new Error("Falta la clave de IA (pégala arriba y pulsa Guardar)");
+  onStep&&onStep("consultando IA…");
+  const parts=[{text:PROMPT_FACTURA}];
+  for(const b64 of imagenesB64){ parts.push({inline_data:{mime_type:"image/jpeg",data:b64}}); }
+  const body=JSON.stringify({contents:[{parts}],generationConfig:{temperature:0,maxOutputTokens:1200,responseMimeType:"application/json"}});
+
+  // descubrir modelos reales de esta clave y ordenarlos
+  const disponibles=await descubrirModelos(key,onStep);
+  if(!disponibles.length) throw new Error("Tu clave no tiene modelos de IA con visión disponibles");
+  const lista=_modeloOK ? [_modeloOK,...disponibles.filter(m=>m!==_modeloOK)] : disponibles;
+  let ultimoError="", intentos429=0;
+  for(const modelo of lista){
+    const url=`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`;
+    let resp;
+    try{ resp=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body}); }
+    catch(e){ ultimoError="Sin conexión a la IA: "+e.message; break; }
+    if(resp.status===404){ ultimoError=`modelo ${modelo} no disponible`; continue; } // probar siguiente
+    if(resp.status===400){
+      let m="";
+      try{ const e=await resp.json(); if(e.error&&e.error.message) m=e.error.message; }catch(_){}
+      // si es porque el modelo no acepta imágenes, probar el siguiente modelo
+      if(/image input|modality|not enabled|not support/i.test(m)){ ultimoError="modelo "+modelo+" no acepta imágenes"; continue; }
+      // otros 400 (clave mala, etc.) sí detienen
+      throw new Error("Error IA (400): "+(m||"solicitud incorrecta o clave inválida"));
+    }
+    if(resp.status===429){
+      // límite de la capa gratuita: esperar y reintentar el mismo modelo, hasta 4 veces
+      if((intentos429||0) < 4){
+        intentos429=(intentos429||0)+1;
+        // Google a veces indica cuánto esperar en el cuerpo (retryDelay). Si no, escalamos 15/30/45/60s.
+        let espera = 15000 * intentos429;
+        try{
+          const e=await resp.clone().json();
+          const rd = e && e.error && e.error.details && e.error.details.find(d=>/RetryInfo/i.test(d["@type"]||""));
+          if(rd && rd.retryDelay){ const s=parseInt(rd.retryDelay,10); if(!isNaN(s)&&s>0) espera=Math.max(espera,(s+2)*1000); }
+        }catch(_){}
+        // cuenta regresiva visible
+        let restante=Math.round(espera/1000);
+        onStep&&onStep(`límite alcanzado, reintento ${intentos429}/4 en ${restante}s…`);
+        while(restante>0){
+          await new Promise(r=>setTimeout(r,1000));
+          restante--; onStep&&onStep(`límite alcanzado, reintento ${intentos429}/4 en ${restante}s…`);
+        }
+        lista.unshift(modelo);   // reintentar este mismo modelo
+        continue;
+      }
+      throw new Error("Límite gratuito de Google agotado tras varios reintentos. Espera 1-2 minutos y vuelve a arrastrar solo las facturas que faltaron (las ya leídas se conservan).");
+    }
+    if(!resp.ok){ ultimoError=`Error IA (${resp.status})`; continue; }
+    // éxito
+    const data=await resp.json();
+    // ¿bloqueado por seguridad o respuesta vacía?
+    const cand=(data.candidates||[])[0];
+    if(!cand){ ultimoError="la IA no devolvió respuesta"; continue; }
+    let t=((cand.content||{}).parts||[]).map(p=>p.text||"").join("");
+    t=t.replace(/```json|```/g,"").trim();
+    // extraer el bloque { ... } aunque venga con texto alrededor
+    let j=null;
+    try{ j=JSON.parse(t); }
+    catch(_){
+      const a=t.indexOf("{"), b=t.lastIndexOf("}");
+      if(a>=0 && b>a){ try{ j=JSON.parse(t.slice(a,b+1)); }catch(__){} }
+    }
+    if(!j){ ultimoError="respuesta no legible de "+modelo; continue; }
+    _modeloOK=modelo;
+    const num=v=>{ if(v==null||v==="") return null; const n=parseFloat((""+v).replace(/[^0-9.\-]/g,"")); return isNaN(n)?null:n; };
+    const sub=num(j.subtotal), it=num(j.itbis), desc=num(j.descuento);
+    return {
+      factura:(j.factura||"").toString().trim(),
+      proveedor:(j.proveedor||"").toString().trim(),
+      rnc:(j.rnc||"").toString().trim(),
+      ncf:(j.ncf||"").toString().replace(/\s/g,"").trim(),
+      fecha:(j.fecha||"").toString().trim(),
+      venc:(j.vencimiento||"").toString().trim(),
+      subtotal:sub, itbis:it, total:num(j.total),
+      descPct:(desc!=null&&sub)? +(desc/sub*100).toFixed(2) : (desc===0?0:null),
+      proceso:(j.proceso||"").toString().trim(),
+      orden:(j.orden||"").toString().replace(/\s/g,"").trim()
+    };
+  }
+  throw new Error(ultimoError||"Ningún modelo de IA disponible con esta clave");
+}
+
+async function handleFiles(files){
+  files=[...files]; queue.innerHTML="";
+  $("#btnAdd").disabled=false;
+  if(!getKey()){
+    statusEl.className="status work";
+    statusEl.textContent="Primero pega tu clave de IA arriba y pulsa Guardar.";
+    document.getElementById("apikey").focus();
+    return;
+  }
+  let idx=0;
+  for(const f of files){
+    if(idx>0){ await new Promise(r=>setTimeout(r,4500)); } // pausa entre facturas (evita tope de 15/min)
+    idx++;
+    const q=document.createElement("div"); q.className="q run";
+    q.innerHTML=`<span class="dot"></span><span>${f.name}</span>`;
+    queue.appendChild(q);
+    statusEl.className="status work"; statusEl.textContent=`Leyendo ${f.name}… (${idx}/${files.length})`;
+    const onStep=msg=>{ q.querySelector("span:last-child").textContent=`${f.name} — ${msg}`; };
+    try{
+      const imgs = f.type.startsWith("image/") ? [await imagenAJpegB64(f)] : await pdfPaginasFactura(f,onStep);
+      if(!imgs.length) throw new Error("no se pudo renderizar la factura");
+      const o=await llamarGemini(imgs,onStep); o._file=f.name;
+      rows.push(o); q.className="q done";
+      q.querySelector("span:last-child").textContent=f.name;
+    }catch(err){ console.error(err); q.className="q err";
+      q.innerHTML=`<span class="dot"></span><span>${f.name} — ${err.message||"error al leer"}</span>`; }
+    render(); refreshButtons();
+  }
+  statusEl.className="status";
+  refreshButtons();
+}
+
+// Guardar / cargar API key
+(function initKey(){
+  const inp=document.getElementById("apikey"), st=document.getElementById("apistate");
+  const saved=localStorage.getItem("gemini_key");
+  if(saved){ inp.value=saved; st.textContent="✔ clave guardada"; st.className="apistate ok"; }
+  document.getElementById("btnSaveKey").addEventListener("click",()=>{
+    const v=inp.value.trim();
+    if(v){ localStorage.setItem("gemini_key",v); st.textContent="✔ clave guardada"; st.className="apistate ok"; }
+    else { localStorage.removeItem("gemini_key"); st.textContent="✖ sin clave"; st.className="apistate no"; }
+  });
+})();
+
+// drop zone
+const drop=$("#drop");
+["dragover","dragenter"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("over")}));
+["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove("over")}));
+drop.addEventListener("drop",e=>handleFiles(e.dataTransfer.files));
+$("#file").addEventListener("change",e=>{ const fs=e.target.files; handleFiles(fs).finally(()=>{ e.target.value=""; }); });
+
+$("#btnAdd").addEventListener("click",()=>{ rows.push({}); render(); refreshButtons(); });
+$("#btnClear").addEventListener("click",()=>{ if(confirm("¿Vaciar la tabla?")){ rows.length=0; queue.innerHTML=""; render(); refreshButtons(); }});
+$("#btnReset").addEventListener("click",()=>{
+  // Reinicio total: desengancha cualquier proceso pegado y deja todo limpio.
+  rows.length=0;
+  queue.innerHTML="";
+  _modeloOK=null;                          // vuelve a detectar modelo por si acaso
+  const inp=document.getElementById("file"); if(inp) inp.value="";  // permite volver a subir el mismo archivo
+  statusEl.className="status"; statusEl.textContent="Listo. Arrastra las facturas.";
+  render(); refreshButtons();
+});
+
+// ---------- exportar ----------
+$("#btnExport").addEventListener("click",async ()=>{
+  const cols=["Title","🏢Proveedor","🆔RNC","NCF","🗓️Fecha de Factura","⏰Fecha de Vencimiento",
+              "💰Subtotal","🏷️Descuento %","🧮ITBIS","💵Total","No. Proceso","No. Orden de Compra"];
+  const filas=rows.map(r=>{
+    const sub=toNum(r.subtotal), it=toNum(r.itbis), tot=toNum(r.total), dp=toNum(r.descPct);
+    return [ r.factura||"", r.proveedor||"", r.rnc||"", r.ncf||"", r.fecha||"", r.venc||"",
+             sub??null, dp??null, it??null, tot??null, r.proceso||"", r.orden||"" ];
+  });
+  if(!filas.length){ filas.push(cols.map(()=> "")); }
+
+  const wb=new ExcelJS.Workbook();
+  const ws=wb.addWorksheet("Facturas");
+  ws.addTable({
+    name:"tblFacturas", ref:"A1", headerRow:true,
+    style:{theme:"TableStyleMedium2", showRowStripes:true},
+    columns:cols.map(c=>({name:c, filterButton:true})),
+    rows:filas
+  });
+  // anchos de columna
+  const anchos=[16,34,14,18,16,16,14,12,14,15,20,18];
+  anchos.forEach((w,i)=>{ ws.getColumn(i+1).width=w; });
+
+  // Nombre de archivo: 1 factura -> Proveedor_Proceso ; varias -> fecha
+  const limpiar=s=>(s||"").toString().normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+                    .replace(/[^A-Za-z0-9\- ]/g,"").trim().replace(/\s+/g,"_").slice(0,40);
+  let nombre;
+  if(rows.length===1){
+    const prov=limpiar(rows[0].proveedor)||"Proveedor";
+    const proc=limpiar(rows[0].proceso);
+    nombre="Facturas_"+prov+(proc?("_"+proc):"");
+  }else{
+    nombre="Facturas_"+new Date().toISOString().slice(0,10);
+  }
+
+  const buf=await wb.xlsx.writeBuffer();
+  const blob=new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a"); a.href=url; a.download=nombre+".xlsx"; a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+
+/* ====================== Ejemplo de 1 clic (demo) ======================
+   Texto de tres facturas ficticias (los PDF están en ejemplos/). Se pasa por el lector local
+   extractInvoice(), el mismo que trabaja sobre el texto de un PDF; no hace falta clave de IA. */
+const EJEMPLO_FACTURAS = [{"archivo": "factura_0001871_demo.pdf", "texto": "Tecnologías Arrecife Azul, S.A.S.\nRNC: 000-00002-2\nDirección: Av. del Arrecife núm. 22, Santo Domingo\nTeléfono: 809-000-0000\nFACTURA NO.: 0001871\nNCF: E450000000871\nFECHA: 20/01/2027\nVENCIMIENTO: 19/03/2027\nCLIENTE: Instituto Nacional de Servicios Públicos Integrados (INSEPI)\nRNC CLIENTE: 000-00000-0\nPROCESO NO.: INSEPI-DAF-CM-2026-0003\nORDEN DE COMPRA: OC00004102\nDESCRIPCION CANT PRECIO IMPORTE\nCable eléctrico THHN calibre 12 AWG, rollo 500 pies  20  6,490.00  129,800.00\nBreaker termomagnético 1 polo 20 A  60  412.00  24,720.00\nLuminaria panel LED 60x60 cm, 40 W  45  2,410.00  108,450.00\nSUBTOTAL: 262,970.00\nDESCUENTO: 0.00\nITBIS: 47,334.60\nTOTAL RD$ 310,304.60\nDOCUMENTO FICTICIO DE DEMOSTRACIÓN (Compras en Claro)"}, {"archivo": "factura_0000394_demo.pdf", "texto": "Suministros Brisa del Valle, S.R.L.\nRNC: 000-00001-1\nDirección: Calle Brisa del Valle núm. 8, Santiago\nTeléfono: 809-000-0000\nFACTURA NO.: 0000394\nNCF: E450000000394\nFECHA: 25/01/2027\nVENCIMIENTO: 24/02/2027\nCLIENTE: Instituto Nacional de Servicios Públicos Integrados (INSEPI)\nRNC CLIENTE: 000-00000-0\nPROCESO NO.: INSEPI-DAF-CM-2027-0004\nORDEN DE COMPRA: OC00004127\nDESCRIPCION CANT PRECIO IMPORTE\nMonitor LED de 24 pulgadas, resolución Full HD  10  9,850.00  98,500.00\nTeclado y mouse inalámbricos en combo  10  1,475.50  14,755.00\nSUBTOTAL: 113,255.00\nDESCUENTO: 0.00\nITBIS: 20,385.90\nTOTAL RD$ 133,640.90\nDOCUMENTO FICTICIO DE DEMOSTRACIÓN (Compras en Claro)"}, {"archivo": "factura_0012560_demo.pdf", "texto": "Papelería y Equipos Mar de Coral, S.R.L.\nRNC: 000-00004-4\nDirección: Av. Mar de Coral núm. 41, La Romana\nTeléfono: 809-000-0000\nFACTURA NO.: 0012560\nNCF: E450000012560\nFECHA: 02/02/2027\nVENCIMIENTO: 19/03/2027\nCLIENTE: Instituto Nacional de Servicios Públicos Integrados (INSEPI)\nRNC CLIENTE: 000-00000-0\nPROCESO NO.: INSEPI-DAF-CM-2027-0006\nORDEN DE COMPRA: OC00004131\nDESCRIPCION CANT PRECIO IMPORTE\nArchivo metálico de 4 gavetas, tamaño carta  4  14,200.00  56,800.00\nSilla ergonómica con brazos ajustables  12  8,650.00  103,800.00\nResma de papel bond 20, 8.5x11  150  285.00  42,750.00\nSUBTOTAL: 203,350.00\nDESCUENTO: 2,033.50\nITBIS: 36,236.97\nTOTAL RD$ 237,553.47\nDOCUMENTO FICTICIO DE DEMOSTRACIÓN (Compras en Claro)"}];
+document.getElementById('cc-ejemplo').addEventListener('click', ()=>{
+  rows.length = 0; queue.innerHTML = '';
+  EJEMPLO_FACTURAS.forEach(x=>{
+    const o = extractInvoice(x.texto); o._file = x.archivo; rows.push(o);
+    const q = document.createElement('div'); q.className = 'q done';
+    q.innerHTML = '<span class="dot"></span><span>'+x.archivo+' (ejemplo)</span>'; queue.appendChild(q);
+  });
+  render(); refreshButtons();
+});
+</script>
+</body>
+</html>

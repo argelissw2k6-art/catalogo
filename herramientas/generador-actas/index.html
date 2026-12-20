@@ -1,0 +1,1925 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Generador de Actas del Comité · Compras en Claro (demo)</title>
+<meta name="robots" content="noindex">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
+<style>
+:root{
+  --ink:#1E2A2B; --paper:#F4F1EA; --sheet:#ffffff; --line:#d6d9de;
+  --judicial:#0F5257; --judicial-soft:#EAF3F2; --seal:#8A6416; --seal-soft:#FBF3E2;
+  --ok:#1d6b45; --muted:#5c6672; --focus:#3A7D7B;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;background:var(--paper);color:var(--ink);font-size:14px;line-height:1.45}
+header.app{background:var(--judicial);color:#fff;padding:14px 22px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+header.app h1{font-family:Georgia,"Times New Roman",serif;font-size:19px;font-weight:600;letter-spacing:.2px}
+header.app .sub{font-size:12px;opacity:.75}
+.layout{display:grid;grid-template-columns:minmax(420px,560px) 1fr;gap:0;min-height:calc(100vh - 54px)}
+@media(max-width:980px){.layout{grid-template-columns:1fr}}
+/* ---------- FORM ---------- */
+.formcol{background:var(--sheet);border-right:1px solid var(--line);padding:18px 20px 120px;overflow-y:auto;max-height:calc(100vh - 54px)}
+@media(max-width:980px){.formcol{max-height:none;border-right:none;border-bottom:1px solid var(--line)}}
+fieldset{border:1px solid var(--line);border-radius:6px;margin:0 0 14px;padding:0;background:#fff}
+fieldset legend{display:none}
+.sec-head{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;cursor:pointer;background:var(--judicial-soft);border-radius:6px 6px 0 0;user-select:none}
+.sec-head h2{font-size:12.5px;font-weight:700;color:var(--judicial);text-transform:uppercase;letter-spacing:.6px}
+.sec-head .chev{font-size:11px;color:var(--judicial);transition:transform .15s}
+fieldset.closed .sec-body{display:none}
+fieldset.closed .sec-head{border-radius:6px}
+fieldset.closed .chev{transform:rotate(-90deg)}
+.sec-body{padding:12px}
+label.f{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin:10px 0 3px}
+label.f:first-child{margin-top:0}
+input[type=text],input[type=date],select,textarea{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:4px;font:inherit;font-size:13px;background:#fff;color:var(--ink)}
+textarea{resize:vertical;min-height:56px;line-height:1.4}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--focus);outline-offset:0;border-color:var(--focus)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.hint{font-size:11px;color:var(--muted);margin-top:3px}
+.fixed-note{font-size:11.5px;background:var(--seal-soft);border-left:3px solid var(--seal);padding:7px 10px;border-radius:0 4px 4px 0;color:#5a333a;margin-top:8px}
+.item{border:1px solid var(--line);border-radius:5px;padding:9px;margin-bottom:8px;background:#fbfbfc;position:relative}
+.item .del{position:absolute;top:6px;right:6px;border:none;background:none;color:#9aa2ac;cursor:pointer;font-size:15px;line-height:1;padding:2px 5px;border-radius:3px}
+.item .del:hover{background:#f1d5d8;color:var(--seal)}
+.item .tag{font-size:10.5px;font-weight:700;color:var(--judicial);letter-spacing:.4px;margin-bottom:5px}
+button.add{border:1px dashed var(--judicial);background:none;color:var(--judicial);font:inherit;font-size:12.5px;font-weight:600;padding:6px 12px;border-radius:4px;cursor:pointer;width:100%}
+button.add:hover{background:var(--judicial-soft)}
+.toggle-row{display:flex;align-items:center;gap:8px;margin:10px 0 2px}
+.toggle-row input{width:auto}
+.toggle-row label{font-size:12.5px;font-weight:600;cursor:pointer}
+.subblock{border-left:3px solid var(--judicial-soft);padding-left:10px;margin-top:8px}
+/* ---------- PREVIEW ---------- */
+.prevcol{padding:26px 30px;overflow-y:auto;max-height:calc(100vh - 54px);display:flex;flex-direction:column;align-items:center}
+@media(max-width:980px){.prevcol{max-height:none}}
+.prev-tools{width:100%;max-width:760px;display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px;flex-wrap:wrap}
+.prev-tools .lbl{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+.btn-word{background:var(--seal);color:#fff;border:none;font:inherit;font-weight:700;font-size:13.5px;padding:10px 20px;border-radius:5px;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.btn-word:hover{background:#631823}
+.btn-word:active{transform:translateY(1px)}
+.btn-sec{background:#fff;color:var(--judicial);border:1px solid var(--judicial);font:inherit;font-weight:600;font-size:12.5px;padding:9px 14px;border-radius:5px;cursor:pointer}
+.btn-sec:hover{background:var(--judicial-soft)}
+input.err-campo,textarea.err-campo,select.err-campo{border-color:#b3261e;outline:2px solid #f2b8b5}
+.sheet{background:#fff;width:100%;max-width:760px;box-shadow:0 2px 14px rgba(27,36,48,.14);border:1px solid var(--line);padding:52px 58px 60px;font-family:"Times New Roman",Times,serif;font-size:13.6px;line-height:1.55;color:#111}
+@media(max-width:640px){.sheet{padding:26px 20px}}
+.sheet .hdr{display:flex;justify-content:space-between;gap:16px;border-bottom:2px solid var(--judicial);padding-bottom:8px;margin-bottom:22px;font-size:11px}
+.sheet .hdr .l b{font-size:12.5px}
+.sheet .hdr .r{text-align:right;line-height:1.5}
+.sheet p{text-align:justify;margin:0 0 11px}
+.sheet p.c{text-align:center}
+.sheet p.tit{text-align:center;font-weight:bold;margin:0 0 16px}
+.sheet .bullet{padding-left:26px;position:relative;font-weight:bold}
+.sheet .bullet::before{content:"•";position:absolute;left:8px}
+.sheet .lit{padding-left:34px;position:relative}
+.sheet .lit .pfx{position:absolute;left:8px}
+.sheet .und{text-decoration:underline}
+.sheet .quote{font-style:italic}
+.sheet table.cuadro{width:100%;border-collapse:collapse;margin-top:8px;font-size:12.5px}
+.sheet table.cuadro td,.sheet table.cuadro th{border:1px solid #333;padding:4px 8px}
+.sheet table.cuadro th{background:#b4c6e7;text-align:center;font-weight:bold}
+.sheet table.cuadro .full{background:#b4c6e7;text-align:center;font-weight:bold}
+footer.note{position:fixed;bottom:0;left:0;width:100%;background:#fff;border-top:1px solid var(--line);padding:6px 22px;font-size:11px;color:var(--muted);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+@media(max-width:980px){footer.note{position:static}}
+/* ---------- IA (precarga desde insumos) ---------- */
+fieldset#s-ia{border-color:#c7a95f}
+fieldset#s-ia .sec-head{background:#fbf3e2}
+fieldset#s-ia .sec-head h2{color:#8a6d1f}
+.ia-row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:8px}
+.ia-row .field{flex:1;min-width:160px}
+.ia-key-status{font-size:11px;color:var(--muted);margin-top:3px}
+.ia-tag{font-size:11px;color:var(--muted);margin-top:6px}
+.ia-tag .chip{display:inline-block;background:#f1f3f5;border-radius:4px;padding:1px 6px;margin:2px 4px 2px 0}
+.ia-tag .chip a{color:var(--seal);text-decoration:none;font-weight:bold;margin-left:4px}
+button.btn-ia{background:#8a6d1f;color:#fff;border:none;font:inherit;font-weight:700;font-size:12.5px;padding:8px 14px;border-radius:5px;cursor:pointer}
+button.btn-ia:hover{background:#6e561a}
+button.btn-ia:disabled{opacity:.55;cursor:default}
+.ai-msg{font-size:12px;padding:7px 10px;border-radius:4px;margin:6px 0}
+.ai-msg.ai-loading{background:#eef2f8;color:var(--judicial)}
+.ai-msg.ai-ok{background:#e7f3ea;color:#1e5631;border:1px solid #b9ddc2}
+.ai-msg.ai-note{background:#fbf3e2;color:#5e4415;border:1px solid #e3ce9a}
+.ai-msg.ai-warn{background:#fbe9e7;color:#8a2a1e;border:1px solid #f0c0b8}
+.ia-table{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:4px}
+.ia-table th{background:#fbf3e2;color:#5e4415;text-align:left;padding:4px 6px;font-size:10.5px;text-transform:uppercase;border:1px solid var(--line)}
+.ia-table td{padding:4px 6px;border:1px solid var(--line);vertical-align:top}
+.ia-table td.skip{color:#9aa2ac;font-style:italic}
+.ia-disclaimer{font-size:10.5px;color:var(--muted);margin-top:6px;font-style:italic}
+</style>
+<style>
+  .cc-demo-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#0F5257;color:#fff;
+    padding:8px 18px;font:13px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;border-bottom:3px solid #D9A441;position:relative;z-index:20}
+  .cc-demo-bar a.cc-brand{color:#fff;font-weight:700;text-decoration:none;letter-spacing:.03em;text-transform:uppercase;font-size:12px;
+    border-left:3px solid #D9A441;padding-left:8px}
+  .cc-demo-bar a.cc-brand:hover{text-decoration:underline}
+  .cc-demo-bar .cc-txt{flex:1;min-width:220px;opacity:.92}
+  .cc-demo-bar button{font:inherit;font-weight:700;background:#D9A441;color:#1E2A2B;border:none;border-radius:6px;padding:7px 14px;cursor:pointer}
+  .cc-demo-bar button:hover{background:#E6B65C}
+  @media print{.cc-demo-bar{display:none!important}}
+</style>
+<script src="../../datos/institucion.js"></script>
+<script>/* si el archivo se abre suelto, sin la carpeta datos/ */
+window.DEMO_INSTITUCION = window.DEMO_INSTITUCION || {"catalogo": {"nombre": "Compras en Claro"}, "institucion": {"nombre": "Instituto Nacional de Servicios Públicos Integrados", "siglas": "INSEPI", "direccion": "Av. Los Próceres Imaginarios núm. 100, Santo Domingo", "telefono": "809-000-0000", "correoCompras": "compras@insepi.demo", "web": "www.insepi.demo", "unidadCompras": "Departamento de Compras y Contrataciones"}};</script>
+</head>
+<body>
+<div class="cc-demo-bar" role="note"><a class="cc-brand" href="../../" title="Volver al catálogo">← Compras en Claro</a><span class="cc-txt">Demostración con datos ficticios del <b>INSEPI</b> y normativa citada en términos genéricos. El ejemplo arma un acta de inicio de expediente de una comparación de precios.</span><button type="button" id="cc-ejemplo">Cargar ejemplo</button></div>
+<header class="app">
+  <h1>Generador de Actas — Comité de Compras y Contrataciones</h1>
+  <span class="sub">INSEPI (institución ficticia) · exporta Word (.docx) real</span>
+</header>
+
+<div class="layout">
+<!-- ============ FORM ============ -->
+<div class="formcol" id="form">
+
+  <fieldset id="s-ia">
+    <div class="sec-head" onclick="tg(this)"><h2>0 · Precarga con IA (insumos)</h2><span class="chev">▼</span></div>
+    <div class="sec-body">
+      <p class="hint">Sube los insumos del expediente (PDF) — requerimiento/solicitud de compra, especificaciones técnicas, recomendación de peritos, certificación de existencia de fondos, ficha técnica — y la IA propone los datos para completar el acta. <strong>No se aplica nada automáticamente</strong>: revisas la propuesta y decides qué campos llenar.</p>
+      <div class="ia-row">
+        <div class="field">
+          <label class="f">Clave de API de Google Gemini</label>
+          <input type="password" id="ia-key" placeholder="Pega tu API key (se guarda solo en este navegador)" autocomplete="off" style="width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:4px;font:inherit;font-size:13px">
+          <div class="ia-key-status">Se guarda localmente. <a href="#" id="ia-key-clear" style="color:var(--judicial)">borrar clave</a> &middot; <span id="ia-key-status">sin configurar</span></div>
+        </div>
+        <div class="field">
+          <label class="f">Modelo</label>
+          <select id="ia-model" style="width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:4px;font:inherit;font-size:13px">
+            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (recomendado)</option>
+            <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite</option>
+            <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
+            <option value="gemini-3.6-flash">gemini-3.6-flash (más preciso)</option>
+            <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+          </select>
+        </div>
+      </div>
+      <button type="button" class="add" id="ia-add-file">+ Añadir insumo(s) PDF</button>
+      <input type="file" id="ia-file" accept="application/pdf,.pdf" multiple style="display:none">
+      <div class="ia-tag" id="ia-tag">Sin insumos cargados.</div>
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="btn-ia" id="ia-run">✦ Leer insumos y proponer datos</button>
+        <button type="button" class="btn-sec" id="ia-verify" title="Compara el texto del acta tal como está capturada ahora mismo contra los insumos subidos">🔍 Comparar acta contra soportes</button>
+      </div>
+      <div id="ia-result" style="margin-top:8px"></div>
+      <div id="ia-verif-result" style="margin-top:8px"></div>
+    </div>
+  </fieldset>
+
+  <fieldset id="s-tipo">
+    <div class="sec-head" onclick="tg(this)"><h2>1 · Tipo de acta y referencia</h2><span class="chev">▼</span></div>
+    <div class="sec-body">
+      <label class="f">Tipo de acta</label>
+      <select id="tipo" onchange="applyTipo();R()">
+        <option value="inicio" title="Plantilla redactada para procesos de Comparación de Precios.">Inicio de expediente — Comparación de Precios</option>
+        <option value="lpn">Inicio de expediente — Licitación Pública Nacional</option>
+        <option value="inicioPU">Inicio de expediente — excepción por proveedor único</option>
+        <option value="exclusividad">Inicio de expediente — excepción por exclusividad</option>
+        <option value="informes" title="Plantilla redactada para procesos de Comparación de Precios.">Aprobación de informes preliminares — Comparación de Precios</option>
+        <option value="informesLPN">Aprobación de informes preliminares — Licitación Pública Nacional</option>
+        <option value="informesPU">Aprobación de informes preliminares — excepción por proveedor único</option>
+        <option value="informesConstDef">Aprobación de informes preliminares — constancia en definitiva</option>
+        <option value="enmienda">Modificación de contrato (enmienda)</option>
+        <option value="modadj">Modificación de adjudicación</option>
+        <option value="definitivo">Aprobación de informes definitivos</option>
+        <option value="adjudicacion">Adjudicación</option>
+        <option value="libre">Otra (estructura libre)</option>
+      </select>
+      <div class="grid3">
+        <div><label class="f">Núm. de acta</label><input type="text" id="numActa" value="001" oninput="syncTitulo();R()"></div>
+        <div><label class="f">Referencia del proceso</label><input type="text" id="ref" value="INSEPI-CCC-CP-2026-0000" oninput="R()"></div>
+        <div><label class="f">Cronol. núm.</label><input type="text" id="cronol" value="" oninput="R()"></div>
+      </div>
+      <label class="f">Título del acta (línea centrada)</label>
+      <input type="text" id="titulo" value="ACTA NÚM. 001 - INICIO DEL EXPEDIENTE" oninput="R()">
+      <label class="f">Objeto del proceso (se usa en cursiva dentro del texto)</label>
+      <textarea id="objeto" oninput="R()">adquisición de …</textarea>
+      <label class="f">Artículo para "…para {la/el} {objeto}…"</label>
+      <select id="objetoArt" onchange="R()">
+        <option value="la">la (ej. la adquisición, la contratación)</option>
+        <option value="el">el (ej. el servicio, el suministro)</option>
+        <option value="las">las (objeto en plural femenino)</option>
+        <option value="los">los (objeto en plural masculino)</option>
+      </select>
+      <p class="hint">La plantilla siempre trae "la [objeto]"; si tu objeto empieza con una palabra masculina o plural (ej. "servicio de…", "trabajos de…"), cambia aquí el artículo y se corrige en todo el acta automáticamente.</p>
+    </div>
+  </fieldset>
+
+  <fieldset id="s-sesion">
+    <div class="sec-head" onclick="tg(this)"><h2>2 · Sesión</h2><span class="chev">▼</span></div>
+    <div class="sec-body">
+      <div class="grid2">
+        <div><label class="f">Fecha de la sesión</label><input type="date" id="fecha" onchange="R()"></div>
+        <div><label class="f">Tipo de sesión</label>
+          <select id="tipoSesion" onchange="R()"><option value="ordinaria">ordinaria</option><option value="extraordinaria">extraordinaria</option></select>
+        </div>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset id="s-miembros">
+    <div class="sec-head" onclick="tg(this)"><h2>3 · Miembros presentes</h2><span class="chev">▼</span></div>
+    <div class="sec-body">
+      <div id="miembros"></div>
+      <button class="add" onclick="addMiembro();R()">+ Agregar miembro</button>
+      <p class="hint">El primero con rol «presidente» encabeza la lista. El secretario aparece «(con voz, pero sin voto), quien funge como secretario». Los miembros con voto alimentan el cuadro de aprobación automáticamente.</p>
+    </div>
+  </fieldset>
+
+  <fieldset id="s-punto">
+    <div class="sec-head" onclick="tg(this)"><h2>4 · Punto del día</h2><span class="chev">▼</span></div>
+    <div class="sec-body">
+      <label class="f">Texto del punto del día (viñeta en negrita)</label>
+      <textarea id="punto" rows="4" oninput="R()"></textarea>
+    </div>
+  </fieldset>
+
+  <fieldset id="s-antec">
+    <div class="sec-head" onclick="tg(this)"><h2>5 · Antecedentes y documentos</h2><span class="chev">▼</span></div>
+    <div class="sec-body">
+      <label class="f">Párrafo introductorio</label>
+      <textarea id="introDocs" rows="3" oninput="R()"></textarea>
+      <label class="f">Antecedentes del proceso (numerales i., ii., …) — opcional</label>
+      <div id="antecedentes"></div>
+      <button class="add" onclick="addItem('antecedentes','Antecedente');R()">+ Agregar antecedente</button>
+      <label class="f" style="margin-top:14px">Documentos revisados (literales a., b., …)</label>
+      <div id="documentos"></div>
+      <button class="add" onclick="addItem('documentos','Documento');R()">+ Agregar documento</button>
+      <p class="hint">En estos campos (y en los ordinales) puedes resaltar el texto igual que en el acta oficial: <code>**negrita**</code> para nombres y montos, <code>*cursiva*</code> para el objeto, <code>__subrayado__</code> para frases clave. La precarga con IA ya lo aplica automáticamente.</p>
+    </div>
+  </fieldset>
+
+  <fieldset id="s-oferentes">
+    <div class="sec-head" onclick="tg(this)"><h2>5b · Oferentes y hallazgos de subsanación</h2><span class="chev">▼</span></div>
+    <div class="sec-body">
+      <p class="hint">Solo aplica a actas de aprobación de informes preliminares. Agrega un bloque por cada oferente con observaciones. Los requisitos de credenciales que no cumple se listan aparte porque, por ley, siempre son subsanables; los hallazgos de ficha técnica se clasifican uno por uno como subsanable o no subsanable, porque esa determinación depende del hallazgo concreto (el campo "sin clasificar" es solo un borrador de trabajo: lo que quede ahí NO aparece en el texto del acta hasta que lo muevas a uno de los dos campos clasificados). El texto de los considerandos correspondientes se genera automáticamente a partir de estos datos (mientras no los edites tú mismo a mano). El ordinal que ordena notificar a los oferentes los aspectos subsanables también se completa automáticamente con los nombres de quienes tengan algo pendiente de subsanar (crédenciales y/o ficha técnica marcada como subsanable); si nadie tiene nada pendiente, ese ordinal se omite solo.</p>
+      <div class="toggle-row"><input type="checkbox" id="chkEvalFinanciera" checked onchange="R()"><label for="chkEvalFinanciera">¿Existe evaluación financiera en este proceso? (desmárcalo si el proceso no tiene un informe financiero separado; el ordinal correspondiente se quita y los demás se renumeran solos)</label></div>
+      <div id="oferentes"></div>
+      <button class="add" onclick="addOferente();R()">+ Agregar oferente</button>
+    </div>
+  </fieldset>
+
+  <fieldset id="s-gestiones">
+    <div class="sec-head" onclick="tg(this)"><h2>5c · Gestiones del proceso (informes preliminares)</h2><span class="chev">▼</span></div>
+    <div class="sec-body">
+      <p class="hint">Solo actas de informes preliminares. El encabezado («A partir de lo aprobado en el Acta núm. 001…») se edita en la sección 5 (párrafo introductorio). Aquí van la publicación de la convocatoria, la tabla de invitados, la apertura notarial y la custodia del Sobre B (solo Licitación Pública). Los invitados pueden cargarse desde el documento con la precarga.</p>
+      <label class="f">Publicación de la convocatoria</label>
+      <textarea id="gestConvoc" rows="3" oninput="R()"></textarea>
+      <label class="f" style="margin-top:14px">Invitados — tabla No. / Razón social / Correo (Comparación de Precios)</label>
+      <div id="invitados"></div>
+      <button class="add" onclick="addInvitado();R()">+ Agregar invitado</button>
+      <label class="f" style="margin-top:14px">Recepción y apertura de ofertas (acto notarial)</label>
+      <textarea id="gestApertura" rows="3" oninput="R()"></textarea>
+      <div id="gestSobreBWrap">
+        <label class="f" style="margin-top:14px">Custodia del Sobre B (solo Licitación Pública)</label>
+        <textarea id="gestSobreB" rows="2" oninput="R()"></textarea>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset id="s-derecho">
+    <div class="sec-head" onclick="tg(this)"><h2>6 · Fundamentos de derecho</h2><span class="chev">▼</span></div>
+    <div class="sec-body">
+      <div class="toggle-row"><input type="checkbox" id="regTrans" onchange="R()"><label for="regTrans">Proceso convocado bajo la ley anterior (régimen transitorio de la ley vigente)</label></div>
+      <p class="hint">Si se marca, se incluye el recital de la ley anterior como norma que rige el proceso hasta su conclusión y el considerando de régimen transitorio.</p>
+      <label class="f">Considerandos adicionales («Que, …») — opcional</label>
+      <div id="considerandos"></div>
+      <button class="add" onclick="addItem('considerandos','Considerando');R()">+ Agregar considerando</button>
+      <label class="f">Vistos (documentos del expediente, texto corrido tras «…vistos los documentos que forman parte del expediente:»)</label>
+      <textarea id="vistos" rows="3" oninput="R()"></textarea>
+    </div>
+  </fieldset>
+
+  <fieldset id="s-umbrales" class="closed">
+    <div class="sec-head" onclick="tg(this)"><h2>6b · Umbrales vigentes 2026 (opcional)</h2><span class="chev">▼</span></div>
+    <div class="sec-body">
+      <div class="toggle-row"><input type="checkbox" id="chkUmbrales" onchange="R()"><label for="chkUmbrales">Incluir considerando de umbrales aprobados</label></div>
+      <label class="f">Modalidad del proceso</label>
+      <select id="umbModalidad" onchange="aplicarUmbralDefault();R()">
+        <option value="simplificada">Comparación de precios (montos de la demo)</option>
+        <option value="licitacion">Licitación Pública</option>
+      </select>
+      <div class="grid2">
+        <div><label class="f">Sesión que aprobó los umbrales</label><input type="text" id="umbSesion" value="03-2026" oninput="R()"></div>
+        <div><label class="f">Fecha de esa sesión</label><input type="text" id="umbFecha" value="diez (10) de febrero del año dos mil veintiséis (2026)" oninput="R()"></div>
+      </div>
+      <div class="grid2" id="umbSimplificadaFields">
+        <div><label class="f">Bienes/servicios — mínimo</label><input type="text" id="bienesMin" value="RD$2,000,000.00" oninput="R()"></div>
+        <div><label class="f">Bienes/servicios — máximo</label><input type="text" id="bienesMax" value="RD$6,400,000.00" oninput="R()"></div>
+      </div>
+      <div class="grid2" id="umbSimplificadaFields2">
+        <div><label class="f">Obras — mínimo</label><input type="text" id="obrasMin" value="RD$53,000,000.00" oninput="R()"></div>
+        <div><label class="f">Obras — máximo</label><input type="text" id="obrasMax" value="RD$200,000,000.00" oninput="R()"></div>
+      </div>
+      <div class="grid2" id="umbLicitacionFields" style="display:none">
+        <div><label class="f">Bienes/servicios — desde (en adelante)</label><input type="text" id="licitacionBienesDesde" value="RD$6,400,000.01" oninput="R()"></div>
+        <div><label class="f">Obras — desde (en adelante)</label><input type="text" id="licitacionObrasDesde" value="RD$400,000,000.01" oninput="R()"></div>
+      </div>
+      <p class="hint">Valores ficticios de la demostración (no son los umbrales oficiales). El botón «Limpiar expediente» no los borra; solo se editan cuando cambien los umbrales.</p>
+    </div>
+  </fieldset>
+
+  <fieldset id="s-decision">
+    <div class="sec-head" onclick="tg(this)"><h2>7 · Decisión y ordinales</h2><span class="chev">▼</span></div>
+    <div class="sec-body">
+      <label class="f">Ordinales resolutivos (desde SEGUNDO)</label>
+      <div id="ordinales"></div>
+      <button class="add" onclick="addOrdinal();R()">+ Agregar ordinal</button>
+      <div class="toggle-row"><input type="checkbox" id="disidente" onchange="R()"><label for="disidente">Hay voto disidente</label></div>
+      <div class="subblock" id="disBlock" style="display:none">
+        <label class="f">Miembro disidente</label><input type="text" id="disNombre" oninput="R()">
+        <label class="f">Cargo / calidad</label><input type="text" id="disCargo" value="miembro …, en función de presidente del Comité de Compras y Contrataciones del INSEPI" oninput="R()">
+        <label class="f">Motivos del disenso («que …; que …»)</label><textarea id="disMotivos" rows="4" oninput="R()"></textarea>
+        <label class="f">Posición del disidente («procedía …»)</label><textarea id="disPosicion" rows="2" oninput="R()"></textarea>
+        <p class="hint">Se inserta la sección VOTO DISIDENTE, la fórmula «por mayoría de votos… con el voto disidente de…» y la anotación «(voto disidente)» en el cuadro de aprobación. Su firma valida el acta; el disenso queda salvado.</p>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset id="s-cuadro">
+    <div class="sec-head" onclick="tg(this)"><h2>8 · Cuadro de aprobación</h2><span class="chev">▼</span></div>
+    <div class="sec-body">
+      <div class="toggle-row"><input type="checkbox" id="cuadroAuto" checked onchange="R()"><label for="cuadroAuto">Generar filas automáticamente (presidente, director legal y secretario)</label></div>
+      <p class="hint">Los firmantes del acta son el presidente del Comité, el director legal y el secretario. Desmarca para editar las filas manualmente.</p>
+      <div id="cuadroManualWrap" style="display:none">
+        <div id="cuadroFilas"></div>
+        <button class="add" onclick="addItem('cuadroFilas','Firmante');R()">+ Agregar firmante</button>
+      </div>
+    </div>
+  </fieldset>
+
+</div>
+
+<!-- ============ PREVIEW ============ -->
+<div class="prevcol">
+  <div class="prev-tools">
+    <span class="lbl">Vista previa</span>
+    <span style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn-sec" onclick="exportarJSON()" title="Guarda todos los campos en un archivo .json reutilizable como plantilla">💾 Exportar datos</button>
+      <button class="btn-sec" onclick="document.getElementById('inputImportar').click()" title="Carga un .json exportado previamente">📂 Importar datos</button>
+      <input type="file" id="inputImportar" accept="application/json" style="display:none" onchange="importarJSON(event)">
+      <button class="btn-sec" onclick="limpiarExpediente()" title="Vacía los datos del expediente; conserva miembros y umbrales">🧹 Limpiar expediente</button>
+      <button class="btn-word" onclick="exportDocx()">⬇ Exportar Word (.docx)</button>
+    </span>
+  </div>
+  <div id="indicador" style="display:none;width:100%;max-width:760px;margin-bottom:10px;padding:7px 12px;border-radius:5px;font-size:12.5px;background:#e6f0e9;color:#1d6b45;border:1px solid #bcd8c6"></div>
+  <div class="sheet" id="sheet"></div>
+</div>
+</div>
+
+<footer class="note">
+  <span>El .docx se genera localmente en el navegador (sin enviar datos a ningún servidor).</span>
+  <span>El membrete usa el logo ficticio del INSEPI.</span>
+</footer>
+
+<script>
+/* ================= UTILIDADES ================= */
+const $=id=>document.getElementById(id);
+const LOGO_B64='iVBORw0KGgoAAAANSUhEUgAAAPAAAADwCAYAAAA+VemSAAAHI0lEQVR42u3dT2zX5R3A8U+/2GAzqCZtdqAkWwT0MOoiTmCH0ZpMR4KgFExL9eLcsadhsrmwmbFhgm6Z7jDdDkt0QgulBf/jRLZEQLco7E8EXbJN2EHoAauBDjvKdwcvS5Ys7Fva5/v88nrdH/jlQ9/5PD+SB5rKsoy6uXZDX/0+FETE+MhQU50+T1PqgMWKqDMLWLSIOcOAhYuQMwtYtIh55mKesYCFCzMfciFeyPcr5BXdwMKF2d3GhXgh321ciBfyjXhaV2jhQtordSFeyHcbF+KFfCMuxAv5RlyIF/KNuBAv5BtxYVSQr8sK2PaFem7hQryQb8SFeCHfiH0Hhkb8Dmz7Qv23cCFeyDdiV2hopCu07Qv5bGEbGBppAwOZBuz6DHldo21gaIQNbPtCflvYBoZG+Q4M5KWpLEvXZ7CBAQEDAgYBA7XWdE1Pr7/AAhsYEDAgYBAwIGBAwICAQcCAgAEBg4ABAQMCBgQMAgYEDAgYEDAIGBAwUMlVRvDfDv14eyz9/Oem/etMXboUbXf31+oz/adv//KpePLFl2d8nmuW3xI7vrV52r/Oj0b2xg937vIDagMTEfHAxvXxmauvNggBk6P21tYYWLvGIARMrgbuvCPaWucbhIDJ0fyWlvhmz10GIWBy9Y3Vt0dHe5tBCJgczW1ujgd7NxqEgMnVpu6uuL5jgUEImBzNKYrY0t9rEAImV+tWroibFl1nEAImVw/du8kQBEyuum/sjK7OpQYhYHL1vXv6DEHA5OrmJYtj7crlBiFgcrVlU2/MKfx4CJgs3bCwI/q6VxmEgMnVg70bY25zs0EImBwtbG+Pr3/tNoMQMLnavOGumNfSYhACJkce/QuYzA2sW+PRv4DJ1byWltjcs94gBEyu7l99WyxsbzcIAZPSK28fq3TOo38BUwNbdwxGWZaVzvZ1r/LoX8Ck9M7JU7Hn0JFKZ+cURXy330MHAZPUtsFd8a+pqUpn165cHssWLzJEAZPK+2fG4ukDByuf9+hfwCT2yO6R+Ocnn1Q629W5NLpv7DREAZPKmfHxeGIa/7GZR/8CJrHH9z0f4+fOVzq7bPGiWLdyhSEKmFQ+On8+Htv3bOXzW/o9+hcwST354v44ffbDSmev71gQm7q7DFHApHJhcjIe2TNa+bxH/wImsacPHIy/nT5d6WxHe1vcv9qjfwGTzMWpqXh4cLjy+c096z36FzApjRw+En/++/uVzra1zo+BdR79C5hkyrKMH+zcVfn8wNo10d7aapACJpVfHz0Wb5x4t9LZeS0t8cBGj/4FTFLff2aw8tn7bv+qR/8CJqU3330v9r91tNLZuc3N8Z2+uw1RwKS0dedQXKr46L+36ytxw8IOQxQwqRw/eSr2vH640lmP/gVMDWwb3F350f8dK26Jm5csNkQBk8rJsbF46tXXKp9/6B6P/gVMUo8Oj8ZExUf/qzq/ELd+0aN/AZPMmfHxeOKF6Tz6t4UFTFKP73suPjx3rtLZmxZdF3d+2aN/AZPMxxMT8dje5yqf9+hfwCT285eqP/pfsmBB9N/q0b+ASebC5GRsHx6pfH71l5YZooBJ6Vev/abyo38ETGIXp6Zi2+BugxAwuRo9/EblR/8ImMTKsoytO4cMQsDk6tWjf4gjx08YhIDJ1XQe/SNgEvvde3+J/W+9bRACJtstvKP6o38ETGInTv0jhl8/ZBACJlcPDw7H5MWLBiFgcvTpo/+DBiFgcvXonpHKj/4RMImNjX8UP3vhJYMQMLn66b7nKz/6R8Ak9vHERPxk9FmDEDC5+sXLr8QHZ88ahIDJ0YXJydi+e8QgBEyunjn42/jrBx79C5gsffrof5dBCJhc7T3yZvzJo38Bk6eyLGPrDs8NBUy2Dhz7Yxx657hBzIKma3p6vQkDGxgQMCBgEDAgYEDAgIBBwICAAQGDgAEBAwIGBAwCBgQMCBgQMAgYEDAgYBAwIGBAwICAQcCAgAEBAwIGAQMCBgQMAgYEDAgYEDA0mKty+rC/7xnzJ8aMWz76WRsYEDAgYBAwIGBAwICAQcCAgAEBg4ABAQMCBgQMAgYEDAgYBAwIGJhdWf2bWDn9W0VgAwMCBgEDAgYEDAgYBAwIGBAwCBgQMCBgQMAgYEDAwJUIeHxkqMkYwAYGBAwIGAQM1D5gf5EF+RkfGWqygcEVGkgasGs05HV9toGhka7QtjDks31tYGikDQxkHrBrNORxfbaBoRGv0LYw1H/7/s8NLGKod7yu0NCIV2hbGOq/fS9rA4sY6hnvZV+hRQz1i9d3YGjk78C2MNR3+/7fG1jEUJ94K12hRQz1iLfyd2ARQ/p4KwcsYkgfb0REU1mW0/7Nr93QV/ojgNlfhEUdPgSIN2HAIoY0vVyRK7QrNaRZdEUOHxLEO4sb2DaG2VloMx6wmBHtzJnVgIWMcBsgYDEj2ivj37mtK72n8VHHAAAAAElFTkSuQmCC'; /* logo ficticio del INSEPI */
+const TIPO_SHORT={inicio:'Inicio del Expediente',lpn:'Inicio del Expediente',inicioPU:'Inicio del Expediente',exclusividad:'Inicio del Expediente',informes:'Aprobación de informes preliminares',informesLPN:'Aprobación de informes preliminares',informesPU:'Aprobación de informes preliminares',informesConstDef:'Aprobación de informes preliminares',enmienda:'Modificación de contrato',modadj:'Modificación de adjudicación',definitivo:'Aprobación de informes definitivos',adjudicacion:'Adjudicación',libre:''};
+function tg(h){h.parentElement.classList.toggle('closed')}
+const UNI=['cero','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez','once','doce','trece','catorce','quince','dieciséis','diecisiete','dieciocho','diecinueve','veinte','veintiuno','veintidós','veintitrés','veinticuatro','veinticinco','veintiséis','veintisiete','veintiocho','veintinueve','treinta','treinta y uno'];
+const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const DIA=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+function anioLetras(y){const dec={20:'veinte',30:'treinta',40:'cuarenta',50:'cincuenta'};const r=y-2000;let s='dos mil';if(r===0)return s;if(r<=31)return s+' '+UNI[r];const d=Math.floor(r/10)*10,u=r%10;return s+' '+(u?dec[d]+' y '+UNI[u]:dec[d])}
+function fechaLarga(iso){if(!iso)return{larga:'—',corta:'—',dia:'—'};const d=new Date(iso+'T12:00:00');
+ return{larga:`${DIA[d.getDay()]} ${UNI[d.getDate()]} (${d.getDate()}) de ${MES[d.getMonth()]} del año ${anioLetras(d.getFullYear())} (${d.getFullYear()})`,
+        firma:`${UNI[d.getDate()]} (${d.getDate()}) de ${MES[d.getMonth()]} de ${anioLetras(d.getFullYear())} (${d.getFullYear()})`,
+        corta:`${DIA[d.getDay()]} ${d.getDate()} de ${MES[d.getMonth()]} de ${d.getFullYear()}`}}
+const ORD=['PRIMERO','SEGUNDO','TERCERO','CUARTO','QUINTO','SEXTO','SÉPTIMO','OCTAVO','NOVENO','DÉCIMO','DÉCIMO PRIMERO','DÉCIMO SEGUNDO'];
+const ROM=['i','ii','iii','iv','v','vi','vii','viii','ix','x','xi','xii'];
+const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const eh=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+/* ================= LISTAS DINÁMICAS ================= */
+let seq=0;
+function addMiembro(m={}){const id='m'+(seq++);const box=document.createElement('div');box.className='item';box.dataset.kind='miembro';box.innerHTML=`
+ <button class="del" title="Eliminar" onclick="this.parentElement.remove();R()">×</button>
+ <div class="tag">MIEMBRO</div>
+ <div class="grid2">
+   <div><label class="f">Nombre</label><input type="text" class="mi-nombre" value="${esc(m.nombre||'')}" oninput="R()"></div>
+   <div><label class="f">Cargo</label><input type="text" class="mi-cargo" value="${esc(m.cargo||'')}" oninput="R()"></div>
+ </div>
+ <div class="grid2">
+   <div><label class="f">Rol</label><select class="mi-rol" onchange="R()">
+     <option value="presidente"${m.rol==='presidente'?' selected':''}>Preside el Comité (firmante)</option>
+     <option value="legal"${m.rol==='legal'?' selected':''}>Director(a) legal (con voto, firmante)</option>
+     <option value="voto"${(!m.rol||m.rol==='voto')?' selected':''}>Miembro con voto</option>
+     <option value="secretario"${m.rol==='secretario'?' selected':''}>Secretario (voz, sin voto, firmante)</option>
+   </select></div>
+   <div><label class="f">Representado por (opcional)</label><input type="text" class="mi-rep" value="${esc(m.rep||'')}" oninput="R()" placeholder="Nombre del representante"></div>
+ </div>
+ <div class="grid3 mi-repdet" style="${m.rep?'':'display:none'}">
+   <div><label class="f">Cargo del representante</label><input type="text" class="mi-repcargo" value="${esc(m.repCargo||'')}" oninput="R()"></div>
+   <div><label class="f">Oficio núm.</label><input type="text" class="mi-repoficio" value="${esc(m.repOficio||'')}" oninput="R()"></div>
+   <div><label class="f">Fecha del oficio (en letras)</label><input type="text" class="mi-repfecha" value="${esc(m.repFecha||'')}" oninput="R()" placeholder="dos (2) de julio de dos mil veintiséis (2026)"></div>
+ </div>`;
+ box.querySelector('.mi-rep').addEventListener('input',e=>{box.querySelector('.mi-repdet').style.display=e.target.value.trim()?'grid':'none'});
+ $('miembros').appendChild(box)}
+function addItem(cont,tag,val='',role=''){const box=document.createElement('div');box.className='item';box.dataset.role=role||'';box.innerHTML=`
+ <button class="del" title="Eliminar" onclick="this.parentElement.remove();R()">×</button>
+ <div class="tag">${tag.toUpperCase()}</div>
+ <textarea rows="3" class="it-txt" oninput="R()">${esc(val)}</textarea>`;
+ $(cont).appendChild(box)}
+function addOrdinal(o={}){const box=document.createElement('div');box.className='item';box.dataset.role=o.role||'';box.innerHTML=`
+ <button class="del" title="Eliminar" onclick="this.parentElement.remove();R()">×</button>
+ <div class="tag">ORDINAL</div>
+ <div class="grid2">
+  <div><label class="f">Verbo (en negrita)</label><input type="text" class="or-verbo" value="${esc(o.verbo||'APROBAR')}" oninput="R()"></div>
+  <div></div>
+ </div>
+ <label class="f">Texto del ordinal</label>
+ <textarea rows="3" class="or-txt" oninput="R()">${esc(o.txt||'')}</textarea>`;
+ $('ordinales').appendChild(box)}
+// Bloque por oferente (solo actas de informes preliminares): nombre + requisitos de credenciales que no
+// cumple (siempre subsanables por ley) + hallazgos de ficha técnica clasificados uno por uno como
+// subsanable / no subsanable, porque esa clasificación depende de la naturaleza de cada hallazgo concreto.
+function addOferente(o={}){const box=document.createElement('div');box.className='item';box.dataset.kind='oferente';box.innerHTML=`
+ <button class="del" title="Eliminar" onclick="this.parentElement.remove();R()">×</button>
+ <div class="tag">OFERENTE</div>
+ <label class="f">Nombre del oferente</label>
+ <input type="text" class="of-nombre" value="${esc(o.nombre||'')}" oninput="R()">
+ <label class="f">Credenciales — requisitos que NO cumple (uno por línea; siempre subsanables por ley)</label>
+ <textarea rows="2" class="of-cred" oninput="R()">${esc((o.cred||[]).join('\n'))}</textarea>
+ <label class="f">Ficha técnica — hallazgos SIN CLASIFICAR aún (uno por línea; pégalos aquí y luego muévelos abajo a subsanable o no subsanable)</label>
+ <textarea rows="2" class="of-tecsc" oninput="R()">${esc((o.tecSC||[]).join('\n'))}</textarea>
+ <div class="grid2">
+  <div><label class="f">Ficha técnica — hallazgos SUBSANABLES (uno por línea)</label><textarea rows="2" class="of-tecsub" oninput="R()">${esc((o.tecSub||[]).join('\n'))}</textarea></div>
+  <div><label class="f">Ficha técnica — hallazgos NO subsanables (uno por línea)</label><textarea rows="2" class="of-tecnosub" oninput="R()">${esc((o.tecNoSub||[]).join('\n'))}</textarea></div>
+ </div>`;
+ $('oferentes').appendChild(box)}
+function getOferentes(){
+ const el=$('oferentes'); if(!el) return [];
+ const partirLineas=s=>String(s||'').split('\n').map(x=>x.trim()).filter(Boolean);
+ return [...el.querySelectorAll('.item')].map(b=>({
+  nombre:(b.querySelector('.of-nombre')?.value||'').trim(),
+  cred:partirLineas(b.querySelector('.of-cred')?.value),
+  tecSC:partirLineas(b.querySelector('.of-tecsc')?.value),
+  tecSub:partirLineas(b.querySelector('.of-tecsub')?.value),
+  tecNoSub:partirLineas(b.querySelector('.of-tecnosub')?.value)
+ })).filter(o=>o.nombre);
+}
+// Fila de la tabla de invitados (razón social + correo); la numeración "No." se genera sola al armar la tabla.
+function addInvitado(v={}){const el=$('invitados'); if(!el) return; const box=document.createElement('div');box.className='item';box.dataset.kind='invitado';box.innerHTML=`
+ <button class="del" title="Eliminar" onclick="this.parentElement.remove();R()">×</button>
+ <div class="tag">INVITADO</div>
+ <div class="grid2">
+  <div><label class="f">Razón social</label><input type="text" class="inv-razon" value="${esc(v.razon||'')}" oninput="R()"></div>
+  <div><label class="f">Correo electrónico</label><input type="text" class="inv-correo" value="${esc(v.correo||'')}" oninput="R()"></div>
+ </div>`;
+ el.appendChild(box)}
+function getInvitados(){const el=$('invitados'); if(!el) return [];
+ return [...el.querySelectorAll('.item')].map(b=>({
+  razon:(b.querySelector('.inv-razon')?.value||'').trim(),
+  correo:(b.querySelector('.inv-correo')?.value||'').trim()
+ })).filter(x=>x.razon||x.correo);
+}
+
+/* ================= PLANTILLAS POR TIPO ================= */
+const TPL={
+ inicio:{titulo:n=>`ACTA NÚM. ${n} - INICIO DEL EXPEDIENTE`,
+  punto:'Conocer y autorizar el procedimiento de selección correspondiente para {OBJETO}; así como la revisión y aprobación de las especificaciones técnicas, ficha técnica del proceso y su correspondiente designación de peritos.',
+  intro:'Tras presentar el requerimiento de compras y contrataciones número [—], de fecha [—], realizado por la [unidad requirente], para la {OBJETO}, el Comité de Compras y Contrataciones decidió al respecto luego de la revisión de los siguientes documentos:',
+  docs:['Las especificaciones técnicas para la {OBJETO}, de fecha [—], elaboradas por **[peritos y cargos]**, pertenecientes a la [dirección].','La recomendación de peritos realizada por **[nombre, cargo]**, de fecha [—], para la designación como peritos técnicos de **[nombres]**.','La certificación de existencia de fondos núm. [—], de fecha [—], por un monto de **[monto en letras] (RD$[monto])**.','La ficha técnica del proceso, en la cual consta el objeto de la contratación, el requerimiento, la certificación de fondos y los criterios de evaluación y adjudicación.'],
+  ordinales:[{verbo:'AUTORIZAR',txt:'el procedimiento de [tipo de procedimiento] para la {OBJETO}, de referencia número {REF}.'},{verbo:'DESIGNAR',txt:'a **[nombres y cargos]** como peritos técnicos evaluadores de las ofertas del procedimiento de referencia número {REF}.'},{verbo:'APROBAR',txt:'las especificaciones técnicas para la {OBJETO}, elaboradas por los peritos designados.'},{verbo:'APROBAR',txt:'la ficha técnica del proceso de referencia número {REF}.'},{verbo:'ORDENAR',txt:'al Departamento de Compras y Contrataciones del INSEPI la publicación de las piezas que conforman el presente procedimiento en el portal de transparencia del INSEPI (www.insepi.demo), así como cursar las invitaciones correspondientes.'}]},
+ lpn:{titulo:n=>`ACTA NÚM. ${n} - INICIO DEL EXPEDIENTE`,
+  punto:'Conocer y autorizar el procedimiento de selección de proveedor correspondiente para la {OBJETO}; así como la revisión y aprobación de las especificaciones técnicas, el pliego de condiciones y su correspondiente designación de peritos.',
+  intro:'Tras presentar el requerimiento de compras y contrataciones número [—], de fecha [—], realizado por la [unidad requirente], para la {OBJETO}, el Comité de Compras y Contrataciones decidió al respecto luego de la revisión de los siguientes documentos:',
+  docs:['Las especificaciones técnicas para la {OBJETO}, de fecha [—], elaboradas por **[peritos y cargos]**, pertenecientes a la [dirección].','La recomendación de peritos realizada por **[nombre, cargo]**, de fecha [—], para la designación como peritos técnicos de **[nombres y cargos]**, pertenecientes a la [dirección], para las evaluaciones de las ofertas técnicas y económicas del presente proceso.','La certificación de existencia de fondos núm. [—], de fecha [—], emitida por la Dirección Financiera, por un monto de **[monto en letras] (RD$[monto])**, para la {OBJETO}.','El informe de estudio previo, elaborado por [nombres y cargos], pertenecientes a la [dirección], de fecha [—].','La propuesta de pliego de condiciones del proceso, elaborada por el Departamento de Compras y Contrataciones, y el dictamen de la Dirección Legal, de fecha [—], ambos presentados al Comité de Compras y Contrataciones en fecha [—], para la {OBJETO}, en la que se establece, en el numeral [—], los criterios de adjudicación: “[indicarlo]”.'],
+  considerandos:['Que toda compra o contratación debe estar autorizada por las instancias correspondientes, de acuerdo con los umbrales y procedimientos establecidos en la normativa vigente y en el manual interno de compras y contrataciones; y que, previo a la publicación de la convocatoria, la entidad contratante debe aprobar la modalidad de contratación.','Que la normativa vigente dispone que la convocatoria de las licitaciones públicas se publique en medios de circulación nacional y en el portal institucional, con la antelación mínima establecida para la apertura de las ofertas.','Que corresponde al Comité de Compras y Contrataciones la organización, conducción y ejecución de los procesos a su cargo, de conformidad con la normativa vigente y el manual interno de procedimientos, incluida la aprobación de las especificaciones técnicas, el pliego de condiciones y la designación de peritos.','Que es obligación del INSEPI garantizar que las compras y contrataciones de bienes, obras y servicios que realice la institución se hagan con irrestricto apego a la normativa vigente y a los principios de participación, eficiencia, transparencia, libre competencia e igualdad de condiciones para todos(as) los(as) oferentes.'],
+  ordinales:[{verbo:'AUTORIZAR',txt:'el procedimiento de licitación pública nacional para la {OBJETO}, de referencia número {REF}.'},{verbo:'DESIGNAR',txt:'a **[nombres y cargos]**, pertenecientes a la [dirección], como peritos técnicos evaluadores de las ofertas técnicas y económicas del procedimiento de referencia número {REF}.'},{verbo:'APROBAR',txt:'las especificaciones técnicas para la {OBJETO}, de fecha [—], elaboradas por **[peritos y cargos]**, pertenecientes a la [dirección].'},{verbo:'APROBAR',txt:'el pliego de condiciones del proceso para la {OBJETO}, de referencia número {REF}, de fecha [—].'},{verbo:'ORDENAR',txt:'al Departamento de Compras y Contrataciones del INSEPI la publicación de las piezas que conforman el presente procedimiento en el portal de transparencia del INSEPI (www.insepi.demo), así como también la publicación de la convocatoria en dos (2) periódicos de amplia circulación nacional, por dos (2) días hábiles consecutivos.'}]},
+ inicioPU:{titulo:n=>`ACTA NÚM. ${n} - INICIO DEL EXPEDIENTE`,
+  punto:'Conocer y autorizar el procedimiento de selección correspondiente para la {OBJETO}; así como la revisión y aprobación de las especificaciones técnicas, informe de justificación de la excepción, ficha técnica del proceso y su correspondiente designación de peritos.',
+  intro:'Tras presentar el requerimiento de compras y contrataciones número [—], realizado por la [unidad requirente] del INSEPI, de fecha [—], para la {OBJETO}, el Comité de Compras y Contrataciones decidió al respecto luego de la revisión de los siguientes documentos:',
+  docs:['La carta del fabricante [nombre], de fecha [—], en la cual se hace constar que la empresa [proveedor], es la empresa autorizada para ofrecer y vender en la República Dominicana los productos y servicios de [objeto/marca].','Las especificaciones técnicas para la {OBJETO}, de fecha [—], elaboradas por [nombres y cargos], todos pertenecientes al INSEPI.','El informe justificativo del uso de la excepción, elaborado por [nombre, cargo], de fecha [—], para la {OBJETO}, en el cual se justifica la excepción en virtud de lo siguiente: “(...)”.','La recomendación realizada por [nombre, cargo], de fecha [—], para la designación de [nombres y cargos], todos pertenecientes al INSEPI, como peritos para la evaluación de las ofertas técnicas y económicas del referido proceso.','La certificación de existencia de fondos núm. [—], de fecha [—], emitida por la Dirección Financiera del INSEPI, que establece que se cuenta con la disponibilidad financiera de [monto en letras] (RD$[monto]), para la {OBJETO}.','La propuesta de ficha técnica elaborada por el Departamento de Compras y Contrataciones del INSEPI, presentada al Comité de Compras y Contrataciones, en fecha [—], para la {OBJETO}, en la que se establece en el numeral [—] el criterio de adjudicación: “La adjudicación será decidida a favor del oferente siempre y cuando su propuesta: 1) haya sido calificada como CUMPLE en las propuestas técnicas y económicas por reunir las condiciones legales, técnicas y económicas requeridas en la presente ficha técnica”.'],
+  considerandos:['Que la normativa vigente admite como caso de excepción la adquisición de bienes o servicios que solo puedan ser suplidos por una determinada persona natural o jurídica, siempre que no se utilice para vulnerar los principios de las contrataciones públicas y que el expediente incluya los documentos que demuestren la condición de proveedor único, junto con el informe pericial correspondiente.'],
+  ordinales:[{verbo:'AUTORIZAR',txt:'el procedimiento de excepción por proveedor único para la {OBJETO}, de referencia número {REF}.'},{verbo:'DESIGNAR',txt:'a [nombres y cargos], todos pertenecientes al INSEPI, como peritos para la evaluación de las ofertas técnicas y económicas del proceso para la {OBJETO}, de referencia número {REF}.'},{verbo:'APROBAR',txt:'las especificaciones técnicas elaboradas por [nombres y cargos] y el informe justificativo de uso de la excepción, elaborado por [nombre, cargo], ambos de fecha [—], en el marco del procedimiento de excepción por proveedor único para la {OBJETO}, de referencia número {REF}.'},{verbo:'APROBAR',txt:'la propuesta de ficha técnica del procedimiento de excepción por proveedor único, de referencia número {REF}, para la {OBJETO}, de fecha [—], elaborada por el Departamento de Compras y Contrataciones del INSEPI.'},{verbo:'ORDENAR',txt:'al Departamento de Compras y Contrataciones del INSEPI la publicación de las piezas que conforman el presente procedimiento en el portal de transparencia del INSEPI (www.insepi.demo), así como cursar la invitación correspondiente al proveedor.'}]},
+ exclusividad:{titulo:n=>`ACTA NÚM. ${n} - INICIO DEL EXPEDIENTE`,
+  punto:'Conocer y autorizar el procedimiento de selección correspondiente para la {OBJETO}; así como la revisión y aprobación de las especificaciones técnicas, informe de justificación de la excepción, ficha técnica del proceso y su correspondiente designación de peritos.',
+  intro:'Tras presentar el requerimiento de compras y contrataciones número [—], realizado por la [unidad requirente], de fecha [—], para la {OBJETO}, el Comité de Compras y Contrataciones decidió al respecto luego de la revisión de los siguientes documentos:',
+  docs:['La(s) carta(s) del fabricante [nombre], de fecha [—], en la(s) cual(es) se hace constar que la(s) empresa(s) [proveedor(es)], son las empresas autorizadas para ofrecer y vender en la República Dominicana los productos y servicios de [objeto/marca], en razón de la exclusividad que ostentan.','Las especificaciones técnicas para la {OBJETO}, de fecha [—], elaboradas por [nombres y cargos], todos pertenecientes al INSEPI.','El informe justificativo del uso de la excepción, elaborado por [nombre, cargo], de fecha [—], para la {OBJETO}, en el cual se justifica la excepción en virtud de lo siguiente: “(...)”.','La recomendación realizada por [nombre, cargo], de fecha [—], para la designación de [nombres y cargos], todos pertenecientes al INSEPI, como peritos para la evaluación de las ofertas técnicas y económicas del referido proceso.','La certificación de existencia de fondos núm. [—], de fecha [—], emitida por la Dirección Financiera del INSEPI, que establece que se cuenta con la disponibilidad financiera de [monto en letras] (RD$[monto]), para la {OBJETO}.','La propuesta de ficha técnica elaborada por el Departamento de Compras y Contrataciones del INSEPI, presentada al Comité de Compras y Contrataciones, en fecha [—], para la {OBJETO}, en la que se establece en el numeral [—] el criterio de adjudicación: “La adjudicación será decidida a favor del oferente cuya propuesta: 1) haya sido calificada como CUMPLE en las propuestas técnica y económica por reunir las condiciones legales, técnicas y económicas requeridas en la presente ficha técnica; y 2) presente el menor precio”.'],
+  considerandos:['Que la normativa vigente admite como caso de excepción la adquisición de bienes o servicios que solo puedan ser suplidos por un número limitado de proveedores en razón de su especialidad o exclusividad, garantizando la participación de todos los beneficiarios de la exclusividad y previo informe pericial que sustente la excepción.'],
+  ordinales:[{verbo:'AUTORIZAR',txt:'el procedimiento de excepción por exclusividad para la {OBJETO}, de referencia número {REF}.'},{verbo:'DESIGNAR',txt:'a [nombres y cargos], todos pertenecientes al INSEPI, como peritos para la evaluación de las ofertas técnicas y económicas del proceso para la {OBJETO}, de referencia número {REF}.'},{verbo:'APROBAR',txt:'las especificaciones técnicas elaboradas por [nombres y cargos] y el informe justificativo de uso de la excepción, elaborado por [nombre, cargo], ambos de fecha [—], en el marco del procedimiento de excepción por exclusividad para la {OBJETO}, de referencia número {REF}.'},{verbo:'APROBAR',txt:'la propuesta de ficha técnica del procedimiento de excepción por exclusividad, de referencia número {REF}, para la {OBJETO}, de fecha [—], elaborada por el Departamento de Compras y Contrataciones del INSEPI.'},{verbo:'ORDENAR',txt:'al Departamento de Compras y Contrataciones del INSEPI la publicación de las piezas que conforman el presente procedimiento en el portal de transparencia del INSEPI (www.insepi.demo), así como cursar las invitaciones correspondientes a los oferentes beneficiarios de la exclusividad.'}]},
+ informes:{titulo:n=>`ACTA NÚM. ${n} DE APROBACIÓN DE INFORMES PRELIMINARES`,
+  punto:'Conocer y aprobar, si procede, los informes preliminares de evaluación técnica de las ofertas, de credenciales y financiera, del proceso para {OBJETO}, de referencia número {REF}.',
+  intro:'A partir de lo aprobado en el Acta núm. 001 de inicio del expediente, en fecha [—], se realizaron las siguientes gestiones en el marco del proceso de [tipo de procedimiento] para la {OBJETO}, de referencia número {REF}, a saber:',
+  docs:['El informe preliminar de evaluación técnica de las ofertas, de fecha [—], elaborado por los peritos **[nombres y cargos]**, pertenecientes a la [dirección], en el cual se concluye que [conclusión].','El informe preliminar de evaluación de credenciales, de fecha [—], elaborado por el Departamento de Compras y Contrataciones, en el cual se concluye que [conclusión].',{t:'El informe preliminar de evaluación financiera, de fecha [—], elaborado por la Dirección Financiera, en el cual se concluye que [conclusión].',role:'financiera'}],
+  considerandos:['[resumen de cumplimiento de los oferentes]','En cuanto al informe de evaluación de credenciales, las observaciones señaladas como “no cumple” resultan **siempre subsanables**, en virtud de que la ausencia de requisitos relativos a las credenciales de los oferentes es siempre subsanable, conforme establece la normativa de compras y contrataciones vigente.','En cuanto a la documentación técnica, de las observaciones señaladas en el informe correspondiente **resultan subsanables**: [detalle de los aspectos subsanables de la documentación técnica]; y **no resultan subsanables**: [detalle de los aspectos no subsanables de la documentación técnica].','Que corresponde al Comité de Compras y Contrataciones recibir las propuestas técnicas y económicas, y verificar, validar y aprobar los informes de evaluación emitidos por los peritos, así como ordenar al área de compras su notificación a los oferentes y su publicación en el portal institucional.','Que, conforme al procedimiento interno, los peritos emiten por consenso su informe de evaluación con la debida justificación, el cual se presenta al Comité de Compras y Contrataciones para su conocimiento y decisión.','Que la normativa vigente considera que una oferta se ajusta sustancialmente a los pliegos cuando concuerda con todos sus términos y especificaciones sin desviaciones significativas, y permite solicitar la subsanación de errores u omisiones de naturaleza subsanable, siempre que no se altere la sustancia de la oferta.','Que es obligación del INSEPI garantizar que las compras y contrataciones de bienes, obras y servicios que realice la institución se hagan con irrestricto apego a la normativa vigente y a los principios de participación, eficiencia, transparencia, libre competencia e igualdad de condiciones para todos(as) los(as) oferentes.'],
+  ordinales:[{verbo:'APROBAR',txt:'el informe preliminar de evaluación técnica de las ofertas del proceso de referencia número {REF}, elaborado por **[nombres y cargos]**, pertenecientes a la [dirección].'},{verbo:'APROBAR',txt:'el informe preliminar de evaluación de credenciales del proceso de referencia número {REF}, de fecha [—], elaborado por el Departamento de Compras y Contrataciones.'},{verbo:'APROBAR',txt:'el informe preliminar de evaluación financiera del proceso de referencia número {REF}, de fecha [—], elaborado por la Dirección Financiera.',role:'financiera'},{verbo:'ORDENAR',txt:'al Departamento de Compras y Contrataciones la notificación a los oferentes {OFERENTES_SUBSANAR} de los aspectos subsanables indicados en los informes, otorgando el plazo establecido en la ficha técnica para su subsanación.'},{verbo:'ORDENAR',txt:'al Departamento de Compras y Contrataciones la notificación de la presente decisión a los oferentes participantes y la publicación de la presente acta en la sección de transparencia del portal web del INSEPI (www.insepi.demo).'}]},
+ informesLPN:{titulo:n=>`ACTA NÚM. ${n} DE APROBACIÓN DE INFORMES PRELIMINARES`,
+  punto:'Conocer y aprobar, si procede, los informes preliminares de evaluación técnica de las ofertas, de credenciales y financiera, del proceso para {OBJETO}, de referencia número {REF}.',
+  intro:'A partir de lo aprobado en el Acta núm. 001 de inicio del expediente, en fecha [—], se realizaron las siguientes gestiones en el marco del proceso de [tipo de procedimiento] para la {OBJETO}, de referencia número {REF}, a saber:',
+  docs:['El informe preliminar de evaluación técnica de las ofertas, de fecha [—], elaborado por los peritos **[nombres y cargos]**, pertenecientes a la [dirección], en el cual se concluye que [conclusión].','El informe preliminar de evaluación de credenciales, de fecha [—], elaborado por el Departamento de Compras y Contrataciones, en el cual se concluye que [conclusión].',{t:'El informe preliminar de evaluación financiera, de fecha [—], elaborado por la Dirección Financiera, en el cual se concluye que [conclusión].',role:'financiera'}],
+  considerandos:['[resumen de cumplimiento de los oferentes]','En cuanto al informe de evaluación de credenciales, las observaciones señaladas como “no cumple” resultan **siempre subsanables**, en virtud de que la ausencia de requisitos relativos a las credenciales de los oferentes es siempre subsanable, conforme establece la normativa de compras y contrataciones vigente.','En cuanto a la documentación técnica, de las observaciones señaladas en el informe correspondiente **resultan subsanables**: [detalle de los aspectos subsanables de la documentación técnica]; y **no resultan subsanables**: [detalle de los aspectos no subsanables de la documentación técnica].','Que corresponde al Comité de Compras y Contrataciones recibir las propuestas técnicas y económicas, y verificar, validar y aprobar los informes de evaluación emitidos por los peritos, así como ordenar al área de compras su notificación a los oferentes y su publicación en el portal institucional.','Que, conforme al procedimiento interno, los peritos emiten por consenso su informe de evaluación con la debida justificación, el cual se presenta al Comité de Compras y Contrataciones para su conocimiento y decisión.','Que la normativa vigente considera que una oferta se ajusta sustancialmente a los pliegos cuando concuerda con todos sus términos y especificaciones sin desviaciones significativas, y permite solicitar la subsanación de errores u omisiones de naturaleza subsanable, siempre que no se altere la sustancia de la oferta.','Que es obligación del INSEPI garantizar que las compras y contrataciones de bienes, obras y servicios que realice la institución se hagan con irrestricto apego a la normativa vigente y a los principios de participación, eficiencia, transparencia, libre competencia e igualdad de condiciones para todos(as) los(as) oferentes.'],
+  ordinales:[{verbo:'APROBAR',txt:'el informe preliminar de evaluación técnica de las ofertas del proceso de referencia número {REF}, elaborado por **[nombres y cargos]**, pertenecientes a la [dirección].'},{verbo:'APROBAR',txt:'el informe preliminar de evaluación de credenciales del proceso de referencia número {REF}, de fecha [—], elaborado por el Departamento de Compras y Contrataciones.'},{verbo:'APROBAR',txt:'el informe preliminar de evaluación financiera del proceso de referencia número {REF}, de fecha [—], elaborado por la Dirección Financiera.',role:'financiera'},{verbo:'ORDENAR',txt:'al Departamento de Compras y Contrataciones la notificación a los oferentes {OFERENTES_SUBSANAR} de los aspectos subsanables indicados en los informes, otorgando el plazo establecido en la ficha técnica para su subsanación.'},{verbo:'ORDENAR',txt:'al Departamento de Compras y Contrataciones la notificación de la presente decisión a los oferentes participantes y la publicación de la presente acta en la sección de transparencia del portal web del INSEPI (www.insepi.demo).'}]},
+ informesPU:{titulo:n=>`ACTA NÚM. ${n} DE APROBACIÓN DE INFORMES PRELIMINARES`,
+  punto:'Conocer y aprobar, si procede, los informes preliminares de evaluación técnica de las ofertas, de credenciales y financiera, del proceso para {OBJETO}, de referencia número {REF}.',
+  intro:'A partir de lo aprobado en el Acta núm. 001 de inicio del expediente, en fecha [—], se realizaron las siguientes gestiones en el marco del proceso de [tipo de procedimiento] para la {OBJETO}, de referencia número {REF}, a saber:',
+  docs:['El informe preliminar de evaluación técnica de la oferta, de fecha [—], elaborado por los peritos **[nombres y cargos]**, pertenecientes a la [dirección], en el cual se concluye que [conclusión].','El informe preliminar de evaluación de credenciales, de fecha [—], elaborado por el Departamento de Compras y Contrataciones, en el cual se concluye que [conclusión].',{t:'El informe preliminar de evaluación financiera, de fecha [—], elaborado por la Dirección Financiera, en el cual se concluye que [conclusión].',role:'financiera'}],
+  considerandos:['[resumen de cumplimiento del proveedor único]','En cuanto al informe de evaluación de credenciales, las observaciones señaladas como “no cumple” resultan **siempre subsanables**, en virtud de que la ausencia de requisitos relativos a las credenciales de los oferentes es siempre subsanable, conforme establece la normativa de compras y contrataciones vigente.','En cuanto a la documentación técnica, de las observaciones señaladas en el informe correspondiente **resultan subsanables**: [detalle de los aspectos subsanables de la documentación técnica]; y **no resultan subsanables**: [detalle de los aspectos no subsanables de la documentación técnica].','Que corresponde al Comité de Compras y Contrataciones recibir las propuestas técnicas y económicas, y verificar, validar y aprobar los informes de evaluación emitidos por los peritos, así como ordenar al área de compras su notificación a los oferentes y su publicación en el portal institucional.','Que, conforme al procedimiento interno, los peritos emiten por consenso su informe de evaluación con la debida justificación, el cual se presenta al Comité de Compras y Contrataciones para su conocimiento y decisión.','Que la normativa vigente considera que una oferta se ajusta sustancialmente a los pliegos cuando concuerda con todos sus términos y especificaciones sin desviaciones significativas, y permite solicitar la subsanación de errores u omisiones de naturaleza subsanable, siempre que no se altere la sustancia de la oferta.','Que es obligación del INSEPI garantizar que las compras y contrataciones de bienes, obras y servicios que realice la institución se hagan con irrestricto apego a la normativa vigente y a los principios de participación, eficiencia, transparencia, libre competencia e igualdad de condiciones para todos(as) los(as) oferentes.'],
+  ordinales:[{verbo:'APROBAR',txt:'el informe preliminar de evaluación técnica de la oferta del proceso de referencia número {REF}, elaborado por **[nombres y cargos]**, pertenecientes a la [dirección].'},{verbo:'APROBAR',txt:'el informe preliminar de evaluación de credenciales del proceso de referencia número {REF}, de fecha [—], elaborado por el Departamento de Compras y Contrataciones.'},{verbo:'APROBAR',txt:'el informe preliminar de evaluación financiera del proceso de referencia número {REF}, de fecha [—], elaborado por la Dirección Financiera.',role:'financiera'},{verbo:'ORDENAR',txt:'al Departamento de Compras y Contrataciones la notificación al oferente {OFERENTES_SUBSANAR} de los aspectos subsanables indicados en los informes, otorgando el plazo establecido en la ficha técnica para su subsanación.'},{verbo:'ORDENAR',txt:'al Departamento de Compras y Contrataciones la notificación de la presente decisión al oferente participante y la publicación de la presente acta en la sección de transparencia del portal web del INSEPI (www.insepi.demo).'}]},
+ informesConstDef:{titulo:n=>`ACTA NÚM. ${n} DE APROBACIÓN DE INFORMES PRELIMINARES`,
+  punto:'Conocer y aprobar, si procede, los informes preliminares de evaluación técnica de las ofertas, de credenciales y financiera, del proceso para {OBJETO}, de referencia número {REF}.',
+  intro:'A partir de lo aprobado en el Acta núm. 001 de inicio del expediente, en fecha [—], se realizaron las siguientes gestiones en el marco del proceso de [tipo de procedimiento] para la {OBJETO}, de referencia número {REF}, a saber:',
+  docs:['El informe preliminar de evaluación técnica de las ofertas, de fecha [—], elaborado por los peritos **[nombres y cargos]**, pertenecientes a la [dirección], en el cual se concluye que [conclusión].','El informe preliminar de evaluación de credenciales, de fecha [—], elaborado por el Departamento de Compras y Contrataciones, en el cual se concluye que [conclusión].','El informe preliminar de evaluación financiera, de fecha [—], elaborado por la Dirección Financiera, en el cual se concluye que [conclusión].'],
+  considerandos:['[resumen de cumplimiento de los oferentes]','Que corresponde al Comité de Compras y Contrataciones recibir las propuestas técnicas y económicas, y verificar, validar y aprobar los informes de evaluación emitidos por los peritos, así como ordenar al área de compras su notificación a los oferentes y su publicación en el portal institucional.','Que, conforme al procedimiento interno, los peritos emiten por consenso su informe de evaluación con la debida justificación, el cual se presenta al Comité de Compras y Contrataciones para su conocimiento y decisión.','Que la normativa vigente considera que una oferta se ajusta sustancialmente a los pliegos cuando concuerda con todos sus términos y especificaciones sin desviaciones significativas, y permite solicitar la subsanación de errores u omisiones de naturaleza subsanable, siempre que no se altere la sustancia de la oferta.','Que corresponde al Comité de Compras y Contrataciones aprobar, si procede, el informe definitivo de evaluación de las ofertas técnicas emitido por los peritos.','Que solo se abrirán las ofertas económicas (Sobre B) de los oferentes que hayan resultado habilitados en la evaluación de las ofertas técnicas; las de los no habilitados se devolverán sin abrir.','Que es obligación del INSEPI garantizar que las compras y contrataciones de bienes, obras y servicios que realice la institución se hagan con irrestricto apego a la normativa vigente y a los principios de participación, eficiencia, transparencia, libre competencia e igualdad de condiciones para todos(as) los(as) oferentes.'],
+  ordinales:[{verbo:'APROBAR',txt:'y constituir en definitivo el informe preliminar de evaluación técnica de las ofertas del proceso de referencia número {REF}, elaborado por **[nombres y cargos]**, pertenecientes a la [dirección].'},{verbo:'APROBAR',txt:'y constituir en definitivo el informe preliminar de evaluación de credenciales del proceso de referencia número {REF}, de fecha [—], elaborado por el Departamento de Compras y Contrataciones.'},{verbo:'APROBAR',txt:'y constituir en definitivo el informe preliminar de evaluación financiera del proceso de referencia número {REF}, de fecha [—], elaborado por la Dirección Financiera.'},{verbo:'ORDENAR',txt:'al Departamento de Compras y Contrataciones informar a los peritos designados para la evaluación de las distintas fases de este proceso acerca de la habilitación o no habilitación de los oferentes participantes, a fin de que procedan a realizar la evaluación correspondiente a las ofertas económicas del proceso de referencia número {REF}, de la forma siguiente: [—].'},{verbo:'ORDENAR',txt:'al Departamento de Compras y Contrataciones la notificación de la presente decisión a los oferentes participantes y la publicación de la presente acta en la sección de transparencia del portal web del INSEPI (www.insepi.demo).'}]},
+ enmienda:{titulo:n=>`ACTA NÚM. ${n} DE APROBACIÓN DE MODIFICACIÓN DE CONTRATO`,
+  punto:'Conocer y decidir, si procede, la extensión de vigencia del contrato núm. [—], suscrito con [contratista], en el marco del proceso para la {OBJETO}, de referencia número {REF}.',
+  intro:'Tras presentar la solicitud de enmienda de fecha [—], realizada por la [unidad solicitante], el Comité de Compras y Contrataciones decidió al respecto luego de la revisión de los siguientes documentos:',
+  docs:['La solicitud de enmienda al contrato núm. [—], de fecha [—], realizada por la [unidad], en la cual se indica: “[cita]”.','El contrato de servicios núm. [—], de fecha [—], suscrito entre el INSEPI y [contratista], con una vigencia de [—].','La fianza de fiel cumplimiento núm. [—], expedida por [aseguradora] a favor del INSEPI y presentada por el contratista [nombre], con vigencia hasta el [—].'],
+  ordinales:[{verbo:'APROBAR',txt:'la solicitud de enmienda de plazo al contrato núm. [—], realizada por la [unidad solicitante].'},{verbo:'AUTORIZAR',txt:'la modificación de la cláusula [—] del contrato núm. [—], para que en lo adelante se lea de la manera siguiente: “[nuevo texto]”.'},{verbo:'REQUERIR',txt:'al contratista [nombre], como condición para la formalización de la enmienda, la renovación o extensión de la vigencia de la fianza de fiel cumplimiento núm. [—], de manera que cubra el nuevo período de vigencia del contrato, debiendo depositar la constancia correspondiente ante el Departamento de Compras y Contrataciones previo a la suscripción de la enmienda.'},{verbo:'ORDENAR',txt:'al Departamento de Compras y Contrataciones la remisión de esta acta a la Dirección Legal, a fin de que realice los trámites correspondientes a la enmienda del contrato, una vez verificado el depósito de la garantía renovada.'}]},
+ modadj:{titulo:n=>`ACTA NÚM. ${n} DE MODIFICACIÓN DE ADJUDICACIÓN`,
+  punto:'Conocer y decidir sobre la modificación de la adjudicación del proceso para la {OBJETO}, de referencia número {REF}.',
+  intro:'Tras presentar la solicitud de fecha [—], realizada por [solicitante], el Comité de Compras y Contrataciones decidió al respecto luego de la revisión de los siguientes documentos:',
+  docs:['La solicitud presentada mediante correo electrónico por [solicitante], de fecha [—], relativa a [objeto de la solicitud], en la cual se indica: “[cita]”.','La opinión jurídica de fecha [—], elaborada por la Dirección Legal, en la cual se concluye que [conclusión].','El acta de aprobación de adjudicación núm. [—], de fecha [—].'],
+  ordinales:[{verbo:'APROBAR',txt:'la solicitud presentada por [solicitante], de fecha [—], relativa a [objeto].'},{verbo:'AUTORIZAR',txt:'la modificación del numeral “[—]” del acta de adjudicación, de fecha [—], mediante la cual se adjudicó a [adjudicatario], para que en lo adelante se lea de la manera siguiente: “[nuevo texto]”.'},{verbo:'ORDENAR',txt:'al Departamento de Compras y Contrataciones del INSEPI la notificación de la presente decisión a los oferentes participantes, y la publicación de esta acta en la sección de transparencia del portal web del INSEPI (www.insepi.demo).'}]},
+ definitivo:{titulo:n=>`ACTA NÚM. ${n} DE APROBACIÓN DE INFORMES DEFINITIVOS`,
+  punto:'Conocer y decidir sobre los informes definitivos de evaluación de las ofertas, presentados por los peritos designados en el proceso para la {OBJETO}, de referencia número {REF}.',
+  intro:'En el marco del procedimiento de referencia número {REF}, y una vez vencido el plazo de subsanación otorgado a los oferentes, el Comité de Compras y Contrataciones decidió al respecto luego de la revisión de los siguientes documentos:',
+  docs:['El informe definitivo de evaluación de las ofertas, de fecha [—], elaborado por los peritos [nombres], en el cual se concluye que el oferente [nombre] CUMPLE con los requisitos técnicos, de credenciales y financieros exigidos, y se recomienda su habilitación para la adjudicación, por [fundamento].','Las subsanaciones presentadas por los oferentes [nombres], en fecha [—].'],
+  ordinales:[{verbo:'APROBAR',txt:'el informe definitivo de evaluación de las ofertas del proceso de referencia número {REF}, elaborado por los peritos designados.'},{verbo:'ACOGER',txt:'la recomendación de los peritos evaluadores respecto del oferente [nombre], por [fundamento].'},{verbo:'ORDENAR',txt:'al Departamento de Compras y Contrataciones la publicación de la presente acta en la sección de transparencia del portal web del INSEPI (www.insepi.demo).'}]},
+ adjudicacion:{titulo:n=>`ACTA NÚM. ${n} DE ADJUDICACIÓN`,
+  punto:'Conocer y decidir sobre la adjudicación del proceso para la {OBJETO}, de referencia número {REF}.',
+  intro:'A partir de lo aprobado en el Acta núm. 001 de inicio del expediente, en fecha [—], se realizaron las siguientes gestiones en el marco del proceso de [tipo de procedimiento] para la {OBJETO}, de referencia número {REF}, a saber:',
+  docs:['El informe definitivo de evaluación de las ofertas, de fecha [—], aprobado mediante acta núm. [—].','La certificación de existencia de fondos núm. [—], de fecha [—], por un monto de [monto en letras] (RD$[monto]).'],
+  ordinales:[{verbo:'ADJUDICAR',txt:'el procedimiento para la {OBJETO}, de referencia número {REF}, al oferente [nombre del adjudicatario], RNC [—], por un monto de [monto en letras] (RD$[monto]), por haber presentado una propuesta calificada como CUMPLE en los aspectos técnicos, de credenciales y económicos, y presentar el menor precio entre los oferentes habilitados.'},{verbo:'OTORGAR',txt:'al adjudicatario un plazo de [—] días hábiles, contados a partir de la notificación de la presente acta, para la suscripción del contrato y la presentación de la garantía de fiel cumplimiento a favor del INSEPI.'},{verbo:'ORDENAR',txt:'al Departamento de Compras y Contrataciones la notificación de la presente acta a todos los oferentes participantes y su publicación en la sección de transparencia del portal web del INSEPI (www.insepi.demo).'}]},
+ libre:{titulo:n=>`ACTA NÚM. ${n}`,punto:'',intro:'',docs:[''],ordinales:[{verbo:'APROBAR',txt:''}]}
+};
+/* ===== Textos por defecto del bloque de gestiones (solo actas de informes preliminares) ===== */
+const APERTURA_PLURAL='Realización, de conformidad con lo establecido en el cronograma de actividades del presente proceso, de la recepción y apertura de las ofertas técnicas “sobre A” y ofertas económicas “sobre B”, en fecha [—], por ante el/la notario/a público [—], matriculado/a en el Colegio Dominicano de Notarios bajo el número [—], quien instrumentó el acto notarial número [—], de esa misma fecha, en donde consta que se recibió y se dio apertura a la/s oferta/s técnica/s y económica/s del/de los oferentes [—].';
+const GEST_TPL={
+ informes:{tabla:true,
+  convoc:'Publicación de la convocatoria en la sección de transparencia del portal web institucional y remitidas las invitaciones a los proveedores que tengan registradas las actividades económicas para este tipo de contratación, en fecha [—], a saber:',
+  apertura:APERTURA_PLURAL, sobreB:''},
+ informesConstDef:{tabla:true,
+  convoc:'Publicación de la convocatoria en la sección de transparencia del portal web institucional y remitidas las invitaciones a los proveedores que tengan registradas las actividades económicas para este tipo de contratación, en fecha [—], a saber:',
+  apertura:APERTURA_PLURAL, sobreB:''},
+ informesLPN:{tabla:false,
+  convoc:'Publicación de la convocatoria en dos (2) periódicos de amplia circulación nacional, la cual fue realizada en los periódicos [—] por dos (2) días hábiles consecutivos, los días [—] y [—], así como en la sección de transparencia del portal web institucional.',
+  apertura:'Realización, de conformidad con lo establecido en el cronograma de actividades del presente proceso, de la recepción de las ofertas técnicas (sobre A) y ofertas económicas (Sobre B); y apertura de las ofertas técnicas (Sobre A), en fecha [—], por ante el/la notario/a público [—], matriculado/a en el Colegio Dominicano de Notarios bajo el número [—], quien instrumentó el acto notarial número [—], de esa misma fecha, en donde consta la participación de los oferentes y la apertura de las ofertas técnicas (sobre A) de [—].',
+  sobreB:'Entregados los sobres con las ofertas económicas (Sobre B) al/a la señor/a [—], abogado/a ayudante de la Dirección Legal, según consta en el acto notarial antes descrito, para su custodia hasta tanto se ordene la habilitación para la apertura o devolución de las ofertas económicas.'},
+ informesPU:{tabla:false,
+  convoc:'Publicación de la convocatoria en la sección de transparencia del portal web institucional y remitida la invitación en fecha [—], al oferente [—], proveedor único, para suplir este servicio.',
+  apertura:'Realización, de conformidad con lo establecido en el cronograma de actividades del presente proceso, de la recepción y apertura de la oferta técnica “sobre A” y oferta económica “sobre B”, en fecha [—], por ante el/la notario/a público [—], matriculado/a en el Colegio Dominicano de Notarios bajo el número [—], quien instrumentó el acto notarial número [—], de esa misma fecha, en donde consta que se recibió y se dio apertura a la oferta técnica y económica del oferente [—].',
+  sobreB:''}
+};
+function syncTitulo(){const t=TPL[$('tipo').value];if(!t)return;const n=$('numActa').value||'001';$('titulo').value=t.titulo(n);}
+function applyTipo(){const t=TPL[$('tipo').value];
+ syncTitulo();
+ $('punto').value=t.punto;$('introDocs').value=t.intro;
+ $('documentos').innerHTML='';t.docs.forEach(d=>typeof d==='object'?addItem('documentos','Documento',d.t,d.role||''):addItem('documentos','Documento',d));
+ $('considerandos').innerHTML='';(t.considerandos||[]).forEach(c=>addItem('considerandos','Considerando',c));
+ $('ordinales').innerHTML='';t.ordinales.forEach(o=>addOrdinal(o));
+ const g=GEST_TPL[$('tipo').value];
+ if($('gestConvoc')){$('gestConvoc').value=g?g.convoc:'';$('gestApertura').value=g?g.apertura:'';$('gestSobreB').value=g?g.sobreB:'';}
+ if($('invitados'))$('invitados').innerHTML='';}
+
+/* ================= MODELO ================= */
+// Heurística simple para sugerir el artículo (la/el/las/los) según la primera palabra del objeto.
+// Es solo una sugerencia editable (ver selector "Artículo" en la sección 1); ante la duda no propone nada.
+function inferirArticuloObjeto(objeto){
+ const w=String(objeto||'').trim().toLowerCase().split(/\s+/)[0]||'';
+ if(!w) return null;
+ if(/(ciones|siones)$/.test(w)) return 'las';
+ if(/os$/.test(w)) return 'los';
+ if(/as$/.test(w)) return 'las';
+ if(/(ción|sión|dad|tud|umbre)$/.test(w)) return 'la';
+ if(/o$/.test(w)) return 'el';
+ if(/a$/.test(w)) return 'la';
+ return null; // termina en otra letra (ej. "e"): ambiguo, se deja el valor por defecto
+}
+function subst(s){
+ let out=String(s??'').replaceAll('{REF}',$('ref').value);
+ const objetoVal=$('objeto').value.trim();
+ const artSel=($('objetoArt')&&$('objetoArt').value)||'la';
+ // La plantilla trae "la {OBJETO}" fijo en casi todos los tipos de acta. Si el objeto empieza con una palabra
+ // masculina o plural (ej. "servicio de…"), el artículo elegido en la sección 1 reemplaza ese "la"/"el" fijo,
+ // así se evita el error de concordancia ("para la servicio…") en todo el documento de una sola vez.
+ out=out.replace(/\b(el|la)\s+\{OBJETO\}/gi, (m,artTpl)=>{
+  const cap=artTpl[0]===artTpl[0].toUpperCase();
+  const art=cap?(artSel.charAt(0).toUpperCase()+artSel.slice(1)):artSel;
+  return art+' *'+objetoVal+'*';
+ });
+ out=out.replaceAll('{OBJETO}','*'+objetoVal+'*');
+ if(out.includes('{OFERENTES_SUBSANAR}')){
+  const nombres=listaOferentesASubsanar(typeof getOferentes==='function'?getOferentes():[]);
+  if(!nombres) return ''; // nadie tiene aspectos subsanables: se omite el ordinal completo (igual que un ordinal vacío)
+  out=out.replaceAll('{OFERENTES_SUBSANAR}','**'+nombres+'**');
+ }
+ // Red de seguridad general contra puntos dobles ("..") que puedan colarse al concatenar un fragmento que ya
+ // traía su propio punto final (texto pegado a mano, generado por lote/oferente, o devuelto por la IA) con el
+ // punto final fijo de la plantilla. Es la MISMA función que arma tanto la vista previa como el .docx
+ // exportado, así que corrige el problema en ambos a la vez, para cualquier tipo de acta. No toca puntos
+ // suspensivos ("...", usados en el acta para citas legales truncadas: "(...)"), porque solo colapsa un punto
+ // doble cuando ni antes ni después hay otro punto.
+ out=out.replace(/(?<!\.)\.\.(?!\.)/g,'.');
+ return out;
+}
+// Une nombres al estilo español: "A", "A y B", "A, B y C" (usa "e" en vez de "y" antes de palabras que
+// empiezan por "i"/"hi", salvo "hie", para evitar el hiato, ej. "Empresa X e Inversiones Y").
+function joinSpanishAnd(arr){
+ const xs=(arr||[]).filter(Boolean);
+ if(!xs.length) return '';
+ if(xs.length===1) return xs[0];
+ const last=xs[xs.length-1];
+ const conn=/^(hi(?!e)|i)/i.test(last)?'e':'y';
+ return xs.slice(0,-1).join(', ')+' '+conn+' '+last;
+}
+// Nombres de los oferentes que tienen algo pendiente de subsanar: al menos un requisito de credenciales que
+// no cumple (siempre subsanable por ley) y/o al menos un hallazgo de ficha técnica ya clasificado como
+// subsanable. Un oferente sin observaciones, o cuyos hallazgos de ficha técnica quedaron sin clasificar o se
+// clasificaron como no subsanables, no se incluye: no hay nada que notificarle para que subsane.
+function listaOferentesASubsanar(oferentes){
+ const conAlgo=(oferentes||[]).filter(o=>(o.cred&&o.cred.length)||(o.tecSub&&o.tecSub.length));
+ return joinSpanishAnd(conAlgo.map(o=>esc2(o.nombre)).filter(Boolean));
+}
+// Interpreta un resaltado ligero tipo markdown dentro del texto libre, igual al estilo del acta oficial:
+// **negrita** (nombres, montos), *cursiva* (objeto/citas) y __subrayado__. Devuelve un arreglo de runs {t,b,i,u}.
+// Con forceBold:true (ej. el punto del día) todo el texto sale en negrita, y lo marcado con *cursiva*/__subrayado__ se combina encima.
+function parseRuns(text, opts){
+ opts=opts||{};
+ text=String(text??'');
+ const runs=[];
+ const mk=(t,flags)=>{const r={t}; if((flags&&flags.b)||opts.forceBold) r.b=1; if(flags&&flags.i) r.i=1; if(flags&&flags.u) r.u=1; if(flags&&flags.link) r.link=flags.link; return r;};
+ const re=/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|\*\*(.+?)\*\*|\*(.+?)\*|__(.+?)__/g;
+ let last=0,m;
+ while((m=re.exec(text))){
+  if(m.index>last) runs.push(mk(text.slice(last,m.index)));
+  if(m[1]!==undefined) runs.push(mk(m[1],{link:m[2]}));
+  else if(m[3]!==undefined) runs.push(mk(m[3],{b:1}));
+  else if(m[4]!==undefined) runs.push(mk(m[4],{i:1}));
+  else if(m[5]!==undefined) runs.push(mk(m[5],{u:1}));
+  last=re.lastIndex;
+ }
+ if(last<text.length) runs.push(mk(text.slice(last)));
+ if(!runs.length) runs.push(mk(text));
+ return runs;
+}
+// Única fuente de verdad para saber si el proceso tiene evaluación financiera; la usan tanto getOrdinales()
+// como collect() (para el documento "c." del listado de antecedentes) para que la vista previa y el .docx
+// exportado (que reconstruye el modelo llamando a estas mismas funciones justo antes de generar el archivo)
+// jamás puedan divergir en este punto.
+function incluirFinancieraActual(){const chkFin=$('chkEvalFinanciera');return !chkFin||chkFin.checked}
+function collect(cont){
+ const incluirFinanciera=incluirFinancieraActual();
+ return [...$(cont).querySelectorAll('.item')]
+  .filter(b=>!(b.dataset.role==='financiera' && !incluirFinanciera))
+  .map(b=>b.querySelector('.it-txt').value.trim())
+  .filter(Boolean)}
+function getMiembros(){return [...$('miembros').querySelectorAll('.item')].map(b=>({
+ nombre:b.querySelector('.mi-nombre').value.trim(),cargo:b.querySelector('.mi-cargo').value.trim(),
+ rol:b.querySelector('.mi-rol').value,rep:b.querySelector('.mi-rep').value.trim(),
+ repCargo:b.querySelector('.mi-repcargo').value.trim(),repOficio:b.querySelector('.mi-repoficio').value.trim(),
+ repFecha:b.querySelector('.mi-repfecha').value.trim()})).filter(m=>m.nombre)}
+function getOrdinales(){
+ const incluirFinanciera=incluirFinancieraActual();
+ return [...$('ordinales').querySelectorAll('.item')].map(b=>({
+  verbo:b.querySelector('.or-verbo').value.trim(),txt:subst(b.querySelector('.or-txt').value.trim()),role:b.dataset.role||''
+ })).filter(o=>o.txt && !(o.role==='financiera' && !incluirFinanciera))}
+
+// Un "run": {t:texto, b,i,u:booleans}
+function buildModel(){
+ const F=fechaLarga($('fecha').value);
+ const mm=getMiembros();
+ const pres=mm.find(m=>m.rol==='presidente'), sec=mm.find(m=>m.rol==='secretario');
+ const otros=mm.filter(m=>m!==pres&&m!==sec);
+ const dis=$('disidente').checked;
+ const blocks=[];
+ const P=(runs,cls)=>blocks.push({type:'p',cls:cls||'',runs});
+ const T=(t)=>[{t}];const B=t=>({t,b:1});const I=t=>({t,i:1});const N=t=>({t});
+
+ // Título
+ P([B(subst($('titulo').value))],'tit');
+ // Apertura
+ let ap=[N(`En la ciudad de Santo Domingo de Guzmán, Distrito Nacional, capital de la República Dominicana, hoy ${F.larga}, el Comité de Compras y Contrataciones del INSEPI, con la presencia de `)];
+ const repSeg=m=>{const s=[N(', representado(a) por '),B(m.rep)];
+   if(m.repCargo)s.push(N(`, ${m.repCargo}`));
+   if(m.repOficio)s.push(N(`, según consta en el oficio número ${m.repOficio}${m.repFecha?`, de fecha ${m.repFecha}`:''}`));
+   return s};
+ const lista=[];
+ if(pres) lista.push([B(pres.nombre),N(`, ${pres.cargo}, en función de presidente del Comité`),...(pres.rep?repSeg(pres):[])]);
+ otros.forEach(m=>{let seg=[B(m.nombre),N(`, ${m.cargo}`)]; if(m.rep){seg.push(...repSeg(m));} lista.push(seg)});
+ if(sec){let seg=[B(sec.nombre),N(`, ${sec.cargo} (con voz, pero sin voto), quien funge como secretario`)]; if(sec.rep){seg.push(...repSeg(sec));} lista.push(seg)}
+ lista.forEach((seg,i)=>{if(i>0)ap.push(N(i===lista.length-1?'; y ':'; '));ap.push(...seg)});
+ ap.push(N(`, CONOCIÓ en sesión ${$('tipoSesion').value} sobre el punto que será enunciado más adelante.`));
+ P(ap);
+ // Quórum
+ P([N('Al inicio de la reunión, se verificó el '),I('quórum'),N(` para conocer de la sesión ${$('tipoSesion').value} del día, advirtiendo que la misma se realiza de conformidad con las normas internas de funcionamiento del Comité de Compras y Contrataciones.`)]);
+ P([N('Acto seguido, el presidente del Comité de Compras y Contrataciones le cedió la palabra al secretario, procediendo este a dar lectura al punto del día, a saber:')]);
+ // Punto del día
+ const tipoV=$('tipo').value;
+ const esPrelim=['informes','informesLPN','informesPU','informesConstDef'].includes(tipoV);
+ let puntoTxt=$('punto').value.trim();
+ if(esPrelim && !incluirFinancieraActual()) puntoTxt=puntoTxt.replace('de las ofertas, de credenciales y financiera,','de las ofertas y de credenciales,');
+ if(puntoTxt) P(parseRuns(subst(puntoTxt),{forceBold:true}),'bullet');
+ // Intro documentos (en preliminares es el encabezado del bloque de gestiones)
+ if($('introDocs').value.trim()) P(parseRuns(subst($('introDocs').value.trim())));
+ // Bloque de gestiones (solo informes preliminares): convocatoria, tabla de invitados, apertura, custodia Sobre B (LPN)
+ if(esPrelim){
+  if($('gestConvoc') && $('gestConvoc').value.trim()) P(parseRuns(subst($('gestConvoc').value.trim())));
+  const inv=(typeof getInvitados==='function')?getInvitados():[];
+  if(inv.length) blocks.push({type:'tablaInv',filas:inv});
+  if($('gestApertura') && $('gestApertura').value.trim()) P(parseRuns(subst($('gestApertura').value.trim())));
+  if(tipoV==='informesLPN' && $('gestSobreB') && $('gestSobreB').value.trim()) P(parseRuns(subst($('gestSobreB').value.trim())));
+  P([N('El Comité de Compras y Contrataciones decidió al respecto luego de la revisión de los siguientes documentos:')]);
+ }
+ // Antecedentes romanos
+ collect('antecedentes').forEach((a,i)=>P(parseRuns(subst(a)),'lit:'+ROM[i]+'.'));
+ // Documentos literales
+ collect('documentos').forEach((d,i)=>P(parseRuns(subst(d)),'lit:'+String.fromCharCode(97+i)+'.'));
+ // Cierre de documentos / determinación de cumplimiento
+ const consids=collect('considerandos');
+ const nDet=esPrelim?(tipoV==='informesConstDef'?1:3):0;
+ if(esPrelim){
+  P([N('Que, luego de verificada la documentación que soporta el objeto de la presente acta, este Comité de Compras y Contrataciones establece que:')]);
+  consids.slice(0,nDet).forEach(c=>{const s=subst(c);if(s.trim())P(parseRuns(s));});
+ } else {
+  P([N('Que, luego de verificada la documentación que soporta el objeto de la presente acta, este Comité de Compras y Contrataciones procedió a decidir conforme se indica más adelante.')]);
+ }
+ // Derecho
+ P([{t:'En relación con lo antes expuesto y en atención al derecho:',u:1}],'c');
+ P([N('La Constitución de la República Dominicana establece los principios a los que está sujeta la Administración Pública: '),I('“Principios de la Administración Pública. La Administración Pública está sujeta en su actuación a los principios de eficacia, jerarquía, objetividad, igualdad, transparencia, economía, publicidad y coordinación, con sometimiento pleno al ordenamiento jurídico del Estado (…)”.')]);
+ if($('regTrans').checked){
+  P([N(`Conforme a la ley de compras y contrataciones públicas bajo cuya vigencia fue convocado el procedimiento de referencia núm. ${$('ref').value}, la cual continúa rigiéndolo hasta su conclusión en virtud del régimen transitorio de la ley de contrataciones públicas vigente.`)]);
+  P([N(`Que los procedimientos de contratación iniciados con anterioridad a la entrada en vigencia de la nueva ley continúan rigiéndose por la normativa anterior hasta su conclusión, incluyendo la celebración, ejecución y liquidación de los contratos derivados de estos, siendo este el caso del procedimiento de referencia núm. ${$('ref').value}.`)]);
+ } else {
+  P([N('Conforme a la ley de contrataciones públicas vigente y a su reglamentación.')]);
+  P([N('Que la ley de contrataciones públicas aplica a las instituciones del Estado, cuya reglamentación interna observa los principios generales de transparencia, igualdad, competencia, eficiencia y rendición de cuentas, adaptados a sus necesidades institucionales.')]);
+ }
+ if($('chkUmbrales').checked){
+  const modalidad=$('umbModalidad').value;
+  const sesion=$('umbSesion').value, fecha=$('umbFecha').value;
+  if(modalidad==='simplificada'){
+   P([N(`Conforme a la normativa interna de compras y contrataciones, el INSEPI, mediante la sesión ordinaria núm. ${sesion}, de fecha ${fecha}, aprobó los umbrales aplicables a la modalidad de comparación de precios para el año en curso, determinándose los siguientes valores: desde ${$('obrasMin').value} hasta ${$('obrasMax').value} para las obras; desde ${$('bienesMin').value} hasta ${$('bienesMax').value} para los bienes y servicios.`)]);
+  } else {
+   P([N(`Conforme a la normativa interna de compras y contrataciones, el INSEPI, mediante la sesión ordinaria núm. ${sesion}, de fecha ${fecha}, aprobó los umbrales aplicables a la modalidad de Licitación Pública para el año en curso, determinándose los siguientes valores: desde ${$('licitacionObrasDesde').value} en adelante para las obras; desde ${$('licitacionBienesDesde').value} en adelante para los bienes y servicios.`)]);
+  }
+ }
+ consids.slice(nDet).forEach(c=>{const s=subst(c);if(s.trim())P(parseRuns(s));});
+ if($('vistos').value.trim()) P([N('Por lo anteriormente expuesto, y vistos los documentos que forman parte del expediente: ')].concat(parseRuns(subst($('vistos').value.trim()))));
+ // Fórmula de decisión
+ let formula='por unanimidad de votos, decide:';
+ if(dis&&$('disNombre').value.trim()) formula=`por mayoría de votos de sus miembros presentes, con el voto disidente de ${$('disNombre').value.trim()}, decide:`;
+ P([N('El Comité de Compras y Contrataciones del INSEPI, conforme a las atribuciones que le confiere su reglamento interno de compras y contrataciones, y las demás normativas vigentes en materia de contrataciones públicas y derecho administrativo, '+formula)]);
+ // PRIMERO fijo
+ P([B('PRIMERO: ADMITIR'),N(' el conocimiento y decisión del punto del día indicado en la presente acta, en virtud de que el '),I('quórum'),N(' presente se ajusta a las normas internas de funcionamiento del Comité, que exigen la asistencia de la mayoría de sus miembros con voz y voto y la presencia de quien lo preside.')]);
+ getOrdinales().forEach((o,i)=>P([B(`${ORD[i+1]}: ${o.verbo}`),N(' ')].concat(parseRuns(o.txt))));
+ // Voto disidente
+ if(dis&&$('disNombre').value.trim()){
+  P([B('VOTO DISIDENTE')],'c');
+  P([N('Quien suscribe, '),B($('disNombre').value.trim()),N(`, ${$('disCargo').value.trim()}, deja constancia de su voto disidente respecto de la decisión adoptada por la mayoría en la presente acta, sobre la base de las consideraciones siguientes: ${$('disMotivos').value.trim()||'[motivos]'}. Por las razones expuestas, quien suscribe entiende que procedía ${$('disPosicion').value.trim()||'[posición]'}, dejando constancia de su disenso a los fines correspondientes, sin perjuicio de la validez de la decisión adoptada por la mayoría.`)]);
+ }
+ P([N(`Firmada electrónicamente en la ciudad de Santo Domingo de Guzmán, Distrito Nacional, República Dominicana, en fecha ${F.firma}.`)]);
+ // Cuadro
+ let filas;
+ if($('cuadroAuto').checked){const orden=['presidente','legal','secretario'];
+  filas=orden.map(r=>mm.find(m=>m.rol===r)).filter(Boolean).map(m=>m.rep?`${m.nombre} (representado(a) por ${m.rep})`:m.nombre)}
+ else{filas=collect('cuadroFilas')}
+ if(dis&&$('disNombre').value.trim()){filas=filas.map(f=>f.startsWith($('disNombre').value.trim())?f+' (voto disidente)':f)}
+ blocks.push({type:'cuadro',filas});
+ return {blocks,F};
+}
+
+/* ================= PREVIEW ================= */
+const UMBRAL_DEFAULTS={
+ simplificada:{bienesMin:'RD$2,000,000.00',bienesMax:'RD$6,400,000.00',obrasMin:'RD$53,000,000.00',obrasMax:'RD$200,000,000.00'},
+ licitacion:{licitacionBienesDesde:'RD$6,400,000.01',licitacionObrasDesde:'RD$400,000,000.01'}
+};
+function aplicarUmbralDefault(){
+ const m=$('umbModalidad').value;
+ const d=UMBRAL_DEFAULTS[m];
+ Object.keys(d).forEach(k=>{ if($(k)) $(k).value=d[k]; });
+}
+function R(){
+ programarAutoguardado();
+ $('disBlock').style.display=$('disidente').checked?'block':'none';
+ $('cuadroManualWrap').style.display=$('cuadroAuto').checked?'none':'block';
+ const esLicitacion=$('umbModalidad').value==='licitacion';
+ $('umbSimplificadaFields').style.display=esLicitacion?'none':'grid';
+ $('umbSimplificadaFields2').style.display=esLicitacion?'none':'grid';
+ $('umbLicitacionFields').style.display=esLicitacion?'block':'none';
+ const tipoActual=$('tipo').value;
+ $('s-oferentes').style.display=['informes','informesLPN','informesPU'].includes(tipoActual)?'block':'none';
+ const esPrelimUI=['informes','informesLPN','informesPU','informesConstDef'].includes(tipoActual);
+ if($('s-gestiones'))$('s-gestiones').style.display=esPrelimUI?'block':'none';
+ if($('gestSobreBWrap'))$('gestSobreBWrap').style.display=(tipoActual==='informesLPN')?'block':'none';
+ autoLlenarConsiderandosOferentes();
+ programarAutoguardado();
+ const {blocks,F}=buildModel();
+ const runsH=rs=>rs.map(r=>{let s=eh(r.t);if(r.link)return `<a href="${eh(r.link)}" target="_blank" rel="noopener">${s}</a>`;if(r.u)s=`<span class="und">${s}</span>`;if(r.i)s=`<span class="quote">${s}</span>`;if(r.b)s=`<b>${s}</b>`;return s}).join('');
+ const short=TIPO_SHORT[$('tipo').value];
+ let h=`<div class="hdr"><div class="l" style="display:flex;gap:10px;align-items:center"><img src="data:image/png;base64,${LOGO_B64}" alt="" style="width:46px;height:46px"><div><b>INSEPI</b> (institución ficticia)<br>República Dominicana<br><b>Comité de Compras y Contrataciones</b></div></div>
+ <div class="r"><b>Ref.: ${eh($('ref').value)}</b><br>Cronol. Núm. ${eh($('cronol').value||'—')}<br>Día: ${eh(F.corta)}<br>Acta núm. ${eh($('numActa').value)}${short?' – '+eh(short):''}</div></div>`;
+ blocks.forEach(bk=>{
+  if(bk.type==='cuadro'){
+   h+=`<table class="cuadro"><tr><td colspan="2" class="full">CUADRO DE APROBACIÓN</td></tr><tr><th>Miembro CCC o representante</th><th>Fecha aprobación propuesta de acta</th></tr>`;
+   bk.filas.forEach(f=>h+=`<tr><td style="text-align:center">${eh(f)}</td><td>&nbsp;</td></tr>`);h+='</table>';return}
+  if(bk.type==='tablaInv'){
+   h+=`<table class="cuadro"><tr><th style="width:8%">No.</th><th>RAZÓN SOCIAL</th><th>CORREO ELECTRÓNICO</th></tr>`;
+   bk.filas.forEach((f,i)=>h+=`<tr><td style="text-align:center">${i+1}</td><td style="text-align:center">${eh(f.razon)}</td><td style="text-align:center">${eh(f.correo)}</td></tr>`);h+='</table>';return}
+  if(bk.cls&&bk.cls.startsWith('lit:')){h+=`<p class="lit"><span class="pfx">${bk.cls.slice(4)}</span>${runsH(bk.runs)}</p>`;return}
+  h+=`<p class="${bk.cls}">${runsH(bk.runs)}</p>`});
+ $('sheet').innerHTML=h;
+}
+
+/* ================= DOCX ================= */
+let DOCX_HYPERLINKS=[];
+function xr(r){
+ if(r.link){
+  const id='rIdLink'+(DOCX_HYPERLINKS.length+1);
+  DOCX_HYPERLINKS.push({id,url:r.link});
+  return `<w:hyperlink r:id="${id}" w:history="1"><w:r><w:rPr><w:color w:val="0563C1"/><w:u w:val="single"/><w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr><w:t xml:space="preserve">${esc(r.t)}</w:t></w:r></w:hyperlink>`
+ }
+ let p='';if(r.b)p+='<w:b/><w:bCs/>';if(r.i)p+='<w:i/><w:iCs/>';if(r.u)p+='<w:u w:val="single"/>';
+ return `<w:r><w:rPr>${p}<w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr><w:t xml:space="preserve">${esc(r.t)}</w:t></w:r>`}
+function xp(runs,{jc='both',ind='',spacingAfter=220}={}){
+ return `<w:p><w:pPr><w:spacing w:after="${spacingAfter}" w:line="276" w:lineRule="auto"/>${ind}<w:jc w:val="${jc}"/><w:rPr><w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr></w:pPr>${runs.map(xr).join('')}</w:p>`}
+function buildDocXml(model){
+ DOCX_HYPERLINKS=[];
+ let body='';
+ model.blocks.forEach(bk=>{
+  if(bk.type==='cuadro'){
+   const cell=(t,{b=false,fill='',w=4700,jc='left'}={})=>`<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${fill?`<w:shd w:val="clear" w:color="auto" w:fill="${fill}"/>`:''}</w:tcPr><w:p><w:pPr><w:spacing w:after="40" w:line="276" w:lineRule="auto"/><w:jc w:val="${jc}"/></w:pPr><w:r><w:rPr>${b?'<w:b/><w:bCs/>':''}<w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr><w:t xml:space="preserve">${esc(t)}</w:t></w:r></w:p></w:tc>`;
+   let t=`<w:tbl><w:tblPr><w:tblW w:w="9400" w:type="dxa"/><w:tblBorders><w:top w:val="single" w:sz="6" w:color="000000"/><w:left w:val="single" w:sz="6" w:color="000000"/><w:bottom w:val="single" w:sz="6" w:color="000000"/><w:right w:val="single" w:sz="6" w:color="000000"/><w:insideH w:val="single" w:sz="6" w:color="000000"/><w:insideV w:val="single" w:sz="6" w:color="000000"/></w:tblBorders></w:tblPr><w:tblGrid><w:gridCol w:w="4700"/><w:gridCol w:w="4700"/></w:tblGrid>`;
+   t+=`<w:tr><w:tc><w:tcPr><w:tcW w:w="9400" w:type="dxa"/><w:gridSpan w:val="2"/><w:shd w:val="clear" w:color="auto" w:fill="B4C6E7"/></w:tcPr><w:p><w:pPr><w:spacing w:after="40"/><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:b/><w:bCs/><w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr><w:t>CUADRO DE APROBACIÓN</w:t></w:r></w:p></w:tc></w:tr>`;
+   t+=`<w:tr>${cell('Miembro CCC o representante',{b:1,fill:'B4C6E7',jc:'center'})}${cell('Fecha aprobación propuesta de acta',{b:1,fill:'B4C6E7',jc:'center'})}</w:tr>`;
+   bk.filas.forEach(f=>t+=`<w:tr>${cell(f,{jc:'center'})}${cell(' ')}</w:tr>`);
+   body+=t+'</w:tbl><w:p><w:pPr><w:spacing w:after="0"/></w:pPr></w:p>';return}
+  if(bk.type==='tablaInv'){
+   const c=(t,{b=false,fill='',w=4700,jc='left'}={})=>`<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${fill?`<w:shd w:val="clear" w:color="auto" w:fill="${fill}"/>`:''}</w:tcPr><w:p><w:pPr><w:spacing w:after="40" w:line="276" w:lineRule="auto"/><w:jc w:val="${jc}"/></w:pPr><w:r><w:rPr>${b?'<w:b/><w:bCs/>':''}<w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr><w:t xml:space="preserve">${esc(t)}</w:t></w:r></w:p></w:tc>`;
+   let t=`<w:tbl><w:tblPr><w:tblW w:w="9400" w:type="dxa"/><w:tblBorders><w:top w:val="single" w:sz="6" w:color="000000"/><w:left w:val="single" w:sz="6" w:color="000000"/><w:bottom w:val="single" w:sz="6" w:color="000000"/><w:right w:val="single" w:sz="6" w:color="000000"/><w:insideH w:val="single" w:sz="6" w:color="000000"/><w:insideV w:val="single" w:sz="6" w:color="000000"/></w:tblBorders></w:tblPr><w:tblGrid><w:gridCol w:w="700"/><w:gridCol w:w="4700"/><w:gridCol w:w="4000"/></w:tblGrid>`;
+   t+=`<w:tr>${c('No.',{b:1,fill:'B4C6E7',jc:'center',w:700})}${c('RAZÓN SOCIAL',{b:1,fill:'B4C6E7',jc:'center',w:4700})}${c('CORREO ELECTRÓNICO',{b:1,fill:'B4C6E7',jc:'center',w:4000})}</w:tr>`;
+   bk.filas.forEach((f,i)=>t+=`<w:tr>${c(String(i+1),{jc:'center',w:700})}${c(f.razon,{w:4700,jc:'center'})}${c(f.correo,{w:4000,jc:'center'})}</w:tr>`);
+   body+=t+'</w:tbl><w:p><w:pPr><w:spacing w:after="220"/></w:pPr></w:p>';return}
+  if(bk.cls==='tit'){body+=xp(bk.runs,{jc:'center',spacingAfter:320});return}
+  if(bk.cls==='c'){body+=xp(bk.runs,{jc:'center'});return}
+  if(bk.cls==='bullet'){
+   body+=`<w:p><w:pPr><w:spacing w:after="220" w:line="276" w:lineRule="auto"/><w:ind w:left="720" w:hanging="360"/><w:jc w:val="both"/></w:pPr><w:r><w:rPr><w:b/><w:bCs/><w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr><w:t xml:space="preserve">•</w:t></w:r><w:r><w:tab/></w:r>${bk.runs.map(xr).join('')}</w:p>`;return}
+  if(bk.cls&&bk.cls.startsWith('lit:')){
+   body+=`<w:p><w:pPr><w:spacing w:after="220" w:line="276" w:lineRule="auto"/><w:ind w:left="1080" w:hanging="540"/><w:jc w:val="both"/></w:pPr><w:r><w:rPr><w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr><w:t xml:space="preserve">${esc(bk.cls.slice(4))}</w:t></w:r><w:r><w:tab/></w:r>${bk.runs.map(xr).join('')}</w:p>`;return}
+  body+=xp(bk.runs)});
+ body+=`<w:sectPr><w:headerReference w:type="default" r:id="rIdH"/><w:footerReference w:type="default" r:id="rIdF"/><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1417" w:right="1417" w:bottom="1417" w:left="1417" w:header="580" w:footer="440" w:gutter="0"/></w:sectPr>`;
+ return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>${body}</w:body></w:document>`}
+function headerXml(F){
+ const rr=(t,b)=>`<w:r><w:rPr>${b?'<w:b/><w:bCs/>':''}<w:sz w:val="16"/><w:szCs w:val="16"/></w:rPr><w:t xml:space="preserve">${esc(t)}</w:t></w:r>`;
+ const br='<w:r><w:br/></w:r>';
+ const short=TIPO_SHORT[$('tipo').value];
+ const IMG=`<w:p><w:pPr><w:jc w:val="left"/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="548640" cy="548640"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:docPr id="1" name="Logo INSEPI"/><wp:cNvGraphicFramePr/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="1" name="Logo INSEPI"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdLogo"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="548640" cy="548640"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`;
+ const TXT=`<w:p><w:pPr><w:jc w:val="left"/></w:pPr><w:r><w:rPr><w:b/><w:bCs/><w:sz w:val="20"/><w:szCs w:val="20"/></w:rPr><w:t>INSEPI</w:t></w:r>${br}${rr('Institución ficticia · República Dominicana')}${br}${rr('Comité de Compras y Contrataciones',1)}</w:p>`;
+ const Rr=`<w:p><w:pPr><w:jc w:val="right"/></w:pPr>${rr('Ref.: '+$('ref').value,1)}${br}${rr('Cronol. Núm. '+($('cronol').value||'—'))}${br}${rr('Día: '+F.corta)}${br}${rr('Acta núm. '+$('numActa').value+(short?' – '+short:''))}</w:p>`;
+ const tc=(w_,body)=>`<w:tc><w:tcPr><w:tcW w:w="${w_}" w:type="dxa"/><w:vAlign w:val="center"/></w:tcPr>${body}</w:tc>`;
+ return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:hdr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><w:tbl><w:tblPr><w:tblW w:w="10080" w:type="dxa"/><w:tblBorders><w:bottom w:val="single" w:sz="12" w:color="1F3864"/></w:tblBorders></w:tblPr><w:tblGrid><w:gridCol w:w="960"/><w:gridCol w:w="4320"/><w:gridCol w:w="4800"/></w:tblGrid><w:tr>${tc(960,IMG)}${tc(4320,TXT)}${tc(4800,Rr)}</w:tr></w:tbl><w:p><w:pPr><w:spacing w:after="0"/></w:pPr></w:p></w:hdr>`}
+function footerXml(){
+ return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:ftr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:sz w:val="14"/><w:szCs w:val="14"/></w:rPr><w:t xml:space="preserve">Av. Los Próceres Imaginarios núm. 100, Santo Domingo, República Dominicana. Tel.: 809-000-0000 • www.insepi.demo · Documento ficticio de demostración (Compras en Claro)</w:t></w:r></w:p><w:p><w:pPr><w:jc w:val="right"/></w:pPr><w:r><w:rPr><w:sz w:val="16"/></w:rPr><w:t xml:space="preserve">Página </w:t></w:r><w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> PAGE </w:instrText></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r><w:r><w:rPr><w:sz w:val="16"/></w:rPr><w:t xml:space="preserve"> de </w:t></w:r><w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> NUMPAGES </w:instrText></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r></w:p></w:ftr>`}
+const STYLES=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:eastAsia="Times New Roman" w:cs="Times New Roman"/><w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="es-DO"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="276" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style></w:styles>`;
+function cargarScript(src){return new Promise(res=>{const s=document.createElement('script');s.src=src;s.onload=()=>res(true);s.onerror=()=>res(false);document.head.appendChild(s)})}
+async function ensureJSZip(){
+ if(typeof JSZip!=='undefined')return true;
+ for(const u of ['https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js','https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js','https://unpkg.com/jszip@3.10.1/dist/jszip.min.js']){
+  await cargarScript(u);
+  if(typeof JSZip!=='undefined')return true}
+ return false}
+async function exportDocx(){
+ const faltas=validarFormulario();
+ if(faltas.length){alert(`Faltan ${faltas.length} campo(s) obligatorio(s):\n• `+faltas.join('\n• '));return}
+ if(!(await ensureJSZip())){alert('No se pudo cargar el componente de compresión. Verifica tu conexión a internet (o que tu red/antivirus no esté bloqueando cdnjs.cloudflare.com, cdn.jsdelivr.net o unpkg.com) y vuelve a intentar.');return}
+ const model=buildModel();
+ const zip=new JSZip();
+ zip.file('[Content_Types].xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/header1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/></Types>`);
+ zip.file('_rels/.rels',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`);
+ const documentXml=buildDocXml(model);
+ const hyperlinkRels=DOCX_HYPERLINKS.map(h=>`<Relationship Id="${h.id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="${esc(h.url)}" TargetMode="External"/>`).join('');
+ zip.file('word/_rels/document.xml.rels',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdS" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rIdH" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/><Relationship Id="rIdF" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/>${hyperlinkRels}</Relationships>`);
+ zip.file('word/styles.xml',STYLES);
+ zip.file('word/document.xml',documentXml);
+ zip.file('word/header1.xml',headerXml(model.F));
+ zip.file('word/media/image1.png',LOGO_B64,{base64:true});
+ zip.file('word/_rels/header1.xml.rels',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdLogo" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image1.png"/></Relationships>`);
+ zip.file('word/footer1.xml',footerXml());
+ const blob=await zip.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+ const nombre=`Acta núm. ${$('numActa').value} - ${$('ref').value}.docx`;
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nombre;document.body.appendChild(a);a.click();a.remove();
+}
+
+/* ============ DATOS: exportar / importar / autosave / limpiar ============ */
+const CAMPOS_SIMPLES=['tipo','numActa','ref','cronol','titulo','objeto','fecha','tipoSesion','punto','introDocs','vistos','regTrans','chkUmbrales','umbModalidad','umbSesion','umbFecha','bienesMin','bienesMax','obrasMin','obrasMax','licitacionBienesDesde','licitacionObrasDesde','disidente','disNombre','disCargo','disMotivos','disPosicion','cuadroAuto','chkEvalFinanciera'];
+function recopilarDatos(){
+ const d={version:1,generador:'actas-ccc'};
+ CAMPOS_SIMPLES.forEach(id=>{const el=$(id);d[id]=el.type==='checkbox'?el.checked:el.value});
+ d.miembros=getMiembros();
+ d.antecedentes=collect('antecedentes');
+ d.documentos=[...$('documentos').querySelectorAll('.item')].map(b=>({txt:b.querySelector('.it-txt').value,role:b.dataset.role||''}));
+ d.considerandos=collect('considerandos');
+ d.ordinales=[...$('ordinales').querySelectorAll('.item')].map(b=>({verbo:b.querySelector('.or-verbo').value,txt:b.querySelector('.or-txt').value,role:b.dataset.role||''}));
+ d.cuadroFilas=collect('cuadroFilas');
+ d.oferentes=getOferentes();
+ return d}
+function aplicarDatos(d){
+ CAMPOS_SIMPLES.forEach(id=>{if(!(id in d))return;const el=$(id);if(el.type==='checkbox')el.checked=!!d[id];else el.value=d[id]??''});
+ $('miembros').innerHTML='';(d.miembros||[]).forEach(addMiembro);
+ $('antecedentes').innerHTML='';(d.antecedentes||[]).forEach(t=>addItem('antecedentes','Antecedente',t));
+ $('documentos').innerHTML='';(d.documentos||[]).forEach(t=>typeof t==='object'?addItem('documentos','Documento',t.txt||'',t.role||''):addItem('documentos','Documento',t));
+ $('considerandos').innerHTML='';(d.considerandos||[]).forEach(t=>addItem('considerandos','Considerando',t));
+ $('ordinales').innerHTML='';(d.ordinales||[]).forEach(o=>addOrdinal(o));
+ $('cuadroFilas').innerHTML='';(d.cuadroFilas||[]).forEach(t=>addItem('cuadroFilas','Firmante',t));
+ $('oferentes').innerHTML='';(d.oferentes||[]).forEach(addOferente);
+ R()}
+function mostrarIndicador(t){const el=$('indicador');el.textContent=t;el.style.display='block';clearTimeout(el._t);el._t=setTimeout(()=>el.style.display='none',3500)}
+function exportarJSON(){
+ const d=recopilarDatos();
+ const blob=new Blob([JSON.stringify(d,null,2)],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+ a.download=`Datos_Acta_${($('ref').value||'expediente').replace(/[^\w-]+/g,'_')}.json`;a.click();
+ mostrarIndicador('📤 Datos exportados a JSON')}
+function importarJSON(ev){
+ const f=ev.target.files[0];if(!f)return;
+ const r=new FileReader();
+ r.onload=e=>{try{const d=JSON.parse(e.target.result);aplicarDatos(d);mostrarIndicador('📥 Datos importados correctamente')}catch(err){alert('No se pudo leer el archivo: el formato JSON no es válido.')}};
+ r.readAsText(f);ev.target.value=''}
+let _autosaveT=null;
+function programarAutoguardado(){clearTimeout(_autosaveT);_autosaveT=setTimeout(()=>{
+ try{localStorage.setItem('actaCCC_borrador',JSON.stringify(recopilarDatos()))}catch(e){}},900)}
+function restaurarBorrador(){
+ try{const raw=localStorage.getItem('actaCCC_borrador');if(!raw)return false;
+  const d=JSON.parse(raw);if(!d||d.generador!=='actas-ccc')return false;
+  aplicarDatos(d);mostrarIndicador('♻ Borrador anterior restaurado (autoguardado)');return true}catch(e){return false}}
+function limpiarExpediente(){
+ if(!confirm('¿Vaciar los datos de este expediente (referencia, objeto, fechas, documentos, ordinales, voto disidente)?\n\nLos miembros del Comité y los umbrales vigentes NO se borrarán.\n\nEsta acción no se puede deshacer.'))return;
+ ['ref','cronol','objeto','vistos','disNombre','disMotivos','disPosicion'].forEach(id=>$(id).value='');
+ $('numActa').value='001';$('disidente').checked=false;$('regTrans').checked=false;$('chkUmbrales').checked=false;
+ $('fecha').value=new Date().toISOString().slice(0,10);
+ $('antecedentes').innerHTML='';$('considerandos').innerHTML='';$('cuadroFilas').innerHTML='';$('oferentes').innerHTML='';
+ // limpiar representaciones (cambian por sesión)
+ [...$('miembros').querySelectorAll('.item')].forEach(b=>{['.mi-rep','.mi-repcargo','.mi-repoficio','.mi-repfecha'].forEach(s=>b.querySelector(s).value='');b.querySelector('.mi-repdet').style.display='none'});
+ applyTipo();R();
+ try{localStorage.removeItem('actaCCC_borrador')}catch(e){}
+ mostrarIndicador('🧹 Expediente limpiado; miembros y umbrales conservados')}
+function validarFormulario(){
+ document.querySelectorAll('.err-campo').forEach(el=>el.classList.remove('err-campo'));
+ const faltas=[];let primero=null;
+ const req=[['ref','Referencia del proceso'],['numActa','Núm. de acta'],['titulo','Título del acta'],['fecha','Fecha de la sesión'],['punto','Punto del día']];
+ req.forEach(([id,lbl])=>{const el=$(id);if(!el.value.trim()){el.classList.add('err-campo');if(!primero)primero=el;faltas.push(lbl)}});
+ const mm=getMiembros();
+ if(!mm.find(m=>m.rol==='presidente'))faltas.push('Debe haber un miembro con rol de presidente');
+ if(!mm.find(m=>m.rol==='secretario'))faltas.push('Debe haber un secretario');
+ if(getOrdinales().length===0)faltas.push('Debe haber al menos un ordinal resolutivo (desde SEGUNDO)');
+ if($('disidente').checked&&!$('disNombre').value.trim()){$('disNombre').classList.add('err-campo');faltas.push('Nombre del miembro disidente')}
+ if(primero){primero.closest('fieldset')?.classList.remove('closed');primero.scrollIntoView({behavior:'smooth',block:'center'});primero.focus()}
+ return faltas}
+
+/* ================= MOTOR IA (precarga desde insumos, Gemini) ================= */
+// Demo: dejar SIEMPRE vacía. La clave se pide en pantalla y se guarda solo en este navegador.
+var IA_CLAVE_FIJA = "";
+var IA_MODELOS = ['gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-2.5-flash-lite','gemini-3.6-flash','gemini-2.5-flash'];
+var iaInsumos = []; // [{file,name}]
+
+function getIAKey(){ if(IA_CLAVE_FIJA && IA_CLAVE_FIJA.trim()) return IA_CLAVE_FIJA.trim(); const el=$('ia-key'); return el?(el.value||'').trim():''; }
+function getIAModel(){ const el=$('ia-model'); return el?(el.value||IA_MODELOS[0]):IA_MODELOS[0]; }
+
+function refreshIAKeyStatus(){
+ const st=$('ia-key-status'); if(!st) return;
+ st.textContent = getIAKey() ? 'clave configurada' : 'sin configurar';
+}
+
+function iaFileToBase64(file){
+ return new Promise((res,rej)=>{ const r=new FileReader();
+  r.onload=()=>res(String(r.result).split(',')[1]);
+  r.onerror=()=>rej(new Error('No se pudo leer el archivo.'));
+  r.readAsDataURL(file); });
+}
+function iaInsumosAParts(){
+ return Promise.all(iaInsumos.map(it=>iaFileToBase64(it.file).then(b64=>({name:it.name,b64})))).then(pdfs=>{
+  const parts=[];
+  pdfs.forEach(pdf=>{ parts.push({text:'--- Insumo: '+pdf.name+' ---'}); parts.push({inline_data:{mime_type:'application/pdf',data:pdf.b64}}); });
+  return parts; });
+}
+
+function refreshIATag(){
+ const tag=$('ia-tag'); if(!tag) return;
+ if(!iaInsumos.length){ tag.textContent='Sin insumos cargados.'; return; }
+ tag.innerHTML='<strong>Insumos ('+iaInsumos.length+'):</strong> '+iaInsumos.map((it,i)=>
+  '<span class="chip">'+esc(it.name)+'<a href="#" data-idx="'+i+'" title="Quitar">×</a></span>').join('');
+ tag.querySelectorAll('a[data-idx]').forEach(a=>a.addEventListener('click',ev=>{
+  ev.preventDefault(); iaInsumos.splice(parseInt(a.dataset.idx,10),1); refreshIATag(); }));
+}
+
+// Llama a Gemini probando la cadena de modelos; si todos dan cuota agotada, informa para reintentar.
+function iaLlamarGemini(payload, onEstado){
+ const key=getIAKey();
+ const preferido=getIAModel();
+ const resto=IA_MODELOS.filter(m=>m!==preferido);
+ const modelos=[preferido].concat(resto);
+ function esCuota(status,data){ if(status===429) return true; const em=(data&&data.error&&data.error.message)||''; return /quota|rate.?limit|exceeded/i.test(em); }
+ function llamar(model){
+  const url='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent?key='+encodeURIComponent(key);
+  return fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
+   .then(resp=>resp.json().then(data=>({ok:resp.ok,status:resp.status,data,model})));
+ }
+ return new Promise((resolve,reject)=>{
+  function probar(i){
+   if(i>=modelos.length){ resolve({ok:false,status:429,data:{error:{message:'Cuota agotada en todos los modelos disponibles. Espera un momento y vuelve a intentar.'}}}); return; }
+   const model=modelos[i];
+   if(onEstado) onEstado(i===0?'Leyendo insumos con '+model+'…':'Probando con '+model+'…');
+   llamar(model).then(r=>{ if(r.ok){ resolve(r); return; } if(esCuota(r.status,r.data)){ probar(i+1); return; } resolve(r); }).catch(reject);
+  }
+  probar(0);
+ });
+}
+
+/* ================= IA: precarga generalizada para todos los tipos de acta ================= */
+
+/* ---- Utilidades compartidas ---- */
+function vacio(v){ return v===undefined||v===null||String(v).trim()===''; }
+
+// Quita asteriscos/guiones bajos sueltos del valor (para que no rompan el resaltado **/__ que añadimos nosotros).
+function esc2(s){ return String(s??'').replace(/[*_]/g,'').trim(); }
+// Quita un punto final sobrante (uno o varios, con o sin espacio) de un fragmento que se va a insertar dentro
+// de una oración más grande que ya trae su propio punto final (o que sigue con más texto/otro conector). Evita
+// el error típico de puntos dobles ("..") cuando el fragmento (escrito a mano, pegado de un informe, o
+// devuelto por la IA) ya venía con su propio punto y la plantilla añade otro al concatenar.
+function quitaPuntoFinal(s){ return String(s??'').trim().replace(/\.+\s*$/,''); }
+
+/* ---- Texto por oferente para los considerandos de subsanación (actas de informes preliminares) ----
+   Credenciales: la ausencia de requisitos de credenciales es SIEMPRE subsanable según la
+   normativa de compras vigente, así que aquí solo se listan, por oferente, los requisitos puntuales que no
+   cumplió, para efectos de notificación. Ficha técnica: cada hallazgo se clasifica de forma independiente
+   como subsanable o no subsanable, porque esa determinación depende de la naturaleza propia de cada hallazgo. */
+function textoOferentesCredenciales(oferentes){
+ const conObs=(oferentes||[]).filter(o=>o.cred && o.cred.length);
+ if(!conObs.length) return null;
+ const partes=conObs.map(o=>`en el caso de **${esc2(o.nombre)}**: ${o.cred.map(x=>quitaPuntoFinal(esc2(x))).join('; ')}`);
+ return `En cuanto al informe de evaluación de credenciales, las observaciones señaladas como “no cumple” resultan **siempre subsanables**, en virtud de que la ausencia de requisitos relativos a las credenciales de los oferentes es siempre subsanable, conforme establece la normativa de compras y contrataciones vigente. En tal virtud, procede notificar a los oferentes para que subsanen los siguientes requisitos: ${quitaPuntoFinal(partes.join('; y '))}.`;
+}
+function textoOferentesFichaTecnica(oferentes){
+ const conObs=(oferentes||[]).filter(o=>(o.tecSub&&o.tecSub.length)||(o.tecNoSub&&o.tecNoSub.length));
+ if(!conObs.length) return null;
+ const partes=conObs.map(o=>{
+  const bits=[];
+  if(o.tecSub&&o.tecSub.length) bits.push(`resultan **subsanables**: ${o.tecSub.map(x=>quitaPuntoFinal(esc2(x))).join('; ')}`);
+  if(o.tecNoSub&&o.tecNoSub.length) bits.push(`**no resultan subsanables**: ${o.tecNoSub.map(x=>quitaPuntoFinal(esc2(x))).join('; ')}`);
+  return `para **${esc2(o.nombre)}**, ${bits.join('; y ')}`;
+ });
+ return `En cuanto a la documentación técnica, de los hallazgos señalados en el informe correspondiente: ${quitaPuntoFinal(partes.join('. '))}.`;
+}
+// Resumen de cumplimiento por oferente, construido a partir de los mismos datos estructurados de la sección
+// "Oferentes y hallazgos de subsanación" (una sola fuente de verdad, sin depender de texto libre generado por
+// IA que pueda quedar mal empalmado). Un oferente se considera que "cumple" cuando no tiene ningún hallazgo
+// registrado (ni de credenciales ni de ficha técnica, clasificado o sin clasificar); si tiene al menos uno,
+// se considera que "no cumple", sin prejuzgar si ese hallazgo es subsanable o no (eso ya lo explican, por
+// separado, los considerandos de credenciales y de ficha técnica).
+function textoOferentesCumplimiento(oferentes){
+ const list=(oferentes||[]).filter(o=>o&&esc2(o.nombre));
+ if(!list.length) return null;
+ const tieneObs=o=>(o.cred&&o.cred.length)||(o.tecSC&&o.tecSC.length)||(o.tecSub&&o.tecSub.length)||(o.tecNoSub&&o.tecNoSub.length);
+ const cumplen=list.filter(o=>!tieneObs(o)).map(o=>esc2(o.nombre));
+ const noCumplen=list.filter(tieneObs).map(o=>esc2(o.nombre));
+ const nombrar=xs=>joinSpanishAnd(xs.map(n=>'**'+n+'**'));
+ const frase=(nombres,cumpleTxt)=>(nombres.length===1?`el oferente ${nombrar(nombres)} ${cumpleTxt}`:`los oferentes ${nombrar(nombres)} ${cumpleTxt.replace(/^cumple\b/,'cumplen').replace(/^no cumple\b/,'no cumplen')}`);
+ let cuerpo;
+ if(cumplen.length && noCumplen.length){
+  cuerpo=`${frase(cumplen,'cumple con los requisitos evaluados')}, mientras que ${frase(noCumplen,'no cumple')}`;
+ } else if(cumplen.length){
+  cuerpo=frase(cumplen,'cumple con los requisitos evaluados');
+ } else {
+  cuerpo=frase(noCumplen,'no cumple con los requisitos evaluados');
+ }
+ return `De acuerdo con los informes de evaluación de credenciales, de oferta técnica (e informe financiero, si aplica) que elaboraron las áreas correspondientes, ${cuerpo}.`;
+}
+// Reescribe (si corresponde) los considerandos #1 (resumen de cumplimiento), #2 (credenciales) y #3 (ficha
+// técnica) de las actas de informes preliminares con el texto generado por oferente. Respeta la misma regla
+// de "propiedad" que usa la precarga con IA: solo toca el considerando si todavía trae marcador "[…]", si
+// está vacío, o si su contenido actual es exactamente el último texto que generó esta misma función (así, si
+// el usuario lo edita a mano, deja de tocarlo). Cuando no hay nada que reportar para un considerando (ej.
+// ninguna observación de ficha técnica) usa un texto de respaldo en lenguaje natural en vez de dejar
+// marcadores "[…]" sin llenar en un documento que se va a exportar.
+function autoLlenarConsiderandosOferentes(){
+ const tipo=$('tipo')&&$('tipo').value;
+ if(!['informes','informesLPN','informesPU'].includes(tipo)) return;
+ const ofs=getOferentes();
+ if(!ofs.length) return;
+ const boxes=[...(($('considerandos')&&$('considerandos').querySelectorAll('.it-txt'))||[])];
+ const tplConsid=(TPL[tipo]&&TPL[tipo].considerandos)||[];
+ const setSiPropio=(box,idx,nuevo,fallback)=>{
+  if(!box) return;
+  const valor = nuevo || fallback || null;
+  if(!valor) return;
+  const actual=box.value;
+  // "Propio de esta función" (seguro de sobrescribir) si: está vacío, todavía trae marcador "[…]", es
+  // exactamente el texto fijo de plantilla que nunca se tocó (no trae marcador pero tampoco es del usuario),
+  // o es el último texto que esta misma función generó.
+  const esDefaultPlantilla = tplConsid[idx]!==undefined && actual===tplConsid[idx];
+  const esPropio = actual.trim()==='' || actual.indexOf('[')!==-1 || esDefaultPlantilla || ('ofLast' in box.dataset && box.dataset.ofLast===actual);
+  if(esPropio && actual!==valor){ box.value=valor; box.dataset.ofLast=valor; }
+ };
+ setSiPropio(boxes[0], 0, textoOferentesCumplimiento(ofs));
+ setSiPropio(boxes[1], 1, textoOferentesCredenciales(ofs));
+ setSiPropio(boxes[2], 2, textoOferentesFichaTecnica(ofs), 'En cuanto a la documentación técnica, no se identificaron observaciones pendientes de subsanación en los informes correspondientes.');
+}
+function listaLotes(lotes, plantilla){
+ return lotes.map(l=>plantilla(l)).join('; ');
+}
+// El acta oficial resalta el objeto de cada lote en cursiva y los nombres de los peritos en negrita — se replica igual aquí.
+function textoLotesEspecificaciones(ex, lotes){
+ const dir=esc2(ex.direccionPeritos)||'[dirección]';
+ const fecha=esc2(ex.fechaEspecificaciones)||'[—]';
+ const cuerpo=listaLotes(lotes, l=>`para el lote ${l.numero} sobre *${esc2(l.objeto)}*, elaborada por **${esc2(l.peritos)}**`);
+ return `Las especificaciones técnicas para la {OBJETO}, de fecha ${fecha}: ${cuerpo}; todos pertenecientes a la ${dir}.`;
+}
+function textoLotesRecomendacion(ex, lotes){
+ const rec=esc2(ex.recomendanteNombreCargo)||'[nombre, cargo]';
+ const fecha=esc2(ex.fechaCorreoRecomendacion)||'[—]';
+ const cuerpo=listaLotes(lotes, l=>`para el lote ${l.numero} sobre *${esc2(l.objeto)}*, a **${esc2(l.peritos)}**`);
+ return `La recomendación de peritos realizada por **${rec}**, mediante correo electrónico de fecha ${fecha}, para la designación como peritos técnicos: ${cuerpo}.`;
+}
+function textoLotesDesignar(ex, lotes){
+ const cuerpo=listaLotes(lotes, l=>`para el lote ${l.numero} sobre *${esc2(l.objeto)}*, a **${esc2(l.peritos)}**`);
+ return `como peritos técnicos evaluadores de las ofertas del procedimiento de referencia número {REF}: ${cuerpo}.`;
+}
+function textoLotesAprobarEspec(ex, lotes){
+ const cuerpo=listaLotes(lotes, l=>`para el lote ${l.numero} sobre *${esc2(l.objeto)}*, elaboradas por **${esc2(l.peritos)}**`);
+ return `las especificaciones técnicas de referencia número {REF}: ${cuerpo}.`;
+}
+// Variante genérica para los ordinales/documentos de "informes preliminares" cuando el proceso viene dividido en lotes:
+// enumera, por lote, la conclusión del informe técnico (los demás informes — credenciales, financiero — siguen siendo
+// únicos para todo el expediente, así que no se desglosan por lote).
+function textoLotesInformeTecnico(ex, lotes, plural){
+ const dir=esc2(ex.direccionPeritos)||'[dirección]';
+ const fecha=esc2(ex.fechaInformeTecnico)||'[—]';
+ const cuerpo=listaLotes(lotes, l=>`para el lote ${l.numero} sobre *${esc2(l.objeto)}*, elaborado por **${esc2(l.peritos)}**, en el cual se concluye que ${esc2(l.conclusion)||'[conclusión]'}`);
+ return `El informe preliminar de evaluación técnica de ${plural?'las ofertas':'la oferta'}, de fecha ${fecha}: ${cuerpo}; todos pertenecientes a la ${dir}.`;
+}
+function textoLotesAprobarInformeTecnico(ex, lotes, constDef){
+ const cuerpo=listaLotes(lotes, l=>`para el lote ${l.numero} sobre *${esc2(l.objeto)}*, elaborado por **${esc2(l.peritos)}**`);
+ return `${constDef?'y constituir en definitivo ':''}el informe preliminar de evaluación técnica del proceso de referencia número {REF}: ${cuerpo}.`;
+}
+
+// Formatea un monto en pesos dominicanos con separador de miles y 2 decimales (ej. 4700000 -> "4,700,000.00").
+// Acepta el número con o sin comas, con o sin "RD$"; si no logra interpretarlo, devuelve el valor tal cual llegó
+// (para no perder el dato) en vez de romper el texto de la plantilla.
+function fmtMonto(v){
+ if(v===undefined||v===null) return v;
+ let s=String(v).trim();
+ if(!s) return s;
+ s=s.replace(/RD\$/gi,'').replace(/[^\d.,-]/g,'').trim();
+ if(!/\d/.test(s)) return String(v).trim();
+ // Si termina en coma+1-2 dígitos (ej. "4700000,00" o "4.700.000,00"), la coma es el decimal
+ // y cualquier punto anterior era separador de miles. Si no, se asume el formato ya usado en
+ // esta herramienta: coma = miles, punto = decimal (ej. "4,700,000.00").
+ if(/,\d{1,2}$/.test(s) && !/\.\d{1,2}$/.test(s)){
+  s=s.replace(/\./g,'').replace(',', '.');
+ } else {
+  s=s.replace(/,/g,'');
+ }
+ const num=parseFloat(s);
+ if(isNaN(num)) return String(v).trim();
+ return num.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+
+// Sustituye placeholders con corchetes en un texto de plantilla; deja el placeholder si no hay valor.
+// Los valores se limpian de asteriscos/guiones bajos sueltos para no romper el resaltado (**negrita**/*cursiva*)
+// que ya trae la plantilla alrededor del marcador.
+function iaLlenarPlantilla(texto, mapaNombrado, valoresGuion){
+ let out=String(texto||'');
+ const limpio=v=>String(v).replace(/[*_]/g,'');
+ Object.keys(mapaNombrado||{}).forEach(k=>{ const v=mapaNombrado[k]; if(v){ out=out.split(k).join(limpio(v)); } });
+ if(valoresGuion && valoresGuion.length){
+  let vi=0;
+  out=out.replace(/\[—\]/g, m=>{ const v=valoresGuion[vi]; vi++; return v?limpio(v):m; });
+ }
+ return out;
+}
+
+// Un campo se propone de nuevo si: (a) todavía tiene marcador "[…]" sin llenar, o (b) su contenido actual es
+// exactamente el mismo que la IA escribió la última vez (nadie lo tocó a mano desde entonces, así que es seguro
+// refrescarlo con datos nuevos), o (c) nunca se ha tocado y forzarSiVirgen lo permite (plantillas que no traen
+// marcador). Si el campo tiene texto propio del usuario, no se toca. Esta es la guardia de "propiedad" de la IA:
+// funciona igual para cualquier tipo de acta porque solo mira el <textarea>/<input> en sí, nunca el tipo.
+function debeProponer(box, forzarSiVirgen){
+ const actual=box.value;
+ if(actual.indexOf('[')!==-1) return true;
+ if('iaLast' in box.dataset) return box.dataset.iaLast===actual;
+ return !!forzarSiVirgen;
+}
+
+// Fábrica de "proponer" genérica para un contenedor de cajas repetidas (documentos, considerandos u ordinales).
+// Devuelve una función proponer(i, label, actualNuevoFn, forzarSiVirgen) que agrega al plan cuando corresponde.
+function crearProponerCaja(plan, contenedorId, selector){
+ const boxes=[...(($(contenedorId)&&$(contenedorId).querySelectorAll(selector))||[])];
+ return function proponer(i, label, actualNuevoFn, forzarSiVirgen){
+  const box=boxes[i]; if(!box) return;
+  const actual=box.value;
+  if(!debeProponer(box, forzarSiVirgen)) return;
+  const nuevo=actualNuevoFn(actual);
+  if(nuevo && nuevo!==actual) plan.push({label:label,val:nuevo,apply:(()=>{const el=box; const v=nuevo; return ()=>{el.value=v; el.dataset.iaLast=v;};})()});
+ };
+}
+// Campo suelto (no repetido), ej. el párrafo introductorio.
+function proponerCampoSimple(plan, box, label, actualNuevoFn, forzarSiVirgen){
+ if(!box) return;
+ const actual=box.value;
+ if(!debeProponer(box, forzarSiVirgen)) return;
+ const nuevo=actualNuevoFn(actual);
+ if(nuevo!==actual) plan.push({label:label,val:nuevo,apply:()=>{box.value=nuevo; box.dataset.iaLast=nuevo;}});
+}
+
+// Cabecera común a TODOS los tipos de acta: referencia, núm. de acta y objeto del proceso. Los demás campos
+// (documentos/considerandos/ordinales) dependen de la plantilla de cada tipo y se resuelven en los builders
+// específicos de más abajo.
+function camposComunPlan(ex, plan){
+ if(!vacio(ex.ref) && ($('ref').value.trim()===''||$('ref').value.trim()==='INSEPI-CCC-CP-2026-0000'))
+  plan.push({label:'Referencia del proceso',val:String(ex.ref).trim(),apply:()=>{$('ref').value=String(ex.ref).trim();}});
+ if(!vacio(ex.numActa) && $('numActa').value.trim()==='001')
+  plan.push({label:'Núm. de acta',val:String(ex.numActa).trim(),apply:()=>{$('numActa').value=String(ex.numActa).trim();}});
+ if(!vacio(ex.objeto) && (vacio($('objeto').value)||$('objeto').value.trim()==='adquisición de …')){
+  const objetoTxt=String(ex.objeto).trim();
+  plan.push({label:'Objeto del proceso',val:objetoTxt,apply:()=>{$('objeto').value=objetoTxt;}});
+  const artInferido=inferirArticuloObjeto(objetoTxt);
+  if(artInferido && artInferido!=='la' && $('objetoArt') && $('objetoArt').value==='la')
+   plan.push({label:'Artículo para "la/el [objeto]"',val:artInferido+' (detectado por la primera palabra del objeto; revísalo si tu proceso lleva más de un objeto o es ambiguo)',apply:()=>{$('objetoArt').value=artInferido;}});
+ }
+}
+
+/* ---- Esquemas de extracción por tipo de acta (una sola fuente de verdad: se usan tanto para armar el
+   prompt que se envía a Gemini como, más abajo, para rellenar los documentos/ordinales de cada plantilla) ---- */
+const IA_CAMPOS_POR_TIPO={
+ inicio:[
+  ['numRequerimiento','número del requerimiento/solicitud de compras y contrataciones, o null'],
+  ['fechaRequerimiento','fecha del requerimiento en texto tal como aparece (ej. 12 de marzo de 2026), o null'],
+  ['unidadRequirente','nombre de la unidad/dirección que solicita, o null'],
+  ['fechaEspecificaciones','fecha de las especificaciones técnicas, o null'],
+  ['peritosYCargos','nombres y cargos de quienes elaboraron las especificaciones técnicas, texto corrido, o null'],
+  ['direccionPeritos','dirección/unidad a la que pertenecen esos peritos, o null'],
+  ['recomendanteNombreCargo','nombre y cargo de quien recomienda a los peritos, o null'],
+  ['fechaCorreoRecomendacion','fecha del correo de recomendación de peritos, o null'],
+  ['nombresPeritos','nombres de los peritos técnicos recomendados/designados, texto corrido, o null'],
+  ['numCertificacion','número de la certificación de existencia de fondos, o null'],
+  ['fechaCertificacion','fecha de esa certificación, o null'],
+  ['montoLetras','monto de la certificación en letras (sin RD$), o null'],
+  ['montoNumero','monto de la certificación en cifras, tal como aparece en el documento (con o sin comas), sin el símbolo RD$, o null'],
+  ['tipoProcedimiento','tipo de procedimiento de selección aplicable si se infiere de los insumos (ej. compra menor, licitación pública, comparación de precios), o null'],
+  ['lotes','SOLO si el proceso está dividido en lotes/renglones con peritos distintos por lote: arreglo [ { "numero":1, "objeto":"descripción breve del lote", "peritos":"nombres de los peritos de ese lote, texto corrido" }, ... ]. Si NO está dividido en lotes, usa null (no arreglo vacío).']
+ ],
+ lpn:[
+  ['numRequerimiento','número del requerimiento/solicitud de compras y contrataciones, o null'],
+  ['fechaRequerimiento','fecha del requerimiento en texto tal como aparece, o null'],
+  ['unidadRequirente','nombre de la unidad/dirección que solicita, o null'],
+  ['fechaEspecificaciones','fecha de las especificaciones técnicas, o null'],
+  ['peritosYCargos','nombres y cargos de quienes elaboraron las especificaciones técnicas, texto corrido, o null'],
+  ['direccionPeritos','dirección/unidad a la que pertenecen los peritos (los de especificaciones y los de evaluación), o null'],
+  ['recomendanteNombreCargo','nombre y cargo de quien recomienda a los peritos evaluadores, o null'],
+  ['fechaCorreoRecomendacion','fecha del correo/comunicación de recomendación de peritos, o null'],
+  ['nombresPeritosEvaluadores','nombres y cargos de los peritos evaluadores designados (ofertas técnicas y económicas), texto corrido, o null'],
+  ['numCertificacion','número de la certificación de existencia de fondos, o null'],
+  ['fechaCertificacion','fecha de esa certificación, o null'],
+  ['montoLetras','monto de la certificación en letras (sin RD$), o null'],
+  ['montoNumero','monto de la certificación en cifras, sin el símbolo RD$, o null'],
+  ['estudioPeritosYCargos','nombres y cargos de quienes elaboraron el informe de estudio previo, o null'],
+  ['estudioDireccion','dirección/unidad de esos peritos, o null'],
+  ['estudioFecha','fecha del informe de estudio previo, o null'],
+  ['pliegoFechaDictamen','fecha del dictamen de la Dirección Legal sobre el pliego de condiciones, o null'],
+  ['pliegoFechaPresentacion','fecha en que el pliego de condiciones fue presentado al Comité, o null'],
+  ['pliegoNumeralCriterio','numeral del pliego donde se establecen los criterios de adjudicación, o null'],
+  ['pliegoCriterioTexto','texto (o resumen breve) del criterio de adjudicación establecido en ese numeral, o null'],
+  ['lotes','SOLO si el proceso está dividido en lotes/renglones con peritos distintos por lote: arreglo [ { "numero":1, "objeto":"...", "peritos":"..." }, ... ]. Si NO, usa null.']
+ ],
+ inicioPU:[
+  ['numRequerimiento','número del requerimiento, o null'], ['fechaRequerimiento','fecha del requerimiento, o null'],
+  ['unidadRequirente','unidad/dirección que solicita, o null'],
+  ['fabricanteNombre','nombre del fabricante que emite la carta, o null'], ['fabricanteFecha','fecha de la carta del fabricante, o null'],
+  ['proveedorAutorizado','nombre de la empresa/proveedor autorizado por esa carta, o null'], ['objetoMarca','objeto o marca de los productos/servicios que ampara la carta, o null'],
+  ['peritosYCargos','nombres y cargos de quienes elaboraron las especificaciones técnicas, o null'], ['fechaEspecificaciones','fecha de las especificaciones técnicas, o null'],
+  ['justificacionAutorNombreCargo','nombre y cargo de quien elaboró el informe justificativo de la excepción, o null'], ['fechaJustificacion','fecha de ese informe justificativo, o null'],
+  ['recomendanteNombreCargo','nombre y cargo de quien recomienda a los peritos evaluadores, o null'], ['fechaRecomendacion','fecha de esa recomendación, o null'],
+  ['peritosDesignados','nombres y cargos de los peritos designados para evaluar las ofertas, o null'],
+  ['numCertificacion','número de la certificación de fondos, o null'], ['fechaCertificacion','fecha de esa certificación, o null'],
+  ['montoLetras','monto en letras (sin RD$), o null'], ['montoNumero','monto en cifras (sin RD$), o null'],
+  ['fichaFechaPresentacion','fecha en que la ficha técnica fue presentada al Comité, o null'], ['fichaNumeralCriterio','numeral de la ficha con el criterio de adjudicación, o null']
+ ],
+ exclusividad:[
+  ['numRequerimiento','número del requerimiento, o null'], ['fechaRequerimiento','fecha del requerimiento, o null'],
+  ['unidadRequirente','unidad/dirección que solicita, o null'],
+  ['fabricanteNombre','nombre del/los fabricante(s) que emite(n) la(s) carta(s) de exclusividad, o null'], ['fabricanteFecha','fecha de la(s) carta(s), o null'],
+  ['proveedorAutorizado','nombre de la(s) empresa(s) autorizada(s)/exclusiva(s), o null'], ['objetoMarca','objeto o marca de los productos/servicios exclusivos, o null'],
+  ['peritosYCargos','nombres y cargos de quienes elaboraron las especificaciones técnicas, o null'], ['fechaEspecificaciones','fecha de las especificaciones técnicas, o null'],
+  ['justificacionAutorNombreCargo','nombre y cargo de quien elaboró el informe justificativo de la excepción, o null'], ['fechaJustificacion','fecha de ese informe justificativo, o null'],
+  ['recomendanteNombreCargo','nombre y cargo de quien recomienda a los peritos evaluadores, o null'], ['fechaRecomendacion','fecha de esa recomendación, o null'],
+  ['peritosDesignados','nombres y cargos de los peritos designados para evaluar las ofertas, o null'],
+  ['numCertificacion','número de la certificación de fondos, o null'], ['fechaCertificacion','fecha de esa certificación, o null'],
+  ['montoLetras','monto en letras (sin RD$), o null'], ['montoNumero','monto en cifras (sin RD$), o null'],
+  ['fichaFechaPresentacion','fecha en que la ficha técnica fue presentada al Comité, o null'], ['fichaNumeralCriterio','numeral de la ficha con el criterio de adjudicación, o null']
+ ],
+ informes:informesCampos(true),
+ informesLPN:informesCampos(true),
+ informesPU:informesCampos(false),
+ informesConstDef:informesCampos(true),
+ enmienda:[
+  ['numContrato','número del contrato objeto de la enmienda, o null'], ['fechaSolicitudEnmienda','fecha de la solicitud de enmienda, o null'],
+  ['unidadSolicitante','unidad/dirección que solicita la enmienda, o null'],
+  ['fechaContrato','fecha de suscripción del contrato, o null'], ['contratista','nombre del contratista, o null'], ['vigenciaContrato','vigencia/plazo del contrato tal como aparece, o null'],
+  ['numFianza','número de la fianza de fiel cumplimiento, o null'], ['aseguradora','nombre de la aseguradora que expide la fianza, o null'], ['vigenciaFianzaHasta','fecha hasta la cual está vigente la fianza, o null']
+ ],
+ modadj:[
+  ['fechaSolicitud','fecha de la solicitud de modificación, o null'], ['solicitante','nombre de quien solicita la modificación, o null'], ['objetoSolicitud','breve descripción de qué se solicita modificar, o null'],
+  ['fechaOpinionJuridica','fecha de la opinión jurídica de la Dirección Legal, o null'], ['conclusionJuridica','conclusión breve de esa opinión jurídica, o null'],
+  ['numActaAdjudicacion','número del acta de adjudicación original, o null'], ['fechaActaAdjudicacion','fecha de esa acta, o null'], ['adjudicatario','nombre del adjudicatario en el acta original, o null']
+ ],
+ definitivo:[
+  ['fechaInformeDefinitivo','fecha del informe definitivo de evaluación de ofertas, o null'], ['peritosNombres','nombres de los peritos que elaboraron el informe definitivo, o null'],
+  ['oferenteCumple','nombre del oferente que resulta CUMPLE/recomendado, o null'], ['fundamento','fundamento breve de la recomendación de los peritos, o null'],
+  ['oferentesSubsanaron','nombres de los oferentes que presentaron subsanaciones, o null'], ['fechaSubsanacion','fecha de las subsanaciones, o null']
+ ],
+ adjudicacion:[
+  ['fechaInformeDefinitivo','fecha del informe definitivo de evaluación de ofertas, o null'], ['numActaAprobacion','número del acta que aprobó ese informe definitivo, o null'],
+  ['numCertificacion','número de la certificación de fondos, o null'], ['fechaCertificacion','fecha de esa certificación, o null'],
+  ['montoLetras','monto adjudicado en letras (sin RD$), o null'], ['montoNumero','monto adjudicado en cifras (sin RD$), o null'],
+  ['adjudicatario','nombre del oferente adjudicatario, o null'], ['rnc','RNC del adjudicatario, o null'], ['plazoDiasSuscripcion','plazo en días hábiles para firmar el contrato, o null']
+ ]
+};
+function informesCampos(plural){
+ return [
+  ['fechaInformeTecnico','fecha del informe preliminar de evaluación técnica, o null'],
+  ['peritosNombresCargos','nombres y cargos de los peritos que elaboraron el informe técnico, texto corrido, o null'],
+  ['direccionPeritos','dirección/unidad a la que pertenecen esos peritos, o null'],
+  ['conclusionTecnica','conclusión breve del informe técnico (ej. "el/los oferente(s) CUMPLE(N) con los requisitos técnicos"), o null'],
+  ['fechaInformeCredenciales','fecha del informe preliminar de evaluación de credenciales, o null'],
+  ['conclusionCredenciales','conclusión breve del informe de credenciales, o null'],
+  ['fechaInformeFinanciero','fecha del informe preliminar de evaluación financiera, o null'],
+  ['conclusionFinanciera','conclusión breve del informe financiero, o null'],
+  [plural?'nombreOferentes':'nombreOferente', plural?'nombre(s) del/de los oferente(s) evaluado(s), texto corrido, o null':'nombre del oferente evaluado, o null'],
+  ['resumenCumplimiento','UNA sola cláusula breve y coherente (nombra a cada oferente por su razón social exacta, tal como aparece en los insumos, y di si cumple o no cumple con los requisitos evaluados —técnica, credenciales y financiera si aplica— y, de no cumplir, si es subsanable o no); ej.: "el oferente SUMINISTROS BRISA DEL VALLE, S.R.L. cumple con los requisitos evaluados, mientras que los oferentes X y Y no cumplen". Esta cláusula CONTINÚA una frase que ya empieza en la plantilla, así que NO la repitas como oración aparte, no la empieces con mayúscula y no la termines en punto. o null'],
+  ['oferentes','arreglo con un objeto POR CADA oferente que tenga observaciones en el informe de credenciales y/o en el de documentación técnica: [ { "nombre":"nombre del oferente", "credencialesNoCumple":["requisito puntual de credenciales que no cumple, uno por elemento del arreglo, tal como aparece en el informe"], "fichaTecnicaHallazgos":["hallazgo/observación puntual de documentación técnica que no cumple, uno por elemento del arreglo, SOLO el hecho reportado, SIN indicar si es subsanable o no — esa clasificación la hace un humano"] }, ... ]. Si un oferente no tiene observaciones en alguno de los dos informes, deja ese arreglo vacío []. Si no hay oferentes con observaciones, usa null. IMPORTANTE: nunca decidas tú si un hallazgo de documentación técnica es subsanable o no; solo repórtalo.'],
+  [plural?'nombresOferentesSubsanar':'nombreOferenteSubsanar', 'nombre(s) del/de los oferente(s) a quien(es) se notificarán aspectos subsanables, o null'],
+  ['fechaActa001','FECHA del Acta núm. 001 de inicio del expediente, en letras y cifras (ej. "diecinueve (19) de mayo del año dos mil veintiséis (2026)"). Es una fecha, nunca un nombre ni un número. o null'],
+  ['tipoProcedimiento','tipo de procedimiento de selección (ej. comparación de precios, licitación pública nacional, excepción por proveedor único), o null'],
+  ['fechaConvocatoria','FECHA en que se publicó la convocatoria y/o se remitieron las invitaciones, en letras y cifras (ej. "once (11) de junio del año dos mil veintiséis (2026)"). Es una fecha. o null'],
+  ['invitados','arreglo de oferentes a quienes se remitió la invitación/convocatoria. El listado suele venir como una tabla o lista donde cada oferente tiene su NOMBRE (razón social de la empresa o nombre de la persona) junto a su correo. Para cada oferente: { "razon":"nombre completo del oferente / razón social tal como aparece en el listado — EXTRÁELO SIEMPRE que aparezca un nombre, aunque al lado esté el correo; NUNCA uses el correo como nombre; deja cadena vacía SOLO si en el listado realmente no hay ningún nombre, únicamente el correo", "correo":"correo electrónico del oferente, o cadena vacía" }. Si no aparece ninguna lista de invitados, usa null.'],
+  ['periodicos','nombres de los periódicos donde se publicó la convocatoria (solo licitación pública), o null'],
+  ['diaPublicacion1','FECHA del primer día de publicación de la convocatoria en los periódicos, en letras y cifras (solo licitación pública). Es una fecha, no un nombre. o null'],
+  ['diaPublicacion2','FECHA del segundo día de publicación de la convocatoria en los periódicos, en letras y cifras (solo licitación pública). Es una fecha, no un nombre. o null'],
+  ['notario','SOLO el NOMBRE y apellidos del/la notario/a público ante quien se recibieron y abrieron las ofertas (ej. "Nombre Apellido Notario"). NUNCA una fecha ni un número. o null'],
+  ['matriculaNotario','SOLO el número de matrícula del notario en el Colegio Dominicano de Notarios (un número, ej. "4664"). NUNCA una fecha ni un nombre. o null'],
+  ['actoNotarial','SOLO el número del acto notarial de recepción y apertura (ej. "36-2026" o "3621"). NUNCA un nombre ni una fecha. o null'],
+  ['fechaApertura','FECHA de la recepción y apertura de las ofertas, en letras y cifras (ej. "dieciocho (18) de junio del año dos mil veintiséis (2026)"). Es una fecha. o null'],
+  ['oferentesApertura','RAZONES SOCIALES de los oferentes que PRESENTARON ofertas en el acto de apertura, texto corrido (ej. "SUMINISTROS BRISA DEL VALLE, S.R.L. y CONSTRUCTORA LOMA SERENA, S.R.L."). NUNCA un número ni una fecha. o null'],
+  ['custodioSobreB','NOMBRE de la persona (abogado/a ayudante de la Dirección Legal) que quedó en custodia del Sobre B (solo licitación pública). Es un nombre. o null'],
+  ['lotes','SOLO si el proceso está dividido en lotes/renglones con peritos e informe técnico distintos por lote: arreglo [ { "numero":1, "objeto":"...", "peritos":"...", "conclusion":"conclusión breve de ese lote" }, ... ]. Si NO, usa null.']
+ ];
+}
+
+// Construye el prompt de extracción para Gemini a partir del esquema de campos del tipo de acta activo.
+function iaPromptParaTipo(tipo){
+ const campos=IA_CAMPOS_POR_TIPO[tipo];
+ if(!campos) return null; // ej. "libre": sin campos fijos que extraer
+ const lineasCampos=campos.map(([clave,desc])=>'  "'+clave+'": "'+desc.replace(/"/g,'\\"')+'",');
+ // quita la coma final de la última línea
+ if(lineasCampos.length) lineasCampos[lineasCampos.length-1]=lineasCampos[lineasCampos.length-1].replace(/,$/,'');
+ return [
+  'Eres un asistente del Departamento de Compras y Contrataciones de una institución pública de la República Dominicana.',
+  'Se te entregan uno o varios PDF/insumos de un expediente de compras y contrataciones para preparar un ACTA del Comité de Compras y Contrataciones. Lee todos los documentos en conjunto y extrae los datos objetivos (fechas, números, nombres, montos, referencias) en JSON. NO inventes ni redactes texto legal nuevo: usa null si un dato no aparece en los insumos.',
+  'IMPORTANTE: respeta el tipo de dato de cada campo. Un campo de FECHA lleva una fecha (nunca un nombre ni un número), uno de NOMBRE lleva un nombre (nunca una fecha), uno de NÚMERO lleva un número. No intercambies valores entre campos aunque aparezcan cerca en el texto. Todas las fechas exprésalas en letras y cifras, con el formato "dieciocho (18) de junio del año dos mil veintiséis (2026)".',
+  '',
+  'Responde ÚNICAMENTE con un objeto JSON válido, sin markdown, con esta forma exacta:',
+  '{',
+  '  "ref": "referencia del proceso, ej. INSEPI-CCC-CP-2026-0008, o null",',
+  '  "numActa": "número de acta si consta, o null",',
+  '  "objeto": "objeto/descripción de la adquisición, obra o servicio, en minúscula sin punto final, ej. \'adquisición de resmas de papel...\', o null",',
+  ...lineasCampos,
+  '}'
+ ].join('\n');
+}
+
+/* ---- Construcción del plan de cambios (rellenar documentos/considerandos/ordinales) por tipo de acta ---- */
+
+function planInicioOLPN(tipo, ex, plan){
+ // ¿El proceso está dividido en lotes con peritos distintos por lote?
+ const lotes=Array.isArray(ex.lotes)?ex.lotes.filter(l=>l && esc2(l.objeto) && esc2(l.peritos)):[];
+ const tieneLotes=lotes.length>1;
+ const proponerDoc=crearProponerCaja(plan,'documentos','.it-txt');
+ const proponerOrdinal=crearProponerCaja(plan,'ordinales','.or-txt');
+
+ if(tipo==='inicio'){
+  if(tieneLotes){
+   proponerDoc(0,'Documento revisado #1 (especificaciones técnicas, por lote)', ()=>textoLotesEspecificaciones(ex,lotes));
+   proponerDoc(1,'Documento revisado #2 (recomendación de peritos, por lote)', ()=>textoLotesRecomendacion(ex,lotes));
+  } else {
+   proponerDoc(0,'Documento revisado #1', actual=>iaLlenarPlantilla(actual,{'[peritos y cargos]':ex.peritosYCargos,'[dirección]':ex.direccionPeritos},[ex.fechaEspecificaciones]));
+   proponerDoc(1,'Documento revisado #2', actual=>iaLlenarPlantilla(actual,{'[nombre, cargo]':ex.recomendanteNombreCargo,'[nombres]':ex.nombresPeritos},[ex.fechaCorreoRecomendacion]));
+  }
+  proponerDoc(2,'Documento revisado #3', actual=>iaLlenarPlantilla(actual,{'[monto en letras]':ex.montoLetras,'[monto]':fmtMonto(ex.montoNumero)},[ex.numCertificacion,ex.fechaCertificacion]));
+
+  proponerCampoSimple(plan, $('introDocs'), 'Párrafo introductorio', actual=>iaLlenarPlantilla(actual,{'[unidad requirente]':ex.unidadRequirente},[ex.numRequerimiento,ex.fechaRequerimiento]));
+
+  proponerOrdinal(0,'Ordinal #2 (AUTORIZAR)', actual=>iaLlenarPlantilla(actual,{'[tipo de procedimiento]':ex.tipoProcedimiento},null));
+  if(tieneLotes){
+   proponerOrdinal(1,'Ordinal #3 (DESIGNAR, por lote)', ()=>textoLotesDesignar(ex,lotes));
+   proponerOrdinal(2,'Ordinal #4 (APROBAR especificaciones, por lote)', ()=>textoLotesAprobarEspec(ex,lotes), true);
+  } else {
+   proponerOrdinal(1,'Ordinal #3 (DESIGNAR)', actual=>iaLlenarPlantilla(actual,{'[nombres y cargos]':ex.peritosYCargos},null));
+  }
+  return plan;
+ }
+
+ // ---- lpn ----
+ if(tieneLotes){
+  proponerDoc(0,'Documento revisado #1 (especificaciones técnicas, por lote)', ()=>textoLotesEspecificaciones(ex,lotes));
+ } else {
+  proponerDoc(0,'Documento revisado #1', actual=>iaLlenarPlantilla(actual,{'[peritos y cargos]':ex.peritosYCargos,'[dirección]':ex.direccionPeritos},[ex.fechaEspecificaciones]));
+ }
+ proponerDoc(1,'Documento revisado #2', actual=>iaLlenarPlantilla(actual,{'[nombre, cargo]':ex.recomendanteNombreCargo,'[nombres y cargos]':ex.nombresPeritosEvaluadores,'[dirección]':ex.direccionPeritos},[ex.fechaCorreoRecomendacion]));
+ proponerDoc(2,'Documento revisado #3', actual=>iaLlenarPlantilla(actual,{'[monto en letras]':ex.montoLetras,'[monto]':fmtMonto(ex.montoNumero)},[ex.numCertificacion,ex.fechaCertificacion]));
+ proponerDoc(3,'Documento revisado #4 (estudio previo)', actual=>iaLlenarPlantilla(actual,{'[nombres y cargos]':ex.estudioPeritosYCargos,'[dirección]':ex.estudioDireccion},[ex.estudioFecha]));
+ proponerDoc(4,'Documento revisado #5 (pliego de condiciones)', actual=>iaLlenarPlantilla(actual,{'[indicarlo]':ex.pliegoCriterioTexto},[ex.pliegoFechaDictamen,ex.pliegoFechaPresentacion,ex.pliegoNumeralCriterio]));
+
+ proponerCampoSimple(plan, $('introDocs'), 'Párrafo introductorio', actual=>iaLlenarPlantilla(actual,{'[unidad requirente]':ex.unidadRequirente},[ex.numRequerimiento,ex.fechaRequerimiento]));
+
+ if(tieneLotes){
+  proponerOrdinal(1,'Ordinal #3 (DESIGNAR, por lote)', ()=>textoLotesDesignar(ex,lotes));
+  proponerOrdinal(2,'Ordinal #4 (APROBAR especificaciones, por lote)', ()=>textoLotesAprobarEspec(ex,lotes), true);
+ } else {
+  proponerOrdinal(1,'Ordinal #3 (DESIGNAR)', actual=>iaLlenarPlantilla(actual,{'[nombres y cargos]':ex.nombresPeritosEvaluadores,'[dirección]':ex.direccionPeritos},null));
+  proponerOrdinal(2,'Ordinal #4 (APROBAR especificaciones)', actual=>iaLlenarPlantilla(actual,{'[peritos y cargos]':ex.peritosYCargos,'[dirección]':ex.direccionPeritos},[ex.fechaEspecificaciones]));
+ }
+ proponerOrdinal(3,'Ordinal #5 (APROBAR pliego de condiciones)', actual=>iaLlenarPlantilla(actual,{},[ex.pliegoFechaPresentacion]));
+ return plan;
+}
+
+function planExcepcion(tipo, ex, plan){
+ const claveProveedor=tipo==='exclusividad'?'[proveedor(es)]':'[proveedor]';
+ const proponerDoc=crearProponerCaja(plan,'documentos','.it-txt');
+ const proponerOrdinal=crearProponerCaja(plan,'ordinales','.or-txt');
+
+ proponerCampoSimple(plan, $('introDocs'), 'Párrafo introductorio', actual=>iaLlenarPlantilla(actual,{'[unidad requirente]':ex.unidadRequirente},[ex.numRequerimiento,ex.fechaRequerimiento]));
+
+ proponerDoc(0,'Documento revisado #1 (carta del fabricante)', actual=>iaLlenarPlantilla(actual,{'[nombre]':ex.fabricanteNombre,[claveProveedor]:ex.proveedorAutorizado,'[objeto/marca]':ex.objetoMarca},[ex.fabricanteFecha]));
+ proponerDoc(1,'Documento revisado #2 (especificaciones técnicas)', actual=>iaLlenarPlantilla(actual,{'[nombres y cargos]':ex.peritosYCargos},[ex.fechaEspecificaciones]));
+ proponerDoc(2,'Documento revisado #3 (informe justificativo)', actual=>iaLlenarPlantilla(actual,{'[nombre, cargo]':ex.justificacionAutorNombreCargo},[ex.fechaJustificacion]));
+ proponerDoc(3,'Documento revisado #4 (recomendación de peritos)', actual=>iaLlenarPlantilla(actual,{'[nombre, cargo]':ex.recomendanteNombreCargo,'[nombres y cargos]':ex.peritosDesignados},[ex.fechaRecomendacion]));
+ proponerDoc(4,'Documento revisado #5 (certificación de fondos)', actual=>iaLlenarPlantilla(actual,{'[monto en letras]':ex.montoLetras,'[monto]':fmtMonto(ex.montoNumero)},[ex.numCertificacion,ex.fechaCertificacion]));
+ proponerDoc(5,'Documento revisado #6 (ficha técnica)', actual=>iaLlenarPlantilla(actual,{},[ex.fichaFechaPresentacion,ex.fichaNumeralCriterio]));
+
+ proponerOrdinal(1,'Ordinal #3 (DESIGNAR)', actual=>iaLlenarPlantilla(actual,{'[nombres y cargos]':ex.peritosDesignados},null));
+ proponerOrdinal(2,'Ordinal #4 (APROBAR especificaciones e informe justificativo)', actual=>iaLlenarPlantilla(actual,{'[nombres y cargos]':ex.peritosYCargos,'[nombre, cargo]':ex.justificacionAutorNombreCargo},[ex.fechaEspecificaciones]));
+ proponerOrdinal(3,'Ordinal #5 (APROBAR ficha técnica)', actual=>iaLlenarPlantilla(actual,{},[ex.fichaFechaPresentacion]));
+ return plan;
+}
+
+function planInformes(tipo, ex, plan){
+ const plural = tipo!=='informesPU';
+ const constDef = tipo==='informesConstDef';
+ const nombreOferentes = plural? ex.nombreOferentes : ex.nombreOferente;
+ const nombresSubsanar = plural? ex.nombresOferentesSubsanar : ex.nombreOferenteSubsanar;
+ const lotes=Array.isArray(ex.lotes)?ex.lotes.filter(l=>l && esc2(l.objeto) && esc2(l.peritos)):[];
+ const tieneLotes = plural && lotes.length>1; // proveedor único no tiene lotes
+ const proponerDoc=crearProponerCaja(plan,'documentos','.it-txt');
+ const proponerOrdinal=crearProponerCaja(plan,'ordinales','.or-txt');
+
+ if(tieneLotes){
+  proponerDoc(0,'Documento revisado #1 (informe técnico, por lote)', ()=>textoLotesInformeTecnico(ex,lotes,plural));
+ } else {
+  proponerDoc(0,'Documento revisado #1 (informe técnico)', actual=>iaLlenarPlantilla(actual,{'[nombres y cargos]':ex.peritosNombresCargos,'[dirección]':ex.direccionPeritos,'[conclusión]':ex.conclusionTecnica},[ex.fechaInformeTecnico]));
+ }
+ proponerDoc(1,'Documento revisado #2 (informe de credenciales)', actual=>iaLlenarPlantilla(actual,{'[conclusión]':ex.conclusionCredenciales},[ex.fechaInformeCredenciales]));
+ proponerDoc(2,'Documento revisado #3 (informe financiero)', actual=>iaLlenarPlantilla(actual,{'[conclusión]':ex.conclusionFinanciera},[ex.fechaInformeFinanciero]));
+
+ // ---- Bloque de gestiones: encabezado (Acta 001), convocatoria, invitados, apertura notarial, custodia Sobre B ----
+ proponerCampoSimple(plan, $('introDocs'), 'Encabezado de gestiones (Acta 001)', actual=>iaLlenarPlantilla(actual,{'[tipo de procedimiento]':ex.tipoProcedimiento},[ex.fechaActa001]));
+ if($('gestConvoc')){
+  if(tipo==='informesLPN') proponerCampoSimple(plan, $('gestConvoc'), 'Convocatoria (periódicos)', actual=>iaLlenarPlantilla(actual,{},[ex.periodicos, ex.diaPublicacion1, ex.diaPublicacion2]));
+  else if(tipo==='informesPU') proponerCampoSimple(plan, $('gestConvoc'), 'Convocatoria (proveedor único)', actual=>iaLlenarPlantilla(actual,{},[ex.fechaConvocatoria, ex.oferentesApertura]));
+  else proponerCampoSimple(plan, $('gestConvoc'), 'Convocatoria (invitaciones)', actual=>iaLlenarPlantilla(actual,{},[ex.fechaConvocatoria]));
+ }
+ proponerCampoSimple(plan, $('gestApertura'), 'Apertura de ofertas (acto notarial)', actual=>iaLlenarPlantilla(actual,{},[ex.fechaApertura, ex.notario, ex.matriculaNotario, ex.actoNotarial, ex.oferentesApertura]));
+ if(tipo==='informesLPN') proponerCampoSimple(plan, $('gestSobreB'), 'Custodia del Sobre B', actual=>iaLlenarPlantilla(actual,{},[ex.custodioSobreB]));
+ const gt=GEST_TPL[tipo];
+ if(gt && gt.tabla){
+  const invIA=Array.isArray(ex.invitados)?ex.invitados.filter(x=>x&&(esc2(x.razon)||esc2(x.correo))):[];
+  if(invIA.length && $('invitados') && $('invitados').children.length===0){
+   plan.push({label:'Invitados (tabla No./razón social/correo)', val:invIA.map(x=>esc2(x.razon)).filter(Boolean).join(', '), apply:()=>{ invIA.forEach(x=>addInvitado({razon:esc2(x.razon),correo:esc2(x.correo)})); R(); }});
+  }
+ }
+
+ const claveOferentes = plural? '[resumen de cumplimiento de los oferentes]' : '[resumen de cumplimiento del proveedor único]';
+ const proponerConsid=crearProponerCaja(plan,'considerandos','.it-txt');
+ // El considerando #1 es AHORA una sola frase completa (nunca dos frases empalmadas): el marcador de la
+ // plantilla se reemplaza por la frase fija de introducción más el resumen que reporta la IA (o, si el usuario
+ // ya cargó la sección "Oferentes y hallazgos de subsanación", esa misma frase ya viene calculada de forma
+ // determinística por textoOferentesCumplimiento() vía autoLlenarConsiderandosOferentes(), que no se toca aquí).
+ const fraseResumenCumplimiento = ex.resumenCumplimiento
+  ? `De acuerdo con los informes de evaluación de credenciales, de oferta técnica (e informe financiero, si aplica) que elaboraron las áreas correspondientes, ${quitaPuntoFinal(String(ex.resumenCumplimiento))}.`
+  : null;
+ proponerConsid(0,'Considerando #1 (cumplimiento del oferente)', actual=>iaLlenarPlantilla(actual,{[claveOferentes]:fraseResumenCumplimiento},null));
+ if(!constDef){
+  // Oferentes con observaciones (credenciales y ficha técnica): la IA solo extrae los nombres y los hallazgos
+  // reportados, uno por uno; NUNCA decide si un hallazgo de ficha técnica es subsanable o no (eso queda para
+  // el revisor humano, en el campo "sin clasificar" de cada oferente). Los requisitos de credenciales sí se
+  // cargan directamente porque, por ley, siempre son subsanables — no hay juicio legal que hacer ahí.
+  // Solo se propone si todavía no hay oferentes cargados a mano, para no duplicar filas en cada extracción.
+  const ofsIA=Array.isArray(ex.oferentes)?ex.oferentes.filter(o=>o&&esc2(o.nombre)):[];
+  if(ofsIA.length && $('oferentes') && $('oferentes').children.length===0){
+   const resumen=ofsIA.map(o=>esc2(o.nombre)).join(', ');
+   plan.push({label:'Oferentes con observaciones (credenciales cargadas; ficha técnica queda "sin clasificar" para que la revises)', val:resumen, apply:()=>{
+    ofsIA.forEach(o=>addOferente({
+     nombre:esc2(o.nombre),
+     cred:Array.isArray(o.credencialesNoCumple)?o.credencialesNoCumple.map(esc2).filter(Boolean):[],
+     tecSC:Array.isArray(o.fichaTecnicaHallazgos)?o.fichaTecnicaHallazgos.map(esc2).filter(Boolean):[],
+     tecSub:[],tecNoSub:[]
+    }));
+    R();
+   }});
+  }
+ }
+
+ if(tieneLotes){
+  proponerOrdinal(0,'Ordinal #1 (APROBAR informe técnico, por lote)', ()=>textoLotesAprobarInformeTecnico(ex,lotes,constDef));
+ } else {
+  proponerOrdinal(0,'Ordinal #1 (APROBAR informe técnico)', actual=>iaLlenarPlantilla(actual,{'[nombres y cargos]':ex.peritosNombresCargos,'[dirección]':ex.direccionPeritos},null));
+ }
+ proponerOrdinal(1,'Ordinal #2 (APROBAR informe de credenciales)', actual=>iaLlenarPlantilla(actual,{},[ex.fechaInformeCredenciales]));
+ proponerOrdinal(2,'Ordinal #3 (APROBAR informe financiero)', actual=>iaLlenarPlantilla(actual,{},[ex.fechaInformeFinanciero]));
+ // El ordinal que ordena notificar a los oferentes los aspectos subsanables ya NO se llena por IA: se calcula
+ // solo, en cada renderizado, a partir de los oferentes cargados en la sección 5b (ver {OFERENTES_SUBSANAR}
+ // en subst() y listaOferentesASubsanar()).
+ return plan;
+}
+
+function planEnmienda(ex, plan){
+ const proponerDoc=crearProponerCaja(plan,'documentos','.it-txt');
+ const proponerOrdinal=crearProponerCaja(plan,'ordinales','.or-txt');
+ proponerCampoSimple(plan, $('introDocs'), 'Párrafo introductorio', actual=>iaLlenarPlantilla(actual,{'[unidad solicitante]':ex.unidadSolicitante},[ex.fechaSolicitudEnmienda]));
+ proponerDoc(0,'Documento revisado #1 (solicitud de enmienda)', actual=>iaLlenarPlantilla(actual,{'[unidad]':ex.unidadSolicitante},[ex.numContrato,ex.fechaSolicitudEnmienda]));
+ proponerDoc(1,'Documento revisado #2 (contrato)', actual=>iaLlenarPlantilla(actual,{'[contratista]':ex.contratista},[ex.numContrato,ex.fechaContrato,ex.vigenciaContrato]));
+ proponerDoc(2,'Documento revisado #3 (fianza de fiel cumplimiento)', actual=>iaLlenarPlantilla(actual,{'[aseguradora]':ex.aseguradora,'[nombre]':ex.contratista},[ex.numFianza,ex.vigenciaFianzaHasta]));
+ proponerOrdinal(0,'Ordinal #1 (APROBAR solicitud de enmienda)', actual=>iaLlenarPlantilla(actual,{'[unidad solicitante]':ex.unidadSolicitante},[ex.numContrato]));
+ proponerOrdinal(2,'Ordinal #3 (REQUERIR fianza)', actual=>iaLlenarPlantilla(actual,{'[nombre]':ex.contratista},[ex.numFianza]));
+ return plan;
+}
+
+function planModAdj(ex, plan){
+ const proponerDoc=crearProponerCaja(plan,'documentos','.it-txt');
+ const proponerOrdinal=crearProponerCaja(plan,'ordinales','.or-txt');
+ proponerCampoSimple(plan, $('introDocs'), 'Párrafo introductorio', actual=>iaLlenarPlantilla(actual,{'[solicitante]':ex.solicitante},[ex.fechaSolicitud]));
+ proponerDoc(0,'Documento revisado #1 (solicitud)', actual=>iaLlenarPlantilla(actual,{'[solicitante]':ex.solicitante,'[objeto de la solicitud]':ex.objetoSolicitud},[ex.fechaSolicitud]));
+ proponerDoc(1,'Documento revisado #2 (opinión jurídica)', actual=>iaLlenarPlantilla(actual,{'[conclusión]':ex.conclusionJuridica},[ex.fechaOpinionJuridica]));
+ proponerDoc(2,'Documento revisado #3 (acta de adjudicación)', actual=>iaLlenarPlantilla(actual,{},[ex.numActaAdjudicacion,ex.fechaActaAdjudicacion]));
+ proponerOrdinal(0,'Ordinal #1 (APROBAR solicitud)', actual=>iaLlenarPlantilla(actual,{'[solicitante]':ex.solicitante,'[objeto]':ex.objetoSolicitud},[ex.fechaSolicitud]));
+ proponerOrdinal(1,'Ordinal #2 (AUTORIZAR modificación)', actual=>iaLlenarPlantilla(actual,{'[adjudicatario]':ex.adjudicatario},[ex.fechaActaAdjudicacion]));
+ return plan;
+}
+
+function planDefinitivo(ex, plan){
+ const proponerDoc=crearProponerCaja(plan,'documentos','.it-txt');
+ const proponerOrdinal=crearProponerCaja(plan,'ordinales','.or-txt');
+ proponerDoc(0,'Documento revisado #1 (informe definitivo)', actual=>iaLlenarPlantilla(actual,{'[nombres]':ex.peritosNombres,'[nombre]':ex.oferenteCumple,'[fundamento]':ex.fundamento},[ex.fechaInformeDefinitivo]));
+ proponerDoc(1,'Documento revisado #2 (subsanaciones)', actual=>iaLlenarPlantilla(actual,{'[nombres]':ex.oferentesSubsanaron},[ex.fechaSubsanacion]));
+ proponerOrdinal(1,'Ordinal #2 (ACOGER recomendación)', actual=>iaLlenarPlantilla(actual,{'[nombre]':ex.oferenteCumple,'[fundamento]':ex.fundamento},null));
+ return plan;
+}
+
+function planAdjudicacion(ex, plan){
+ const proponerDoc=crearProponerCaja(plan,'documentos','.it-txt');
+ const proponerOrdinal=crearProponerCaja(plan,'ordinales','.or-txt');
+ proponerDoc(0,'Documento revisado #1 (informe definitivo)', actual=>iaLlenarPlantilla(actual,{},[ex.fechaInformeDefinitivo,ex.numActaAprobacion]));
+ proponerDoc(1,'Documento revisado #2 (certificación de fondos)', actual=>iaLlenarPlantilla(actual,{'[monto en letras]':ex.montoLetras,'[monto]':fmtMonto(ex.montoNumero)},[ex.numCertificacion,ex.fechaCertificacion]));
+ proponerOrdinal(0,'Ordinal #1 (ADJUDICAR)', actual=>iaLlenarPlantilla(actual,{'[nombre del adjudicatario]':ex.adjudicatario,'[monto en letras]':ex.montoLetras,'[monto]':fmtMonto(ex.montoNumero)},[ex.rnc]));
+ proponerOrdinal(1,'Ordinal #2 (OTORGAR plazo)', actual=>iaLlenarPlantilla(actual,{},[ex.plazoDiasSuscripcion]));
+ return plan;
+}
+
+// Punto único de entrada: arma el plan de cambios completo para el tipo de acta indicado.
+function iaPlanParaTipo(tipo, ex){
+ ex=ex||{};
+ const plan=[];
+ camposComunPlan(ex, plan);
+ if(tipo==='inicio'||tipo==='lpn') return planInicioOLPN(tipo, ex, plan);
+ if(tipo==='inicioPU'||tipo==='exclusividad') return planExcepcion(tipo, ex, plan);
+ if(tipo==='informes'||tipo==='informesLPN'||tipo==='informesPU'||tipo==='informesConstDef') return planInformes(tipo, ex, plan);
+ if(tipo==='enmienda') return planEnmienda(ex, plan);
+ if(tipo==='modadj') return planModAdj(ex, plan);
+ if(tipo==='definitivo') return planDefinitivo(ex, plan);
+ if(tipo==='adjudicacion') return planAdjudicacion(ex, plan);
+ // "libre" (u otro tipo sin plantilla fija): solo aplica la cabecera común (ref/núm. de acta/objeto).
+ return plan;
+}
+
+function iaPintarPlan(plan, ex, resultEl){
+ if(!plan.length){
+  resultEl.innerHTML='<div class="ai-msg ai-note">La IA no encontró datos nuevos para precargar (o los campos ya estaban completos/personalizados). No se tocó nada.</div>';
+  return;
+ }
+ let html='<div class="ai-msg ai-note">Se proponen '+plan.length+' cambio(s) a partir de los insumos. Revisa y aplica:</div>';
+ html+='<table class="ia-table"><thead><tr><th>Campo</th><th>Se pondrá</th></tr></thead><tbody>';
+ plan.forEach(p=>{ html+='<tr><td>'+esc(p.label)+'</td><td>'+esc(String(p.val).slice(0,220))+(String(p.val).length>220?'…':'')+'</td></tr>'; });
+ html+='</tbody></table>';
+ html+='<div style="margin-top:.6rem"><button type="button" class="btn-ia" data-role="ia-apply">Aplicar cambios</button> <button type="button" class="btn-sec" data-role="ia-cancel">Descartar</button></div>';
+ html+='<div class="ia-disclaimer">Datos extraídos por IA a partir de los insumos. Casi todo lo propuesto es lo que estaba vacío o con marcador de plantilla ("[…]"); nada de eso se sobrescribe si ya lo personalizaste. Excepciones: si los insumos muestran el proceso dividido en lotes, el texto correspondiente se reescribe completo con el desglose por lote aunque no tuviera marcador; y si detecta oferentes con observaciones, agrega un bloque de oferente por cada uno (solo si la lista de oferentes estaba vacía) con los requisitos de credenciales ya cargados (siempre subsanables por ley) y los hallazgos de ficha técnica en "sin clasificar" — la IA nunca decide si un hallazgo técnico es subsanable o no; eso lo clasificas tú. Revísalo con cuidado antes de aplicar y revisa el acta completa antes de exportar.</div>';
+ resultEl.innerHTML=html;
+ resultEl.querySelector('[data-role="ia-cancel"]').addEventListener('click', ()=>{ resultEl.innerHTML='<div class="ai-msg ai-note">Propuesta descartada. No se modificó nada.</div>'; });
+ resultEl.querySelector('[data-role="ia-apply"]').addEventListener('click', ()=>{
+  plan.forEach(p=>p.apply());
+  R();
+  resultEl.innerHTML='<div class="ai-msg ai-ok">✓ Cambios aplicados ('+plan.length+'). Revisa el acta en la vista previa antes de exportar.</div>';
+ });
+}
+
+function iaExtraerYProponer(){
+ const resultEl=$('ia-result');
+ if(!getIAKey()){ resultEl.innerHTML='<div class="ai-msg ai-warn">Primero pega tu clave de API de Google Gemini arriba.</div>'; return; }
+ if(!iaInsumos.length){ resultEl.innerHTML='<div class="ai-msg ai-warn">Añade al menos un insumo en PDF.</div>'; return; }
+ const tipo=$('tipo').value;
+ const prompt=iaPromptParaTipo(tipo);
+ if(!prompt){
+  resultEl.innerHTML='<div class="ai-msg ai-note">Este tipo de acta es una plantilla libre, sin campos fijos que la IA pueda extraer de forma confiable. Complétala manualmente (puedes igual usar «Comparar acta contra soportes» una vez redactada, para revisarla contra los insumos).</div>';
+  return;
+ }
+ resultEl.innerHTML='<div class="ai-msg ai-loading">Leyendo '+iaInsumos.length+' insumo(s)…</div>';
+ const model=getIAModel();
+ iaInsumosAParts().then(parts=>{
+  const contenido=[{text:prompt}].concat(parts);
+  const payload={contents:[{role:'user',parts:contenido}],generationConfig:{temperature:0,responseMimeType:'application/json'}};
+  return iaLlamarGemini(payload, txt=>{ resultEl.innerHTML='<div class="ai-msg ai-loading">'+esc(txt)+'</div>'; });
+ }).then(r=>{
+  if(!r.ok){ const em=(r.data&&r.data.error&&r.data.error.message)?r.data.error.message:('Error HTTP '+r.status); resultEl.innerHTML='<div class="ai-msg ai-warn">No se pudo leer los insumos: '+esc(em)+'</div>'; return; }
+  let text=''; try{ text=r.data.candidates[0].content.parts.map(p=>p.text||'').join(''); }catch(e){ resultEl.innerHTML='<div class="ai-msg ai-warn">La IA no devolvió un resultado interpretable.</div>'; return; }
+  let ex=null; try{ ex=JSON.parse(text.replace(/```json/gi,'').replace(/```/g,'').trim()); }catch(e){ resultEl.innerHTML='<div class="ai-msg ai-warn">No se pudo interpretar la respuesta de la IA.</div><pre style="white-space:pre-wrap;font-size:11px;color:var(--muted);margin-top:6px">'+esc(text.slice(0,1500))+'</pre>'; return; }
+  const plan=iaPlanParaTipo($('tipo').value, ex);
+  iaPintarPlan(plan, ex, resultEl);
+ }).catch(err=>{ resultEl.innerHTML='<div class="ai-msg ai-warn">Fallo de conexión con Gemini: '+esc(err.message||String(err))+'</div>'; });
+}
+
+
+/* ---- Comparar el acta capturada contra los insumos (soportes) ---- */
+function iaPromptVerificacionActa(textoActa){
+ return [
+  'Eres un asistente del Departamento de Compras y Contrataciones de una institución pública de la República Dominicana.',
+  'Se te entrega (1) el TEXTO DEL ACTA tal como está capturada en el sistema ahora mismo, y (2) uno o varios PDF que son los INSUMOS/soportes del expediente (requerimiento, especificaciones técnicas, recomendación de peritos, certificación de fondos, ficha técnica, u otros).',
+  'Lee todos los insumos en conjunto y compara contra el texto del acta. Reporta coincidencias y diferencias. NO inventes: si un dato del acta no puedes confirmarlo ni desmentirlo con los insumos, repórtalo como "no_verificable".',
+  '',
+  'Presta especial atención a: la referencia del proceso, el número y fecha del requerimiento, la unidad requirente, el objeto/descripción de la compra, los nombres de los peritos designados, el número/fecha/monto de la certificación de fondos, y el tipo de procedimiento autorizado. Si el acta agrupa en un solo bloque datos que en los insumos aparecen desglosados por lote/renglón (por ejemplo, peritos distintos por lote), repórtalo como hallazgo de severidad "aviso" explicando el desglose que falta, sin inventar a qué lote pertenece cada quien si no es evidente.',
+  '',
+  'Además, revisa el TEXTO DEL ACTA en busca de faltas de ortografía, tildes, concordancia (género/número) y errores de tipeo evidentes (letras repetidas, palabras pegadas, mayúsculas/minúsculas mal usadas en nombres propios, etc.). NO señales como error el estilo o la redacción jurídica en sí, ni los marcadores de plantilla sin completar como "[—]" o "[nombre, cargo]" (esos son intencionales, no una falta ortográfica). Si no encuentras ninguna falta, devuelve un arreglo vacío.',
+  '',
+  'TEXTO DEL ACTA (capturado en el sistema):',
+  '"""',
+  textoActa,
+  '"""',
+  '',
+  'Responde ÚNICAMENTE con un objeto JSON válido, sin markdown:',
+  '{ "resumen":"una frase", "hallazgos":[ { "campo":"texto (ej. \'Referencia\', \'Monto certificación\', \'Peritos designados\')", "estado":"coincide|difiere|no_verificable", "valorActa":"...", "valorEnSoporte":"...", "severidad":"ok|aviso|critico", "nota":"breve" } ], "ortografia":[ { "textoOriginal":"fragmento breve del acta tal como aparece, con el error incluido", "correccion":"el mismo fragmento ya corregido", "tipo":"ortografía|tilde|concordancia|tipeo", "nota":"breve, opcional" } ] }',
+  'Usa "critico" para diferencias de fechas, montos, referencias o nombres; "aviso" para datos no verificables o desglose faltante; "ok" cuando coincide.'
+ ].join('\n');
+}
+
+function iaPintarHallazgosActa(resultEl, parsed){
+ const hall=(parsed&&parsed.hallazgos)||[];
+ const rank={critico:0,aviso:1,ok:2,no_verificable:1};
+ hall.sort((a,b)=>(rank[a.severidad]??3)-(rank[b.severidad]??3));
+ const nCrit=hall.filter(h=>h.severidad==='critico').length;
+ const nAviso=hall.filter(h=>h.severidad==='aviso').length;
+ const resumen=(parsed&&parsed.resumen)||'';
+ const banner=nCrit>0?'ai-warn':(nAviso>0?'ai-note':'ai-ok');
+ let html='<div class="ai-msg '+banner+'">'+(nCrit>0?('⚠ '+nCrit+' diferencia(s) crítica(s)'):nAviso>0?('● '+nAviso+' aviso(s)'):'✓ Lo capturado coincide con los soportes')+(resumen?(' — '+esc(resumen)):'')+'</div>';
+ if(hall.length){
+  html+='<table class="ia-table"><thead><tr><th>Campo</th><th>En el acta</th><th>En el soporte</th><th>Estado</th></tr></thead><tbody>';
+  hall.forEach(h=>{
+   const et=h.estado==='coincide'?'Coincide':(h.estado==='difiere'?'Difiere':'No verificable');
+   html+='<tr><td>'+esc(h.campo||'')+(h.nota?('<div style="font-size:11px;color:var(--muted);margin-top:2px">'+esc(h.nota)+'</div>'):'')+'</td><td>'+esc(String(h.valorActa==null?'':h.valorActa))+'</td><td>'+esc(String(h.valorEnSoporte==null?'':h.valorEnSoporte))+'</td><td>'+et+'</td></tr>';
+  });
+  html+='</tbody></table>';
+ }
+
+ const orto=(parsed&&parsed.ortografia)||[];
+ if(orto.length){
+  html+='<div class="ai-msg ai-note" style="margin-top:8px">📝 '+orto.length+' posible(s) falta(s) de ortografía/redacción:</div>';
+  html+='<table class="ia-table"><thead><tr><th>En el acta</th><th>Sugerencia</th><th>Tipo</th><th></th></tr></thead><tbody>';
+  orto.forEach((o,i)=>{
+   html+='<tr data-orto-row="'+i+'"><td>'+esc(o.textoOriginal||'')+'</td><td>'+esc(o.correccion||'')+(o.nota?('<div style="font-size:11px;color:var(--muted);margin-top:2px">'+esc(o.nota)+'</div>'):'')+'</td><td>'+esc(o.tipo||'')+'</td><td><button type="button" class="btn-sec" style="padding:3px 9px;font-size:11px" data-role="orto-apply" data-idx="'+i+'">Aplicar</button></td></tr>';
+  });
+  html+='</tbody></table>';
+ } else {
+  html+='<div class="ai-msg ai-ok" style="margin-top:8px">✓ No se detectaron faltas de ortografía en el texto del acta.</div>';
+ }
+
+ html+='<div class="ia-disclaimer">Comparación y revisión ortográfica generadas por IA. Son una ayuda de revisión, no reemplazan la verificación legal del expediente ni una corrección de estilo formal. Cada corrección ortográfica se aplica solo en el campo del formulario donde se encuentre el texto exacto — revisa el resultado en la vista previa.</div>';
+ resultEl.innerHTML=html;
+
+ if(orto.length){
+  resultEl.querySelectorAll('[data-role="orto-apply"]').forEach(btn=>{
+   btn.addEventListener('click', ()=>{
+    const idx=parseInt(btn.dataset.idx,10);
+    const o=orto[idx];
+    const ok=iaAplicarCorreccionOrtografica(o);
+    const row=resultEl.querySelector('[data-orto-row="'+idx+'"]');
+    if(ok){
+     btn.disabled=true; btn.textContent='Aplicado ✓';
+     if(row) row.style.opacity='0.55';
+    } else {
+     btn.textContent='No encontrado';
+     btn.disabled=true;
+     if(row){ const td=document.createElement('div'); td.style.cssText='font-size:11px;color:#8a2a1e;margin-top:2px'; td.textContent='No se ubicó ese texto exacto en ningún campo (quizás ya lo corregiste). Revísalo a mano.'; row.cells[0].appendChild(td); }
+    }
+   });
+  });
+ }
+}
+
+// Campos de texto libre del acta donde puede vivir una falta de ortografía.
+function iaCamposTextoActa(){
+ const arr=[$('titulo'),$('punto'),$('introDocs'),$('vistos'),$('objeto')].filter(Boolean);
+ document.querySelectorAll('#antecedentes .it-txt, #documentos .it-txt, #considerandos .it-txt, #ordinales .or-txt').forEach(el=>arr.push(el));
+ return arr;
+}
+
+// Quita el resaltado tipo markdown (**negrita**, *cursiva*, __subrayado__, [texto](url)) de un texto y devuelve,
+// junto con el texto "plano" resultante, un mapa plano[i] -> índice real en el texto original. Esto permite
+// buscar el fragmento señalado por la IA (que lo lee del texto YA renderizado, sin asteriscos) dentro de campos
+// que sí guardan esos marcadores literales — que es justo lo que pasa con el texto armado por lote o por
+// oferente (p. ej. "para el lote 6 sobre *oficina regional norte*, elaborado por **Ing. ...**"): sin esto, el
+// fragmento original nunca calza como substring exacto y el botón "Aplicar" queda en "No encontrado".
+function mdPlanoConMapa(s){
+ s=String(s??'');
+ let plano=''; const mapa=[]; let i=0;
+ while(i<s.length){
+  if(s[i]==='['){
+   const m=s.slice(i).match(/^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/);
+   if(m){
+    for(let k=0;k<m[1].length;k++){ plano+=m[1][k]; mapa.push(i+1+k); }
+    i+=m[0].length; continue;
+   }
+  }
+  if(s.slice(i,i+2)==='**'||s.slice(i,i+2)==='__'){ i+=2; continue; }
+  if(s[i]==='*'){ i+=1; continue; }
+  plano+=s[i]; mapa.push(i); i+=1;
+ }
+ return {plano, mapa, largo:s.length};
+}
+// Reemplaza, dentro del texto original "s" (que puede traer marcadores **/*/__), el tramo cuyo equivalente
+// "plano" (sin marcadores) va de startPlano a endPlano (índices sobre el texto plano), por "corr". Los
+// marcadores que hubiera DENTRO de ese tramo se pierden (el tramo reemplazado queda en texto corrido); los
+// que estén fuera se conservan intactos. Es un recorte pragmático: preferible a dejar la corrección sin aplicar.
+function mdReemplazarPorPlano(s, mapa, largo, startPlano, endPlano, corr){
+ const origIni=mapa[startPlano];
+ const origFin=endPlano<mapa.length ? mapa[endPlano] : largo;
+ return s.slice(0,origIni)+corr+s.slice(origFin);
+}
+// Busca "textoOriginal" tal cual en los campos del acta y lo reemplaza por "correccion" en el primer campo donde aparezca.
+function iaAplicarCorreccionOrtografica(o){
+ const orig=String((o&&o.textoOriginal)||'').trim();
+ const corr=String((o&&o.correccion)||'').trim();
+ if(!orig||!corr) return false;
+ const campos=iaCamposTextoActa();
+ // 1) coincidencia exacta
+ for(const el of campos){
+  if(el.value && el.value.indexOf(orig)!==-1){
+   el.value=el.value.replace(orig,corr);
+   R();
+   return true;
+  }
+ }
+ // 2) igual mismo texto pero con espacios/saltos de línea distintos (la IA a veces normaliza espacios al leerlo)
+ const norm=t=>String(t).replace(/\s+/g,' ').trim();
+ const origN=norm(orig);
+ if(origN){
+  for(const el of campos){
+   const valN=norm(el.value);
+   const pos=valN.indexOf(origN);
+   if(pos!==-1){
+    // ubica el fragmento real (con espacios originales) recorriendo el texto sin normalizar
+    const re=new RegExp(orig.split(/\s+/).map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('\\s+'));
+    const m=el.value.match(re);
+    if(m){ el.value=el.value.replace(m[0],corr); R(); return true; }
+   }
+  }
+ }
+ // 3) el texto vive en un campo con resaltado **/*/__ (típico del texto armado por lote o por oferente, que
+ // la IA lee ya renderizado sin esos marcadores): compara contra la versión "plana" del campo, exacta y luego
+ // normalizando espacios, y si calza, aplica el reemplazo sobre el texto real conservando los marcadores fuera
+ // del tramo corregido.
+ for(const el of campos){
+  if(!el.value || el.value.indexOf('*')===-1 && el.value.indexOf('_')===-1 && el.value.indexOf('](')===-1) continue;
+  const {plano, mapa, largo}=mdPlanoConMapa(el.value);
+  let pos=plano.indexOf(orig);
+  if(pos!==-1){
+   el.value=mdReemplazarPorPlano(el.value, mapa, largo, pos, pos+orig.length, corr);
+   R();
+   return true;
+  }
+  const planoN=norm(plano);
+  if(origN){
+   const posN=planoN.indexOf(origN);
+   if(posN!==-1){
+    // recorre el plano sin normalizar para ubicar el tramo real palabra por palabra
+    const re=new RegExp(orig.split(/\s+/).map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('\\s+'));
+    const m=plano.match(re);
+    if(m){
+     el.value=mdReemplazarPorPlano(el.value, mapa, largo, m.index, m.index+m[0].length, corr);
+     R();
+     return true;
+    }
+   }
+  }
+ }
+ return false;
+}
+
+function iaVerificarContraSoportes(){
+ const resultEl=$('ia-verif-result');
+ if(!getIAKey()){ resultEl.innerHTML='<div class="ai-msg ai-warn">Primero pega tu clave de API de Google Gemini arriba.</div>'; return; }
+ if(!iaInsumos.length){ resultEl.innerHTML='<div class="ai-msg ai-warn">Añade al menos un insumo en PDF para comparar.</div>'; return; }
+ R(); // asegura que la vista previa refleje el estado actual del formulario
+ const textoActa=($('sheet').innerText||'').trim();
+ if(!textoActa){ resultEl.innerHTML='<div class="ai-msg ai-warn">No hay texto de acta que comparar todavía.</div>'; return; }
+ resultEl.innerHTML='<div class="ai-msg ai-loading">Comparando el acta capturada contra '+iaInsumos.length+' insumo(s)…</div>';
+ const model=getIAModel();
+ iaInsumosAParts().then(parts=>{
+  const contenido=[{text:iaPromptVerificacionActa(textoActa)}].concat(parts);
+  const payload={contents:[{role:'user',parts:contenido}],generationConfig:{temperature:0,responseMimeType:'application/json'}};
+  return iaLlamarGemini(payload, txt=>{ resultEl.innerHTML='<div class="ai-msg ai-loading">'+esc(txt)+'</div>'; });
+ }).then(r=>{
+  if(!r.ok){ const em=(r.data&&r.data.error&&r.data.error.message)?r.data.error.message:('Error HTTP '+r.status); resultEl.innerHTML='<div class="ai-msg ai-warn">No se pudo comparar: '+esc(em)+'</div>'; return; }
+  let text=''; try{ text=r.data.candidates[0].content.parts.map(p=>p.text||'').join(''); }catch(e){ resultEl.innerHTML='<div class="ai-msg ai-warn">La IA no devolvió un resultado interpretable.</div>'; return; }
+  let parsed=null; try{ parsed=JSON.parse(text.replace(/```json/gi,'').replace(/```/g,'').trim()); }catch(e){ resultEl.innerHTML='<div class="ai-msg ai-warn">No se pudo interpretar la respuesta de la IA.</div><pre style="white-space:pre-wrap;font-size:11px;color:var(--muted);margin-top:6px">'+esc(text.slice(0,1500))+'</pre>'; return; }
+  iaPintarHallazgosActa(resultEl, parsed);
+ }).catch(err=>{ resultEl.innerHTML='<div class="ai-msg ai-warn">Fallo de conexión con Gemini: '+esc(err.message||String(err))+'</div>'; });
+}
+
+function initIA(){
+ const keyInput=$('ia-key'), modelSel=$('ia-model');
+ if(IA_CLAVE_FIJA && IA_CLAVE_FIJA.trim()){
+  keyInput.value=IA_CLAVE_FIJA.trim(); keyInput.disabled=true; keyInput.placeholder='Clave preconfigurada';
+ } else {
+  try{ const saved=localStorage.getItem('actaCCC_ia_key'); if(saved) keyInput.value=saved; }catch(e){}
+  keyInput.addEventListener('input', ()=>{ try{localStorage.setItem('actaCCC_ia_key',keyInput.value);}catch(e){} refreshIAKeyStatus(); });
+ }
+ try{ const savedModel=localStorage.getItem('actaCCC_ia_model'); if(savedModel) modelSel.value=savedModel; }catch(e){}
+ modelSel.addEventListener('change', ()=>{ try{localStorage.setItem('actaCCC_ia_model',modelSel.value);}catch(e){} });
+ $('ia-key-clear').addEventListener('click', ev=>{ ev.preventDefault(); keyInput.value=''; try{localStorage.removeItem('actaCCC_ia_key');}catch(e){} refreshIAKeyStatus(); });
+ refreshIAKeyStatus();
+
+ $('ia-add-file').addEventListener('click', ()=>{ $('ia-file').click(); });
+ $('ia-file').addEventListener('change', ev=>{
+  const files=[...(ev.target.files||[])];
+  files.forEach(f=>iaInsumos.push({file:f,name:f.name}));
+  ev.target.value='';
+  refreshIATag();
+ });
+ $('ia-run').addEventListener('click', iaExtraerYProponer);
+ $('ia-verify').addEventListener('click', iaVerificarContraSoportes);
+ refreshIATag();
+}
+
+
+/* ====================== Ejemplo de 1 clic (demo) ======================
+   Acta ficticia de inicio de expediente (comparación de precios) del INSEPI. Usa la plantilla
+   "inicio" y llena sus marcadores [—] con datos inventados. */
+const EJEMPLO_ACTA = {
+ "numActa": "001",
+ "ref": "INSEPI-CCC-CP-2026-0004",
+ "fecha": "2026-02-10",
+ "objeto": "adquisición de mobiliario de oficina para la Sede Central del INSEPI",
+ "introDocs": "Tras presentar el requerimiento de compras y contrataciones número INSEPI-REQ-2026-0041, de fecha tres (3) de febrero de dos mil veintiséis (2026), realizado por la Dirección Administrativa y Financiera, para la {OBJETO}, el Comité de Compras y Contrataciones decidió al respecto luego de la revisión de los siguientes documentos:",
+ "documentos": [
+  "Las especificaciones técnicas para la {OBJETO}, de fecha cinco (5) de febrero de dos mil veintiséis (2026), elaboradas por **Ing. Perito Uno Demo, encargado de mantenimiento, y Lic. Perito Dos Demo, analista de compras**, pertenecientes a la Dirección Administrativa y Financiera.",
+  "La recomendación de peritos realizada por **Lic. Octavio Rafael Peralta Cuello, director administrativo financiero**, de fecha cinco (5) de febrero de dos mil veintiséis (2026), para la designación como peritos técnicos de **Ing. Perito Uno Demo y Lic. Perito Dos Demo**.",
+  "La certificación de existencia de fondos núm. INSEPI-CF-2026-0058, de fecha seis (6) de febrero de dos mil veintiséis (2026), por un monto de **cuatro millones trescientos mil pesos dominicanos con 00/100 (RD$4,300,000.00)**.",
+  "La ficha técnica del proceso, en la cual consta el objeto de la contratación, el requerimiento, la certificación de fondos y los criterios de evaluación y adjudicación."
+ ],
+ "ordinales": [
+  "el procedimiento de comparación de precios para la {OBJETO}, de referencia número {REF}.",
+  "a **Ing. Perito Uno Demo, encargado de mantenimiento, y Lic. Perito Dos Demo, analista de compras**, como peritos técnicos evaluadores de las ofertas del procedimiento de referencia número {REF}.",
+  "las especificaciones técnicas para la {OBJETO}, de fecha cinco (5) de febrero de dos mil veintiséis (2026), elaboradas por los peritos designados.",
+  "la ficha técnica del proceso de referencia número {REF}, de fecha seis (6) de febrero de dos mil veintiséis (2026)."
+ ],
+ "vistos": "el requerimiento de compras y contrataciones, las especificaciones técnicas, la recomendación de peritos, la certificación de existencia de fondos y la ficha técnica del proceso."
+};
+$('cc-ejemplo').addEventListener('click', ()=>{
+  const E = EJEMPLO_ACTA;
+  $('tipo').value = 'inicio'; $('numActa').value = E.numActa; applyTipo();
+  const d = recopilarDatos();
+  Object.assign(d, {ref:E.ref, fecha:E.fecha, objeto:E.objeto, introDocs:E.introDocs, vistos:E.vistos, regTrans:false, chkUmbrales:true, umbModalidad:'simplificada'});
+  d.documentos = E.documentos.map(t=>({txt:t, role:''}));
+  d.ordinales = d.ordinales.map((o,i)=> E.ordinales[i] ? Object.assign({}, o, {txt:E.ordinales[i]}) : o);
+  aplicarDatos(d); aplicarUmbralDefault(); R();
+  $('sheet').scrollIntoView({behavior:'smooth', block:'start'});
+});
+
+/* ================= INIT ================= */
+(function init(){
+ $('fecha').value=new Date().toISOString().slice(0,10);
+ [{nombre:'Marcela Ivonne Taveras Lluberes',cargo:'representante de la máxima autoridad',rol:'presidente'},
+  {nombre:'Octavio Rafael Peralta Cuello',cargo:'director administrativo financiero',rol:'voto'},
+  {nombre:'Ariadna Solange Brea Matos',cargo:'consultora jurídica',rol:'legal'},
+  {nombre:'Fausto Emilio Guzmán Arias',cargo:'responsable de planificación y desarrollo',rol:'voto'},
+  {nombre:'Yudelka Mercedes Rondón Feliz',cargo:'responsable de la Oficina de Acceso a la Información',rol:'voto'},
+  {nombre:'Ramiro Antonio Bisonó Herrera',cargo:'encargado de compras y contrataciones',rol:'secretario'}
+ ].forEach(addMiembro);
+ applyTipo();
+ if(!restaurarBorrador())R();
+ initIA();
+})();
+</script>
+</body>
+</html>

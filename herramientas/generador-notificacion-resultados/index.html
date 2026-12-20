@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Notificación de Resultados / Habilitación · Compras en Claro (demo)</title>
+<meta name="robots" content="noindex">
+<style>
+  :root{
+    --navy:#0F5257; --navy-2:#3A7D7B; --gold:#D9A441; --gold-light:#EBD3A0;
+    --paper:#F4F1EA; --ink:#1E2A2B; --line:#d8dde3; --muted:#5b6673; --danger:#a4342a;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:'Segoe UI', Arial, sans-serif; background:var(--paper); color:var(--ink);}
+  header{background:linear-gradient(135deg,var(--navy) 0%, var(--navy-2) 100%); color:#fff; padding:28px 32px; border-bottom:4px solid var(--gold);}
+  header .eyebrow{text-transform:uppercase; letter-spacing:.12em; font-size:11px; color:var(--gold-light); margin:0 0 6px 0; font-weight:600;}
+  header h1{margin:0; font-size:22px; font-weight:700;}
+  header p{margin:6px 0 0 0; font-size:13px; color:#cdd8e6;}
+  .wrap{max-width:1180px; margin:0 auto; padding:24px 32px 60px; display:grid; grid-template-columns:1fr 1fr; gap:24px;}
+  @media (max-width:960px){.wrap{grid-template-columns:1fr;}}
+  .col{display:flex; flex-direction:column; gap:16px;}
+  .card{background:#fff; border:1px solid var(--line); border-radius:10px; padding:18px 20px;}
+  .card h2{font-size:14px; margin:0 0 4px 0; color:var(--navy); text-transform:uppercase; letter-spacing:.06em; border-bottom:2px solid var(--gold-light); padding-bottom:8px;}
+  .card .hint{font-size:12px; color:var(--muted); margin:-2px 0 12px 0;}
+  .fixed-note{font-size:11.5px; color:#6a5a2c; background:#f7f1df; border:1px solid var(--gold-light); border-radius:6px; padding:7px 10px; margin-bottom:10px;}
+  .fixed-note b{color:#5a4a1c;}
+  .field{margin-bottom:12px;}
+  .field label{display:block; font-size:12.5px; font-weight:600; color:var(--navy-2); margin-bottom:4px;}
+  .field input[type=text], .field input[type=date], .field textarea, .field select{
+    width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:6px; font-size:13.5px; font-family:inherit; background:#fff; color:var(--ink);}
+  .field textarea{resize:vertical; min-height:44px;}
+  .row2{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+
+  .dest-block{border:1px solid var(--line); border-radius:8px; padding:14px; margin-bottom:14px; background:#fcfcfb; position:relative;}
+  .dest-head{display:flex; gap:10px; align-items:end; margin-bottom:10px;}
+  .dest-head .field{flex:1; margin-bottom:0;}
+  .btn-remove-group{position:absolute; top:10px; right:10px; background:none; color:var(--danger); font-size:12px; font-weight:600; padding:4px 8px; border:none; cursor:pointer; border-radius:6px;}
+  .btn-remove-group:hover{background:#fbeae8;}
+
+  .seccion-toggles{display:flex; flex-wrap:wrap; gap:14px; margin:6px 0 10px; padding:8px 10px; background:#f2f5f9; border-radius:6px;}
+  .seccion-toggles label{display:flex; align-items:center; gap:6px; font-size:12px; font-weight:600; color:var(--navy-2); cursor:pointer;}
+  .seccion-toggles input{width:auto;}
+
+  .seccion-block{border:1px dashed var(--line); border-radius:8px; padding:12px; margin-bottom:12px; background:#fff;}
+  .seccion-block > .seccion-titulo{font-size:12px; font-weight:700; color:var(--navy); text-transform:uppercase; letter-spacing:.04em; margin-bottom:8px;}
+  .seccion-block .subt-field{margin-bottom:10px;}
+
+  .req-row{border:1px solid var(--line); border-radius:6px; padding:10px; margin-bottom:8px; background:#fcfcfb; position:relative;}
+  .item-row, .motivo-row{border:1px solid var(--line); border-radius:6px; padding:10px; margin-bottom:8px; background:#fcfcfb; position:relative;}
+  .item-row .field label, .motivo-row .field label{font-size:10.5px; color:var(--muted); font-weight:600; margin-bottom:2px;}
+  .res-items .seccion-titulo, .motivos-wrap .seccion-titulo{margin-top:6px;}
+  .req-row .row2{gap:8px;}
+  .req-row label{font-size:10.5px; color:var(--muted); font-weight:600; margin-bottom:2px;}
+  .btn-remove-req{position:absolute; top:6px; right:6px; background:none; color:var(--danger); font-size:14px; padding:2px 6px; border:none; cursor:pointer; line-height:1;}
+  .btn-remove-req:hover{background:#fbeae8; border-radius:5px;}
+  .subsanar-line{display:flex; align-items:center; gap:6px; margin-top:6px; font-size:12px; color:var(--navy-2); font-weight:600;}
+  .subsanar-line input{width:auto;}
+
+  button{font-family:inherit; cursor:pointer; border:none; border-radius:6px;}
+  .btn-add{background:#eef3f8; color:var(--navy-2); border:1px dashed var(--navy-2); padding:8px 12px; font-size:12.5px; font-weight:600;}
+  .btn-add:hover{background:#e2ebf3;}
+  .btn-add-mini{background:none; border:1px dashed var(--line); color:var(--navy-2); cursor:pointer; font-size:11.5px; padding:6px 10px; border-radius:5px;}
+  .btn-add-mini:hover{background:#f4f0e6;}
+
+  .actions{position:sticky; bottom:0; background:linear-gradient(0deg, var(--paper) 70%, transparent); padding:18px 0 4px; display:flex; flex-wrap:wrap; gap:10px; grid-column:1/-1;}
+  .btn-primary{background:var(--navy); color:#fff; padding:13px 22px; font-size:14px; font-weight:700; border-bottom:3px solid var(--gold);}
+  .btn-primary:hover{background:var(--navy-2);}
+  .btn-secondary{background:#fff; color:var(--navy); border:1px solid var(--navy); padding:13px 22px; font-size:14px; font-weight:600;}
+  .btn-secondary:hover{background:#eef3f8;}
+  .btn-clear{background:#fff; color:var(--danger); border:1px solid var(--danger); padding:13px 22px; font-size:14px; font-weight:600;}
+  .btn-clear:hover{background:#fbeae8;}
+
+  .preview-shell{background:#eceff3; border:1px solid var(--line); border-radius:10px; padding:18px; max-height:calc(100vh - 40px); overflow:auto; position:sticky; top:16px;}
+  .preview-shell .preview-label{font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); font-weight:700; margin-bottom:10px;}
+  #preview{background:#fff; padding:48px 52px; box-shadow:0 1px 4px rgba(0,0,0,.12); font-family:'Times New Roman', Georgia, serif; font-size:11pt; line-height:1.45; color:#111;}
+  #preview .doc-header-table{width:100%; border-collapse:collapse; margin-bottom:0;}
+  #preview .doc-header-table td{border:none; padding:0; vertical-align:middle;}
+  #preview .dh-logo img{width:230px; height:48px; display:block;}
+  #preview .dh-meta{text-align:right; font-family:'Times New Roman', Georgia, serif; font-size:11pt; line-height:1.35;}
+  #preview .doc-header-rule{border-top:1px solid #000; margin:6px 0 20px 0;}
+  #preview h2{text-align:center; font-size:12.5pt; font-weight:700; margin:0 0 12px 0;}
+  #preview h3{font-size:11pt; font-weight:700; margin:14px 0 6px 0;}
+  #preview p{margin:0 0 11px 0; text-align:justify;}
+  #preview .meta-line{margin:0 0 4px 0;}
+  #preview table{width:100%; border-collapse:collapse; margin:8px 0 14px 0; font-size:10.5pt;}
+  #preview table td, #preview table th{border:1px solid #444; padding:5px 8px; vertical-align:top;}
+  #preview table th{background:#cfe0f0; color:#000; font-weight:700; text-align:center;}
+  #preview table tr{page-break-inside:avoid;}
+  #preview .center{text-align:center;}
+  #preview .signature{margin-top:26px;}
+  #preview .signature p, #preview p.no-justify{text-align:left;}
+  #preview a{color:var(--navy-2); text-decoration:underline;}
+  #preview .pagebreak-mark{text-align:center; font-size:8.5pt; font-weight:600; color:#a0a0a0; letter-spacing:.05em; text-transform:uppercase; margin:26px 0 22px; padding:6px 0; border-top:2px dashed #b8b8b8; border-bottom:2px dashed #b8b8b8;}
+
+  .fx-note{font-size:11.5px; color:var(--muted); background:#f4f0e6; border:1px solid var(--gold-light); border-radius:6px; padding:8px 10px; margin-top:10px;}
+
+  /* ---- Tarjeta IA ---- */
+  .card-ia{border:1px solid var(--gold-light); background:linear-gradient(180deg,#fffdf7 0%, #fff 60%);}
+  .card-ia h2{color:var(--gold); border-bottom-color:var(--gold-light);}
+  .ia-key-row{display:grid; grid-template-columns:1fr auto; gap:8px; align-items:end;}
+  .ia-key-note{font-size:11px; color:var(--muted); margin:4px 0 0;}
+  .ia-key-note a{color:var(--navy-2);}
+  .ia-drop{border:1.5px dashed var(--gold-light); border-radius:8px; padding:14px; text-align:center; background:#fffdf6; cursor:pointer; font-size:12.5px; color:var(--muted); transition:background .15s,border-color .15s;}
+  .ia-drop:hover, .ia-drop.dragover{background:#fbf4df; border-color:var(--gold);}
+  .ia-drop b{color:var(--navy-2);}
+  .ia-files{list-style:none; margin:8px 0 0; padding:0; display:flex; flex-direction:column; gap:4px;}
+  .ia-files li{display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:12px; background:#f7f1df; border:1px solid var(--gold-light); border-radius:5px; padding:4px 8px;}
+  .ia-files li button{background:none; border:none; color:var(--danger); font-size:13px; cursor:pointer; line-height:1; padding:0 2px;}
+  .ia-status{font-size:12px; margin-top:10px; padding:8px 10px; border-radius:6px; display:none;}
+  .ia-status.show{display:block;}
+  .ia-status.info{background:#eef3f8; color:var(--navy-2); border:1px solid #cfe0f0;}
+  .ia-status.work{background:#fff7e6; color:#7a5c12; border:1px solid var(--gold-light);}
+  .ia-status.err{background:#fbeae8; color:var(--danger); border:1px solid #e6b7b1;}
+  .ia-status.ok{background:#e9f5ec; color:#1e6b34; border:1px solid #b7dcc2;}
+  .ia-run{background:var(--gold); color:#fff; padding:11px 18px; font-size:13.5px; font-weight:700; border-bottom:3px solid #8f6a1f; width:100%; margin-top:10px;}
+  .ia-run:hover{background:#a67a26;}
+  .ia-run:disabled{background:#d8c9a6; border-bottom-color:#c3b184; cursor:default;}
+  .ia-apply{display:none; gap:8px; margin-top:12px; padding-top:12px; border-top:1px dashed var(--gold-light);}
+  .ia-apply.show{display:flex; flex-wrap:wrap;}
+  .ia-apply .lbl{flex-basis:100%; font-size:12px; color:var(--navy-2); font-weight:600; margin-bottom:2px;}
+  .ia-apply button{flex:1; min-width:130px; padding:10px 14px; font-size:13px; font-weight:700;}
+  .btn-apply-replace{background:var(--navy); color:#fff; border-bottom:3px solid var(--gold);}
+  .btn-apply-replace:hover{background:var(--navy-2);}
+  .btn-apply-add{background:#fff; color:var(--navy); border:1px solid var(--navy);}
+  .btn-apply-add:hover{background:#eef3f8;}
+  .ia-preview{margin-top:10px; font-size:12px; color:var(--ink);}
+  .ia-preview .ofr{border:1px solid var(--line); border-radius:6px; padding:8px 10px; margin-bottom:6px; background:#fff;}
+  .ia-preview .ofr b{color:var(--navy);}
+  .ia-preview .ofr .sec{margin-top:4px;}
+  .ia-preview .ofr .sec em{color:var(--muted); font-style:normal; font-weight:600; font-size:11px; text-transform:uppercase; letter-spacing:.04em;}
+  .ia-preview .ofr ul{margin:2px 0 0; padding-left:18px;}
+  .ia-preview .ofr .no-sub{color:var(--danger);}
+</style>
+<style>
+  .cc-demo-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#0F5257;color:#fff;
+    padding:8px 18px;font:13px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;border-bottom:3px solid #D9A441;position:relative;z-index:20}
+  .cc-demo-bar a.cc-brand{color:#fff;font-weight:700;text-decoration:none;letter-spacing:.03em;text-transform:uppercase;font-size:12px;
+    border-left:3px solid #D9A441;padding-left:8px}
+  .cc-demo-bar a.cc-brand:hover{text-decoration:underline}
+  .cc-demo-bar .cc-txt{flex:1;min-width:220px;opacity:.92}
+  .cc-demo-bar button{font:inherit;font-weight:700;background:#D9A441;color:#1E2A2B;border:none;border-radius:6px;padding:7px 14px;cursor:pointer}
+  .cc-demo-bar button:hover{background:#E6B65C}
+  @media print{.cc-demo-bar{display:none!important}}
+</style>
+<script src="../../datos/institucion.js"></script>
+<script>/* si el archivo se abre suelto, sin la carpeta datos/ */
+window.DEMO_INSTITUCION = window.DEMO_INSTITUCION || {"catalogo": {"nombre": "Compras en Claro"}, "institucion": {"nombre": "Instituto Nacional de Servicios Públicos Integrados", "siglas": "INSEPI", "direccion": "Av. Los Próceres Imaginarios núm. 100, Santo Domingo", "telefono": "809-000-0000", "correoCompras": "compras@insepi.demo", "web": "www.insepi.demo", "unidadCompras": "Departamento de Compras y Contrataciones"}};</script>
+</head>
+<body>
+<div class="cc-demo-bar" role="note"><a class="cc-brand" href="../../" title="Volver al catálogo">← Compras en Claro</a><span class="cc-txt">Demostración con datos ficticios del <b>INSEPI</b>. El ejemplo arma las cartas de una licitación adjudicada por ítems, con oferentes habilitados y no habilitados.</span><button type="button" id="cc-ejemplo">Cargar ejemplo</button></div>
+
+<header>
+  <p class="eyebrow">INSEPI (institución ficticia) · Departamento de Compras y Contrataciones</p>
+  <h1>Generador de Notificación de Resultados / Habilitación</h1>
+  <p>Notificación de resultados de evaluación técnica / habilitación para sobre B. Una carta independiente por oferente. Completa los campos; la vista previa se actualiza sola y luego descargas el Word.</p>
+</header>
+
+<div class="wrap" id="formWrap">
+
+  <div class="col">
+
+    <div class="card card-ia">
+      <h2>⚡ Precargar desde informes (IA)</h2>
+      <p class="hint">Sube el <b>informe técnico definitivo</b> (y los demás informes si aplica). La IA determina, por oferente, quién quedó habilitado o no y con qué causa, y precarga las cartas. Todo queda editable: <b>verifica siempre antes de descargar</b>. También puedes llenar todo a mano sin usar IA.</p>
+
+      <div class="field">
+        <label>API key de Google Gemini</label>
+        <div class="ia-key-row">
+          <input type="password" id="iaKey" placeholder="Pega tu API key aquí (se guarda solo en este navegador)" autocomplete="off">
+          <select id="iaModel" style="width:auto;">
+            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (500/día · recomendado)</option>
+            <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite (500/día)</option>
+            <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (20/día)</option>
+            <option value="gemini-3.6-flash">gemini-3.6-flash (20/día · más preciso)</option>
+            <option value="gemini-2.5-flash">gemini-2.5-flash (20/día)</option>
+          </select>
+        </div>
+        <p class="ia-key-note">Se guarda localmente en tu navegador. <a href="#" id="iaKeyClear">borrar clave</a> · <span id="iaKeyStatus">sin configurar</span></p>
+      </div>
+
+      <div class="ia-drop" id="iaDrop">
+        <b>Arrastra aquí</b> los PDF de los informes, o haz clic para seleccionarlos.
+        <input type="file" id="iaFiles" accept="application/pdf,.pdf" multiple style="display:none">
+      </div>
+      <ul class="ia-files" id="iaFileList"></ul>
+
+      <button class="ia-run" id="iaRun" disabled>Analizar y precargar</button>
+
+      <div class="ia-status" id="iaStatus"></div>
+
+      <div class="ia-apply" id="iaApply">
+        <span class="lbl">Se detectaron oferentes con observaciones. ¿Cómo quieres cargarlos?</span>
+        <button class="btn-apply-replace" id="iaReplace">Reemplazar los actuales</button>
+        <button class="btn-apply-add" id="iaAdd">Agregar a los existentes</button>
+        <div class="ia-preview" id="iaPreview"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Datos generales</h2>
+      <p class="hint">El asunto y la frase de referencia se arman solos según el tipo de proceso. La referencia se propaga a todas las cartas.</p>
+      <div class="row2">
+        <div class="field">
+          <label>N.º de comunicación (DCC)</label>
+          <input type="text" id="fComunicacion" value="DCC-197-2026">
+        </div>
+        <div class="field">
+          <label>Fecha del oficio</label>
+          <input type="date" id="fFechaOficio" value="2026-07-01">
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label>Tipo de proceso</label>
+          <select id="fTipoProceso">
+            <option value="CP" selected>Comparación de precios (CP)</option>
+            <option value="LPN">Licitación pública nacional (LPN)</option>
+            <option value="PEEX">Proceso de excepción por exclusividad (PEEX)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Tipo de adjudicación</label>
+          <select id="fAdjudicacion">
+            <option value="global" selected>Global (todo o nada)</option>
+            <option value="items">Por ítems</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>N.º de referencia del proceso (se propaga a asunto, referencia y correo)</label>
+        <input type="text" id="fReferencia" value="INSEPI-CCC-CP-2026-0015">
+      </div>
+      <div class="field">
+        <label>Objeto / descripción del proceso (se inserta tras "núm. X,")</label>
+        <textarea id="fObjeto">para la contratación del servicio de limpieza de la Sede Central del INSEPI por doce (12) meses, dirigido a MIPYMES</textarea>
+      </div>
+      <div class="fixed-note" id="asuntoNote">
+        <b>Asunto (según tipo):</b> <span id="asuntoPreview"></span>
+      </div>
+    </div>
+
+    <div class="card" id="cardApertura">
+      <h2>Acto de apertura (solo LPN)</h2>
+      <p class="hint">Solo se usa en licitación pública nacional, para los oferentes habilitados. En CP y PEEX se ignora.</p>
+      <div class="row2">
+        <div class="field">
+          <label>Fecha del acto de apertura</label>
+          <input type="date" id="fFechaApertura" value="2026-06-09">
+        </div>
+        <div class="field">
+          <label>Hora del acto</label>
+          <input type="text" id="fHoraApertura" value="03:05 P.M.">
+        </div>
+      </div>
+      <div class="field">
+        <label>Lugar del acto (dinámico)</label>
+        <textarea id="fLugarApertura">el salón de reuniones del primer piso de la Sede Central del INSEPI, ubicada en la Av. Los Próceres Imaginarios núm. 100, Santo Domingo, República Dominicana</textarea>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Oferentes</h2>
+      <p class="hint">Cada oferente genera su propia carta (una hoja). Marca si quedó habilitado o no; si no, se lista el motivo en la tabla. En adjudicación por ítems, indica el estado de cada ítem.</p>
+      <div id="destinatariosContainer"></div>
+      <button class="btn-add" id="btnAddDestinatario">+ Añadir oferente</button>
+    </div>
+
+    <div class="card">
+      <h2>Firma</h2>
+      <div class="field">
+        <label>Frase de despedida</label>
+        <input type="text" id="fDespedida" value="Sin otro particular por el momento, se despide,">
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label>Nombre del firmante</label>
+          <input type="text" id="fFirmante" value="Ramiro Antonio Bisonó Herrera">
+        </div>
+        <div class="field">
+          <label>Cargo del firmante</label>
+          <input type="text" id="fCargo" value="Encargado de Compras y Contrataciones (ficticio).">
+        </div>
+      </div>
+      <div class="field">
+        <label>Iniciales / referencia interna</label>
+        <input type="text" id="fIniciales" value="RB/ld">
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn-primary" id="btnDownloadWord">⬇ Descargar documento Word (.docx)</button>
+      <button class="btn-secondary" id="btnRenderPreview">↻ Actualizar vista previa</button>
+      <button class="btn-secondary" id="btnExportData">⭳ Exportar datos</button>
+      <button class="btn-secondary" id="btnAbrirImportData">⭱ Importar datos</button>
+      <input type="file" id="importFile" accept="application/json,.json" style="display:none">
+      <button class="btn-clear" id="btnClearFields">✕ Limpiar campos</button>
+    </div>
+
+  </div>
+
+  <div class="col">
+    <div class="preview-shell">
+      <div class="preview-label">Vista previa del documento</div>
+      <div id="preview"></div>
+      <div class="fx-note">La vista previa es aproximada. El archivo .docx descargado se abre directamente en Microsoft Word conservando tablas y negritas.</div>
+    </div>
+  </div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
+<script>
+/* ---------- Textos fijos (rígidos) ---------- */
+const CORREO_FIJO = "compras@insepi.demo";
+const LUGAR_APERTURA_DEFAULT = "el salón de reuniones del primer piso de la Sede Central del INSEPI, ubicada en la Av. Los Próceres Imaginarios núm. 100, Santo Domingo, República Dominicana";
+
+// Configuración por tipo de proceso. La frase de referencia usa {ref} y {objeto}.
+const TIPOS_PROCESO = {
+  CP: {
+    label: 'Comparación de precios (CP)',
+    asunto: 'Notificación de resultados de evaluación de ofertas técnicas.',
+    refFrase: 'Proceso de comparación de precios número {ref}, {objeto}',
+    conApertura: false
+  },
+  LPN: {
+    label: 'Licitación pública nacional (LPN)',
+    asunto: 'Notificación de habilitación – no habilitación apertura para sobre B.',
+    refFrase: 'Proceso de licitación pública nacional núm. {ref}, {objeto}',
+    conApertura: true
+  },
+  PEEX: {
+    label: 'Proceso de excepción por exclusividad (PEEX)',
+    asunto: 'Notificación de resultados de evaluación de ofertas técnicas.',
+    refFrase: 'Proceso de excepción por exclusividad núm. {ref}, {objeto}',
+    conApertura: false
+  }
+};
+// Encabezado de la tabla de motivos (no habilitación)
+const MOTIVO_COLS = ['Documentación técnica requerida', 'Resultado', 'Observación'];
+const MOTIVO_TITULO = 'EVALUACIÓN TÉCNICA';
+const OBSERVACION_DEFAULT = 'Ver más detalles en los informes de evaluación de ofertas técnicas.';
+
+
+/* ---------- Logo institucional (incrustado) ---------- */
+const LOGO_BASE64 = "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"; /* logo ficticio del INSEPI */
+const LOGO_SRC = "data:image/png;base64," + LOGO_BASE64;
+
+/* ---------- Fecha larga en español ---------- */
+const UNIDADES = ["", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve"];
+const DIEZ_DIECINUEVE = ["diez","once","doce","trece","catorce","quince","dieciséis","diecisiete","dieciocho","diecinueve"];
+const VEINTI = ["veinte","veintiuno","veintidós","veintitrés","veinticuatro","veinticinco","veintiséis","veintisiete","veintiocho","veintinueve"];
+const DECENAS = ["","","","treinta","cuarenta","cincuenta","sesenta","setenta","ochenta","noventa"];
+const CENTENAS = ["","ciento","doscientos","trescientos","cuatrocientos","quinientos","seiscientos","setecientos","ochocientos","novecientos"];
+function grupoALetras(n){
+  if(n === 0) return ""; if(n === 100) return "cien";
+  let str = ""; const c = Math.floor(n/100); const resto = n % 100;
+  if(c > 0) str += CENTENAS[c] + " ";
+  if(resto >= 10 && resto <= 19){ str += DIEZ_DIECINUEVE[resto-10]; }
+  else if(resto >= 20 && resto <= 29){ str += VEINTI[resto-20]; }
+  else if(resto >= 30){ const d = Math.floor(resto/10); const u = resto % 10; str += DECENAS[d]; if(u > 0) str += " y " + UNIDADES[u]; }
+  else if(resto > 0){ str += UNIDADES[resto]; }
+  return str.trim();
+}
+function numeroALetras(num){
+  if(num === 0) return "cero"; let out = "";
+  const miles = Math.floor(num/1000); const resto = num % 1000;
+  if(miles > 0){ out += (miles === 1 ? "mil" : grupoALetras(miles) + " mil"); if(resto > 0) out += " "; }
+  if(resto > 0) out += grupoALetras(resto);
+  return out.trim();
+}
+function diaALetras(dia){ if(dia === 1) return "primero"; return numeroALetras(dia); }
+const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const DIAS_SEMANA = ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+function fechaCorta(isoDate){
+  if(!isoDate) return "";
+  const [y,m,d] = isoDate.split("-").map(Number);
+  return `${d} de ${MESES[m-1]} de ${y}`;
+}
+function fechaLargaConDia(isoDate){
+  if(!isoDate) return "";
+  const [y,m,d] = isoDate.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m-1, d));
+  const diaSem = DIAS_SEMANA[dt.getUTCDay()];
+  const dia = diaALetras(d);
+  const anioLetras = numeroALetras(y);
+  return `${diaSem} ${dia} (${d}) de ${MESES[m-1]} de ${anioLetras} (${y})`;
+}
+
+/* ---------- Utilidades ---------- */
+function esc(str){ return String(str==null?'':str).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+/* ---------- Estado dinámico: oferentes ---------- */
+let destCount = 0;
+
+function getAdjudicacion(){ return document.getElementById('fAdjudicacion').value; } // 'global' | 'items'
+
+/* Un oferente:
+   { nombre, resultado:'habilitado'|'no', items:[{num, estado:'habilitado'|'no'}],
+     motivos:[{requerimiento, resultado, observacion}], aperturaItems:'' }
+   - En adjudicación GLOBAL: resultado decide todo; items no se usa.
+   - En adjudicación POR ÍTEMS: items[] lleva el estado por ítem; resultado se deriva.
+   - motivos[]: filas de la tabla de no habilitación (para los ítems/oferente no habilitados).
+   - aperturaItems: texto libre de los ítems en que participa (para LPN habilitado, ej. "ítem 1 – Licencias Adobe"). */
+
+function itemRowHTML(prefill){
+  const p = prefill || {};
+  const estado = p.estado === 'no' ? 'no' : 'habilitado';
+  return `
+    <div class="item-row">
+      <button class="btn-remove-req" data-action="removeItem" title="Quitar ítem">✕</button>
+      <div class="row2" style="gap:8px;">
+        <div class="field" style="margin-bottom:6px; max-width:110px;">
+          <label>N.º ítem</label>
+          <input type="text" class="itNum" value="${esc(p.num||'')}" placeholder="1">
+        </div>
+        <div class="field" style="margin-bottom:6px;">
+          <label>Estado del ítem</label>
+          <select class="itEstado">
+            <option value="habilitado"${estado==='habilitado'?' selected':''}>Habilitado</option>
+            <option value="no"${estado==='no'?' selected':''}>No habilitado</option>
+          </select>
+        </div>
+      </div>
+      <div class="field" style="margin-bottom:6px;">
+        <label>Descripción del ítem</label>
+        <input type="text" class="itDesc" value="${esc(p.descripcion||'')}" placeholder="Servicio de limpieza de oficinas">
+      </div>
+      <div class="field it-causa" style="margin-bottom:0;">
+        <label>Causa de no habilitación (solo si el estado es "No habilitado")</label>
+        <textarea class="itCausa" rows="2" placeholder="No cumple: …">${esc(p.causa||'')}</textarea>
+      </div>
+    </div>`;
+}
+
+function destBlockHTML(did, prefill){
+  const p = prefill || {};
+  const resultado = p.resultado === 'no' ? 'no' : 'habilitado';
+  const aperturaItems = p.aperturaItems || '';
+  return `
+    <div class="dest-block" data-did="${did}" id="dest-${did}">
+      <button class="btn-remove-group" data-action="removeDest" data-did="${did}">Eliminar</button>
+      <div class="field">
+        <label>Nombre del oferente (razón social) — va en el campo "A"</label>
+        <input type="text" class="destNombre" value="${esc(p.nombre||'')}" placeholder="RAZÓN SOCIAL, S.R.L.">
+      </div>
+
+      <div class="res-global">
+        <div class="field" style="margin-bottom:8px;">
+          <label>Resultado (adjudicación global)</label>
+          <select class="destResultado">
+            <option value="habilitado"${resultado==='habilitado'?' selected':''}>Habilitado (pasa a sobre B)</option>
+            <option value="no"${resultado==='no'?' selected':''}>No habilitado</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="res-items" style="display:none;">
+        <div class="seccion-titulo" style="font-size:12px;color:var(--navy);font-weight:700;margin-bottom:6px;">Estado por ítem</div>
+        <div class="itemsContainer"></div>
+        <button class="btn-add-mini" data-action="addItem" data-did="${did}">+ Añadir ítem</button>
+      </div>
+
+      <div class="apertura-items field" style="margin-top:10px; display:none;">
+        <label>Ítems en que participa (texto para el acto de apertura, solo LPN habilitado)</label>
+        <input type="text" class="destAperturaItems" value="${esc(aperturaItems)}" placeholder="ítem 1 – Servicio de limpieza de oficinas">
+      </div>
+    </div>`;
+}
+
+function syncDestUI(did){
+  const db = document.getElementById('dest-'+did);
+  if(!db) return;
+  const adj = getAdjudicacion();
+  const tipo = document.getElementById('fTipoProceso').value;
+  const esItems = adj === 'items';
+  const resultadoGlobal = db.querySelector('.destResultado') ? db.querySelector('.destResultado').value : 'habilitado';
+  db.querySelector('.res-global').style.display = esItems ? 'none' : '';
+  // En por-ítems siempre se listan ítems; en global solo si el resultado es "no habilitado"
+  const mostrarItems = esItems || (resultadoGlobal === 'no');
+  db.querySelector('.res-items').style.display = mostrarItems ? '' : 'none';
+  // etiqueta del bloque de ítems según el modo
+  const tituloItems = db.querySelector('.res-items .seccion-titulo');
+  if(tituloItems) tituloItems.textContent = esItems ? 'Estado por ítem (habilitados y no habilitados)' : 'Ítems no habilitados y su causa';
+  // apertura solo en LPN y si hay al menos un habilitado (o resultado global habilitado)
+  const conApertura = TIPOS_PROCESO[tipo] && TIPOS_PROCESO[tipo].conApertura;
+  const hayHabilitado = esItems ? algunItemHabilitado(db) : (resultadoGlobal === 'habilitado');
+  db.querySelector('.apertura-items').style.display = (conApertura && hayHabilitado) ? '' : 'none';
+}
+
+function algunItemNoHabilitado(db){ return Array.from(db.querySelectorAll('.itEstado')).some(s=>s.value==='no'); }
+function algunItemHabilitado(db){ return Array.from(db.querySelectorAll('.itEstado')).some(s=>s.value==='habilitado'); }
+
+function addItemTo(container, prefill){
+  const tmp = document.createElement('div'); tmp.innerHTML = itemRowHTML(prefill).trim();
+  container.appendChild(tmp.firstChild);
+}
+
+function addDestinatario(prefill){
+  const did = ++destCount;
+  const cont = document.getElementById('destinatariosContainer');
+  const tmp = document.createElement('div'); tmp.innerHTML = destBlockHTML(did, prefill).trim();
+  cont.appendChild(tmp.firstChild);
+  const db = document.getElementById('dest-'+did);
+  // ítems
+  const itemsCont = db.querySelector('.itemsContainer');
+  if(prefill && Array.isArray(prefill.items) && prefill.items.length){
+    prefill.items.forEach(it => addItemTo(itemsCont, it));
+  }
+  syncDestUI(did);
+  renderPreview();
+}
+
+function removeDest(did){
+  const db = document.getElementById('dest-'+did);
+  if(db) db.remove();
+  renderPreview();
+}
+
+function gatherDestinatarios(){
+  const adj = getAdjudicacion();
+  const out = [];
+  document.querySelectorAll('.dest-block').forEach(db => {
+    const nombre = (db.querySelector('.destNombre')?.value || '').trim();
+    const aperturaItems = (db.querySelector('.destAperturaItems')?.value || '').trim();
+    const items = Array.from(db.querySelectorAll('.item-row')).map(r => ({
+      num: (r.querySelector('.itNum')?.value || '').trim(),
+      descripcion: (r.querySelector('.itDesc')?.value || '').trim(),
+      estado: r.querySelector('.itEstado')?.value === 'no' ? 'no' : 'habilitado',
+      causa: (r.querySelector('.itCausa')?.value || '').trim()
+    })).filter(it => it.num !== '' || it.descripcion !== '');
+    let resultado;
+    if(adj === 'items'){
+      const hayNo = items.some(it => it.estado === 'no');
+      const hayHab = items.some(it => it.estado === 'habilitado');
+      resultado = hayNo && hayHab ? 'mixto' : (hayNo ? 'no' : 'habilitado');
+    } else {
+      resultado = db.querySelector('.destResultado')?.value === 'no' ? 'no' : 'habilitado';
+    }
+    out.push({ nombre, resultado, items, aperturaItems });
+  });
+  return out;
+}
+
+
+/* ---------- Construcción del cuerpo HTML (vista previa) ---------- */
+function buildHeaderHTML(){
+  const referencia = document.getElementById('fReferencia').value.trim();
+  return `<table class="doc-header-table"><tr>
+    <td class="dh-logo"><img src="${LOGO_SRC}" alt="INSEPI (ficticio)" width="230" height="55" style="width:230px;height:55px;"></td>
+    <td class="dh-meta">${esc(referencia)}<br>Notificación</td>
+  </tr></table><div class="doc-header-rule"></div>`;
+}
+function tablaHabilitadosHTML(items){
+  const filas = (items||[]).filter(i => i.estado === 'habilitado' && (i.num || i.descripcion));
+  if(!filas.length) return '';
+  let html = `<table><thead>`;
+  html += `<tr><th colspan="2" class="center">HABILITADO PARA SOBRE B</th></tr>`;
+  html += `<tr><th style="width:22%">N.º ítem</th><th>Descripción</th></tr>`;
+  html += `</thead><tbody>`;
+  filas.forEach(i => {
+    html += `<tr><td class="center">${esc(i.num)}</td><td>${esc(i.descripcion)}</td></tr>`;
+  });
+  html += `</tbody></table>`;
+  return html;
+}
+
+function tablaNoHabilitadosHTML(items){
+  const filas = (items||[]).filter(i => i.estado === 'no' && (i.num || i.descripcion || i.causa));
+  if(!filas.length) return '';
+  let html = `<table><thead>`;
+  html += `<tr><th colspan="2" class="center">NO HABILITADO</th></tr>`;
+  html += `<tr><th style="width:26%">Ítem</th><th>Causa de no habilitación</th></tr>`;
+  html += `</thead><tbody>`;
+  filas.forEach(i => {
+    const etiqueta = i.descripcion ? `Ítem ${esc(i.num)} – ${esc(i.descripcion)}` : `Ítem ${esc(i.num)}`;
+    html += `<tr><td><b>${etiqueta}</b></td><td>${esc(i.causa || OBSERVACION_DEFAULT)}</td></tr>`;
+  });
+  html += `</tbody></table>`;
+  return html;
+}
+
+function estadoItemsTexto(items){
+  // "habilitada en los ítems 1 y 3; NO ha sido habilitada en el ítem 2"
+  const hab = items.filter(i=>i.estado==='habilitado').map(i=>i.num);
+  const no  = items.filter(i=>i.estado==='no').map(i=>i.num);
+  function lista(arr){
+    if(arr.length===1) return `el ítem ${arr[0]}`;
+    return `los ítems ${arr.slice(0,-1).join(', ')} y ${arr[arr.length-1]}`;
+  }
+  const partes = [];
+  if(hab.length) partes.push(`ha sido habilitada en ${lista(hab)}`);
+  if(no.length)  partes.push(`NO ha sido habilitada en ${lista(no)}`);
+  return partes.join('; ');
+}
+
+function buildDocumentBody(){
+  const comunicacion = document.getElementById('fComunicacion').value.trim();
+  const fechaOficio = fechaCorta(document.getElementById('fFechaOficio').value);
+  const referencia = document.getElementById('fReferencia').value.trim();
+  const tipoKey = document.getElementById('fTipoProceso').value;
+  const tipo = TIPOS_PROCESO[tipoKey] || TIPOS_PROCESO.CP;
+  const objeto = document.getElementById('fObjeto').value.trim();
+  const adj = document.getElementById('fAdjudicacion').value; // 'global' | 'items'
+  const despedida = document.getElementById('fDespedida').value.trim();
+  const firmante = document.getElementById('fFirmante').value.trim();
+  const cargo = document.getElementById('fCargo').value.trim();
+  const iniciales = document.getElementById('fIniciales').value.trim();
+  const fechaApertura = fechaLargaConDia(document.getElementById('fFechaApertura').value);
+  const horaApertura = document.getElementById('fHoraApertura').value.trim();
+  const lugarApertura = document.getElementById('fLugarApertura').value.trim();
+
+  const refTexto = tipo.refFrase.replace('{ref}', referencia).replace('{objeto}', objeto).replace(/\.?$/, '.');
+
+  const destinatarios = gatherDestinatarios();
+  const lista = destinatarios.length ? destinatarios : [{ nombre:'', resultado:'habilitado', items:[], aperturaItems:'' }];
+
+  let html = '';
+  lista.forEach((d, idx) => {
+    if(idx > 0) html += `<!--PAGEBREAK-->`;
+    html += `<!--LOGO-->`;
+    html += `<p class="no-justify meta-line">${esc(comunicacion)}</p>`;
+    html += `<p class="no-justify meta-line">${esc(fechaOficio)}</p>`;
+    html += `<p class="no-justify">&nbsp;</p>`;
+    html += `<table><tr><td style="width:20%"><b>A</b></td><td><b>${esc(d.nombre || '')}</b></td></tr>`;
+    html += `<tr><td><b>Asunto</b></td><td><b>${esc(tipo.asunto)}</b></td></tr>`;
+    html += `<tr><td><b>Referencia</b></td><td><b>${esc(refTexto)}</b></td></tr></table>`;
+
+    const esItems = adj === 'items';
+    if(esItems){
+      // POR ÍTEMS: párrafo de estado + los dos cuadros (uno debajo del otro) + apertura al pie
+      const hayHab = d.items.some(i=>i.estado==='habilitado');
+      const hayNo  = d.items.some(i=>i.estado==='no');
+      if(d.items.length){
+        html += `<p>Cortésmente, les informamos que su propuesta <b>${esc(estadoItemsTexto(d.items))}</b> para la siguiente fase del proceso, evaluación de ofertas económicas (sobre B).</p>`;
+      } else {
+        html += `<p>Cortésmente, les informamos el resultado de la evaluación de ofertas técnicas de su propuesta.</p>`;
+      }
+      // Los dos cuadros, uno debajo del otro
+      if(hayHab) html += tablaHabilitadosHTML(d.items);
+      if(hayNo)  html += tablaNoHabilitadosHTML(d.items);
+      // Párrafo de apertura al pie (después de ambos cuadros), solo LPN y si hay habilitados
+      if(hayHab && tipo.conApertura){
+        html += aperturaParrafoHTML(d, fechaApertura, horaApertura, lugarApertura);
+      }
+    } else {
+      // GLOBAL: habilitado = párrafo; no habilitado = párrafo + cuadro de no habilitados
+      const habilitado = d.resultado !== 'no';
+      if(habilitado){
+        if(tipo.conApertura){
+          const itemsPart = d.aperturaItems ? ` en el ítem que participa (${esc(d.aperturaItems)}),` : '';
+          html += `<p>Cortésmente, les informamos que su propuesta <b>ha calificado</b> para la apertura de ofertas económicas (sobre B) del proceso de referencia,${itemsPart} la cual está pautada para celebrarse el próximo <b>${esc(fechaApertura)}, a partir de las ${esc(horaApertura)}</b>, en ${esc(lugarApertura)}.</p>`;
+        } else {
+          html += `<p>Cortésmente, les informamos que su propuesta <b>ha sido habilitada</b> para la siguiente fase del proceso, evaluación de ofertas económicas (sobre B).</p>`;
+        }
+      } else {
+        html += `<p>Cortésmente, les informamos que su propuesta <b>NO ha sido habilitada</b> para la siguiente fase del proceso, evaluación de ofertas económicas (sobre B).</p>`;
+        html += `<p class="no-justify"><b>Motivo de la no habilitación:</b></p>`;
+        html += tablaNoHabilitadosHTML(d.items);
+      }
+    }
+
+    html += `<p>${esc(despedida)}</p>`;
+    html += `<div class="signature"><p class="no-justify"><b>${esc(firmante)}</b><br>${esc(cargo)}</p></div>`;
+    html += `<p class="no-justify">${esc(iniciales)}</p>`;
+  });
+
+  return html;
+}
+
+function aperturaParrafoHTML(d, fechaApertura, horaApertura, lugarApertura){
+  return `<p>La apertura de ofertas económicas (sobre B) está pautada para celebrarse el próximo <b>${esc(fechaApertura)}, a partir de las ${esc(horaApertura)}</b>, en ${esc(lugarApertura)}.</p>`;
+}
+
+function renderPreview(){
+  let body = buildDocumentBody();
+  // marcador de logo -> encabezado institucional; salto de página -> separador visual
+  body = body.split('<!--LOGO-->').join(buildHeaderHTML());
+  body = body.split('<!--PAGEBREAK-->').join('<div class="pagebreak-mark">— salto de página · nueva comunicación —</div>');
+  document.getElementById('preview').innerHTML = body;
+}
+
+/* ================= Generador de .docx real (OOXML) ================= */
+const EMU_PER_INCH = 914400;
+const LOGO_W = 456, LOGO_H = 110;
+
+function xmlEsc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;'); }
+function decodeEntities(s){
+  return s.replace(/&nbsp;/g,'\u00A0').replace(/&#8220;/g,'\u201C').replace(/&#8221;/g,'\u201D').replace(/&#8230;/g,'\u2026')
+    .replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'");
+}
+function runXml(text, opts){
+  opts = opts || {};
+  let rPr = '<w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/>';
+  if(opts.bold) rPr += '<w:b/>';
+  if(opts.italic) rPr += '<w:i/>';
+  if(opts.underline) rPr += '<w:u w:val="single"/>';
+  if(opts.color) rPr += `<w:color w:val="${opts.color}"/>`;
+  const sz = (opts.size||11)*2;
+  rPr += `<w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/></w:rPr>`;
+  const lines = String(text==null?'':text).split('\n');
+  const body = lines.map((l,i) => (i>0?'<w:br/>':'') + `<w:t xml:space="preserve">${xmlEsc(l)}</w:t>`).join('');
+  return `<w:r>${rPr}${body}</w:r>`;
+}
+function getAttr(attrsStr, name){ const re = new RegExp(name + '="([^"]*)"'); const m = re.exec(attrsStr||''); return m ? m[1] : null; }
+function hasClass(attrsStr, cls){ const classAttr = getAttr(attrsStr, 'class') || ''; return classAttr.split(/\s+/).includes(cls); }
+let HYPERLINK_RELS = [];   // {id, target}
+let HYPERLINK_SEQ = 0;
+function resetHyperlinks(){ HYPERLINK_RELS = []; HYPERLINK_SEQ = 0; }
+function registerHyperlink(target){
+  HYPERLINK_SEQ++;
+  const id = 'rIdLink' + HYPERLINK_SEQ;
+  HYPERLINK_RELS.push({ id, target });
+  return id;
+}
+function inlineHtmlToRunsXml(innerHtml, baseOpts){
+  baseOpts = baseOpts || {};
+  let xml = '';
+  const re = /<(b|i|u|br)\s*\/?>|<\/(b|i|u)>|<a\s([^>]*)>|<\/a>|<[^>]+>|([^<]+)/g;
+  const stack = [Object.assign({}, baseOpts)];
+  let m;
+  let linkOpen = false;   // dentro de <a>...</a>
+  while((m = re.exec(innerHtml))){
+    if(m[1]){
+      const tag = m[1];
+      if(tag === 'br'){ xml += '<w:r><w:br/></w:r>'; continue; }
+      const opts = Object.assign({}, stack[stack.length-1]);
+      if(tag==='b') opts.bold = true;
+      if(tag==='i') opts.italic = true;
+      if(tag==='u') opts.underline = true;
+      stack.push(opts);
+    } else if(m[2]){
+      if(stack.length>1) stack.pop();
+    } else if(m[3] !== undefined){
+      // apertura de <a ...>
+      const href = getAttr(m[3], 'href') || '';
+      const rId = registerHyperlink(href);
+      // el contenido del enlace lo tomamos hasta el </a>
+      const rest = innerHtml.slice(re.lastIndex);
+      const closeIdx = rest.indexOf('</a>');
+      const linkText = closeIdx >= 0 ? rest.slice(0, closeIdx) : rest;
+      const linkOpts = Object.assign({}, stack[stack.length-1], { underline:true, color:'0563C1' });
+      const inner = inlineHtmlToRunsXml(linkText, linkOpts);
+      xml += `<w:hyperlink r:id="${rId}" w:history="1">${inner}</w:hyperlink>`;
+      // avanzar el cursor más allá del </a>
+      if(closeIdx >= 0) re.lastIndex = re.lastIndex + closeIdx + 4;
+    } else if(m[4]){
+      const text = decodeEntities(m[4]);
+      if(text) xml += runXml(text, stack[stack.length-1]);
+    }
+  }
+  return xml;
+}
+function extractBlocks(html){
+  const blocks = [];
+  const re = /<(h2|h3|p|table|div)\b([^>]*)>([\s\S]*?)<\/\1>/g;
+  let m;
+  while((m = re.exec(html))){ blocks.push({ tag: m[1], attrs: m[2], inner: m[3] }); }
+  return blocks;
+}
+function extractRows(tableInner){ const rows = []; const re = /<tr([^>]*)>([\s\S]*?)<\/tr>/g; let m; while((m = re.exec(tableInner))){ rows.push({ attrs: m[1], inner: m[2] }); } return rows; }
+function extractCells(rowInner){ const cells = []; const re = /<(th|td)([^>]*)>([\s\S]*?)<\/\1>/g; let m; while((m = re.exec(rowInner))){ cells.push({ tag: m[1], attrs: m[2], inner: m[3] }); } return cells; }
+function tcXml(innerXml, opts){
+  opts = opts || {};
+  let tcPr = '<w:tcPr>';
+  if(opts.width) tcPr += `<w:tcW w:w="${opts.width}" w:type="dxa"/>`;
+  if(opts.colspan) tcPr += `<w:gridSpan w:val="${opts.colspan}"/>`;
+  if(opts.noBorder) tcPr += '<w:tcBorders><w:top w:val="none"/><w:left w:val="none"/><w:bottom w:val="none"/><w:right w:val="none"/></w:tcBorders>';
+  if(opts.shade) tcPr += `<w:shd w:val="clear" w:color="auto" w:fill="${opts.shade}"/>`;
+  tcPr += `<w:vAlign w:val="${opts.valign||'top'}"/></w:tcPr>`;
+  return `<w:tc>${tcPr}${innerXml}</w:tc>`;
+}
+function trXml(cellsXml){ return `<w:tr>${cellsXml}</w:tr>`; }
+function tblXml(rowsXml, colWidths, noBorders){
+  const grid = '<w:tblGrid>' + colWidths.map(w => `<w:gridCol w:w="${w}"/>`).join('') + '</w:tblGrid>';
+  const bd = noBorders
+    ? ['top','left','bottom','right','insideH','insideV'].map(s => `<w:${s} w:val="none" w:sz="0" w:space="0"/>`).join('')
+    : ['top','left','bottom','right','insideH','insideV'].map(s => `<w:${s} w:val="single" w:sz="4" w:space="0" w:color="808080"/>`).join('');
+  const cellMar = noBorders
+    ? ''
+    : '<w:tblCellMar><w:top w:w="72" w:type="dxa"/><w:left w:w="108" w:type="dxa"/><w:bottom w:w="72" w:type="dxa"/><w:right w:w="108" w:type="dxa"/></w:tblCellMar>';
+  const tblPr = `<w:tblPr><w:tblW w:w="0" w:type="auto"/><w:tblBorders>${bd}</w:tblBorders><w:tblLayout w:type="fixed"/>${cellMar}</w:tblPr>`;
+  return `<w:tbl>${tblPr}${grid}${rowsXml}</w:tbl>`;
+}
+function tableHtmlToXml(tableInner, attrs){
+  const rows = extractRows(tableInner);
+  const parsed = rows.map(r => extractCells(r.inner));
+  const maxCols = parsed.reduce((mx,c)=>Math.max(mx,c.length),1);
+  const totalWidth = 9360;
+  let colWidths;
+  if(maxCols === 2){
+    const hasTh = parsed.some(row => row.some(c=>c.tag==='th'));
+    if(hasTh){ colWidths = [Math.round(totalWidth*0.52), totalWidth-Math.round(totalWidth*0.52)]; }
+    else { colWidths = [Math.round(totalWidth*0.22), totalWidth-Math.round(totalWidth*0.22)]; }
+  } else {
+    const w = Math.floor(totalWidth/maxCols); colWidths = new Array(maxCols).fill(w);
+  }
+  const rowsXml = parsed.map(cells => {
+    const cellsXml = cells.map((c,idx) => {
+      const isHeader = c.tag === 'th';
+      const width = colWidths[idx] || colWidths[0];
+      let align = isHeader ? 'center' : 'left';
+      let shade = isHeader ? 'DCEBEA' : null;
+      const runOpts = isHeader ? {bold:true} : {};
+      const runs = inlineHtmlToRunsXml(c.inner, runOpts);
+      const spAfter = isHeader ? '0' : '40';
+      const para = `<w:p><w:pPr><w:spacing w:before="20" w:after="${spAfter}" w:line="264" w:lineRule="auto"/><w:jc w:val="${align}"/></w:pPr>${runs || '<w:r><w:t></w:t></w:r>'}</w:p>`;
+      return tcXml(para, {width, shade, valign: isHeader?'center':'top'});
+    }).join('');
+    return `<w:tr><w:trPr><w:cantSplit/></w:trPr>${cellsXml}</w:tr>`;
+  }).join('');
+  return tblXml(rowsXml, colWidths, false);
+}
+function documentBodyHtmlToXml(html){
+  // Procesar marcadores especiales: LOGO (encabezado institucional) y PAGEBREAK (nueva carta).
+  if(html.indexOf('<!--LOGO-->') !== -1 || html.indexOf('<!--PAGEBREAK-->') !== -1){
+    const cartas = html.split('<!--PAGEBREAK-->');
+    return cartas.map((carta, i) => {
+      const conSalto = i > 0;              // cada carta (salvo la primera) arranca en página nueva
+      const partes = carta.split('<!--LOGO-->');
+      // partes[0] es lo previo al primer LOGO (normalmente vacío); el resto va precedido de logo
+      let xml = documentBlocksToXml(partes[0] || '');
+      for(let j = 1; j < partes.length; j++){
+        // el salto de página se aplica sobre el logo de la nueva carta
+        xml += buildHeaderXmlBlock(conSalto && j === 1);
+        xml += documentBlocksToXml(partes[j]);
+      }
+      // Si esta carta no traía logo pero sí debe saltar, marca su primer párrafo
+      if(conSalto && partes.length === 1){
+        xml = aplicarSaltoAlPrimerParrafo(xml);
+      }
+      return xml;
+    }).join('');
+  }
+  return documentBlocksToXml(html);
+}
+function aplicarSaltoAlPrimerParrafo(xml){
+  return xml.replace(/^(\s*)<w:p><w:pPr>/, '$1<w:p><w:pPr><w:pageBreakBefore/>');
+}
+function documentBlocksToXml(html){
+  const blocks = extractBlocks(html);
+  return blocks.map(b => {
+    if(b.tag === 'h2'){
+      return `<w:p><w:pPr><w:spacing w:before="40" w:after="160"/><w:jc w:val="center"/></w:pPr>${inlineHtmlToRunsXml(b.inner,{bold:true,size:12.5})}</w:p>`;
+    }
+    if(b.tag === 'h3'){
+      const brk = hasClass(b.attrs,'oferente-break') ? '<w:pageBreakBefore/>' : '';
+      return `<w:p><w:pPr>${brk}<w:spacing w:before="240" w:after="80"/><w:jc w:val="left"/></w:pPr>${inlineHtmlToRunsXml(b.inner,{bold:true})}</w:p>`;
+    }
+    if(b.tag === 'p'){
+      const align = hasClass(b.attrs,'center') ? 'center' : (hasClass(b.attrs,'no-justify') ? 'left' : 'both');
+      const runs = inlineHtmlToRunsXml(b.inner, {});
+      return `<w:p><w:pPr><w:spacing w:after="160" w:line="276" w:lineRule="auto"/><w:jc w:val="${align}"/></w:pPr>${runs || '<w:r><w:t></w:t></w:r>'}</w:p>`;
+    }
+    if(b.tag === 'table'){ return tableHtmlToXml(b.inner, b.attrs) + `<w:p><w:pPr><w:spacing w:after="0" w:line="120" w:lineRule="auto"/></w:pPr></w:p>`; }
+    if(b.tag === 'div'){ return documentBlocksToXml(b.inner); }
+    return '';
+  }).join('');
+}
+function imageRunXml(widthIn, heightIn){
+  const cx = Math.round(widthIn * EMU_PER_INCH);
+  const cy = Math.round(heightIn * EMU_PER_INCH);
+  return `<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0">`+
+    `<wp:extent cx="${cx}" cy="${cy}"/><wp:effectExtent l="0" t="0" r="0" b="0"/>`+
+    `<wp:docPr id="1" name="Logo"/>`+
+    `<wp:cNvGraphicFramePr><a:graphicFrameLocks noChangeAspect="1"/></wp:cNvGraphicFramePr>`+
+    `<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">`+
+    `<pic:pic><pic:nvPicPr><pic:cNvPr id="0" name="logo.png"/><pic:cNvPicPr/></pic:nvPicPr>`+
+    `<pic:blipFill><a:blip r:embed="rIdLogo"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>`+
+    `<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>`+
+    `</pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`;
+}
+function buildHeaderXmlBlock(conSalto){
+  const referencia = document.getElementById('fReferencia').value.trim();
+  const imgXml = imageRunXml(2.5, 2.5*(LOGO_H/LOGO_W));
+  const leftCell = tcXml(`<w:p><w:pPr><w:spacing w:after="0"/><w:jc w:val="left"/></w:pPr>${imgXml}</w:p>`, {width:4680, noBorder:true});
+  const rightPara = `<w:p><w:pPr><w:spacing w:after="0"/><w:jc w:val="right"/></w:pPr>${runXml(referencia,{})}<w:r><w:br/></w:r>${runXml('Notificación',{})}</w:p>`;
+  const rightCell = tcXml(rightPara, {width:4680, noBorder:true});
+  const headerTable = tblXml(trXml(leftCell+rightCell), [4680,4680], true);
+  const rule = `<w:p><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="6" w:space="1" w:color="000000"/></w:pBdr><w:spacing w:after="200"/></w:pPr></w:p>`;
+  // El salto de página se emite como párrafo vacío antes de la tabla del encabezado (Word no admite pageBreakBefore fiable dentro de una celda)
+  const salto = conSalto ? `<w:p><w:pPr><w:pageBreakBefore/><w:spacing w:after="0" w:line="20" w:lineRule="exact"/></w:pPr></w:p>` : '';
+  return salto + headerTable + rule;
+}
+function buildDocumentXmlFull(){
+  resetHyperlinks();
+  const bodyHtml = buildDocumentBody();
+  const content = documentBodyHtmlToXml(bodyHtml);
+  const sectPr = `<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr>`;
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n`+
+    `<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" `+
+    `xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" `+
+    `xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" `+
+    `xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" `+
+    `xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">`+
+    `<w:body>${content}${sectPr}</w:body></w:document>`;
+}
+
+const DOCX_CONTENT_TYPES_XML = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+<Default Extension="xml" ContentType="application/xml"/>
+<Default Extension="png" ContentType="image/png"/>
+<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>
+<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>
+<Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/>
+</Types>`;
+const DOCX_RELS_XML = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/>
+<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/>
+</Relationships>`;
+function buildDocumentRelsXml(){
+  const linkRels = HYPERLINK_RELS.map(l =>
+    `<Relationship Id="${l.id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="${xmlEsc(l.target)}" TargetMode="External"/>`
+  ).join('');
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+<Relationship Id="rIdLogo" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image1.png"/>
+<Relationship Id="rIdStyles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+${linkRels}</Relationships>`;
+}
+const DOCX_STYLES_XML = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/><w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr></w:rPrDefault></w:docDefaults>
+<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>
+</w:styles>`;
+const DOCX_CORE_XML = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+<dc:title>Notificación de Resultados</dc:title>
+</cp:coreProperties>`;
+const DOCX_APP_XML = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties">
+</Properties>`;
+
+async function downloadWord(){
+  if(typeof JSZip === 'undefined'){
+    alert('No se pudo cargar la librería necesaria para generar el Word (JSZip), posiblemente por falta de conexión o una red que bloquea cdnjs.cloudflare.com.');
+    return;
+  }
+  const referencia = document.getElementById('fReferencia').value.trim() || 'documento';
+  const filename = `Notificacion_resultados_${referencia.replace(/[^a-zA-Z0-9-]/g,'_')}.docx`;
+  const documentXml = buildDocumentXmlFull();
+  const documentRelsXml = buildDocumentRelsXml();
+  const zip = new JSZip();
+  zip.file('[Content_Types].xml', DOCX_CONTENT_TYPES_XML);
+  zip.file('_rels/.rels', DOCX_RELS_XML);
+  zip.file('docProps/core.xml', DOCX_CORE_XML);
+  zip.file('docProps/app.xml', DOCX_APP_XML);
+  zip.file('word/document.xml', documentXml);
+  zip.file('word/styles.xml', DOCX_STYLES_XML);
+  zip.file('word/_rels/document.xml.rels', documentRelsXml);
+  zip.file('word/media/image1.png', LOGO_BASE64, {base64:true});
+  const blob = await zip.generateAsync({ type:'blob', mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+/* ---------- Exportar / Importar / Limpiar ---------- */
+const SIMPLE_FIELD_IDS = ['fComunicacion','fFechaOficio','fReferencia','fTipoProceso','fAdjudicacion','fObjeto','fFechaApertura','fHoraApertura','fLugarApertura','fDespedida','fFirmante','fCargo','fIniciales'];
+
+function exportData(){
+  const data = {};
+  SIMPLE_FIELD_IDS.forEach(id => { const el = document.getElementById(id); if(el) data[id] = el.value; });
+  data.destinatarios = gatherDestinatarios();
+  const referencia = (document.getElementById('fReferencia').value || 'datos').trim();
+  const filename = `Datos_notificacion_${referencia.replace(/[^a-zA-Z0-9-]/g,'_')}.json`;
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+function importData(event){
+  const file = event.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    let data;
+    try{ data = JSON.parse(e.target.result); }
+    catch(err){ alert('El archivo seleccionado no es un JSON válido.'); return; }
+    SIMPLE_FIELD_IDS.forEach(id => { if(data[id] !== undefined){ const el = document.getElementById(id); if(el) el.value = data[id]; } });
+    document.getElementById('destinatariosContainer').innerHTML = '';
+    destCount = 0;
+    (data.destinatarios || []).forEach(d => addDestinatario(d));
+    if(!data.destinatarios || data.destinatarios.length === 0) addDestinatario();
+    syncAllUI();
+    renderPreview();
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+function clearFields(){
+  if(!confirm('¿Seguro que deseas limpiar los oferentes y los campos variables? Esta acción no se puede deshacer.')) return;
+  ['fComunicacion','fFechaOficio','fIniciales'].forEach(id => { const el = document.getElementById(id); if(el) el.value = ''; });
+  document.getElementById('destinatariosContainer').innerHTML = '';
+  destCount = 0;
+  addDestinatario();
+  renderPreview();
+}
+
+/* ---------- Sincronización de UI (tipo de proceso / adjudicación) ---------- */
+function actualizarAsuntoNote(){
+  const tipoKey = document.getElementById('fTipoProceso').value;
+  const tipo = TIPOS_PROCESO[tipoKey] || TIPOS_PROCESO.CP;
+  const sp = document.getElementById('asuntoPreview');
+  if(sp) sp.textContent = tipo.asunto;
+  // mostrar/ocultar card de apertura
+  const card = document.getElementById('cardApertura');
+  if(card) card.style.display = tipo.conApertura ? '' : 'none';
+}
+function syncAllUI(){
+  actualizarAsuntoNote();
+  document.querySelectorAll('.dest-block').forEach(db => syncDestUI(db.dataset.did));
+}
+
+/* ---------- Live update ---------- */
+document.getElementById('formWrap').addEventListener('input', function(){ renderPreview(); });
+document.getElementById('formWrap').addEventListener('change', function(e){
+  // cambios que afectan la UI de oferentes
+  if(e.target && (e.target.id === 'fTipoProceso' || e.target.id === 'fAdjudicacion')){
+    syncAllUI();
+  }
+  if(e.target && (e.target.classList.contains('destResultado') || e.target.classList.contains('itEstado'))){
+    const db = e.target.closest('.dest-block');
+    if(db) syncDestUI(db.dataset.did);
+  }
+  renderPreview();
+});
+
+/* ---------- Delegación de botones dinámicos ---------- */
+document.addEventListener('click', function(e){
+  const el = e.target.closest('[data-action]');
+  if(!el) return;
+  const a = el.dataset.action;
+  if(a === 'removeDest'){ removeDest(el.dataset.did); }
+  else if(a === 'addItem'){
+    const db = el.closest('.dest-block');
+    addItemTo(db.querySelector('.itemsContainer'), {});
+    syncDestUI(db.dataset.did); renderPreview();
+  }
+  else if(a === 'removeItem'){
+    const db = el.closest('.dest-block');
+    const row = el.closest('.item-row'); if(row) row.remove();
+    if(db) syncDestUI(db.dataset.did);
+    renderPreview();
+  }
+});
+
+/* ---------- Botones estáticos ---------- */
+document.getElementById('btnAddDestinatario').addEventListener('click', function(){ addDestinatario(); });
+document.getElementById('btnDownloadWord').addEventListener('click', downloadWord);
+document.getElementById('btnRenderPreview').addEventListener('click', renderPreview);
+document.getElementById('btnExportData').addEventListener('click', exportData);
+document.getElementById('btnAbrirImportData').addEventListener('click', function(){ document.getElementById('importFile').click(); });
+document.getElementById('importFile').addEventListener('change', importData);
+document.getElementById('btnClearFields').addEventListener('click', clearFields);
+
+/* ---------- Inicialización: ejemplo con un habilitado y un no habilitado (global) ---------- */
+addDestinatario({
+  nombre: 'SUMINISTROS BRISA DEL VALLE, S.R.L.',
+  resultado: 'habilitado',
+  items: [],
+  aperturaItems: ''
+});
+addDestinatario({
+  nombre: 'CONSTRUCTORA LOMA SERENA, S.R.L.',
+  resultado: 'no',
+  items: [
+    { num: '1', descripcion: 'Tercerización de servicios de limpieza', estado: 'no', causa: 'No cumple: experiencia de la empresa del oferente en LIMPIEZA, mínimo tres (3) años; documento no presentado/no subsanado.' }
+  ],
+  aperturaItems: ''
+});
+
+syncAllUI();
+renderPreview();
+
+/* ====================== Ejemplo de 1 clic (demo) ======================
+   Datos ficticios del INSEPI con la misma forma que "Importar datos" (también en ejemplos/). */
+const EJEMPLO_RESULTADOS = {
+ "fComunicacion": "DCC-0197-2027",
+ "fFechaOficio": "2027-02-08",
+ "fReferencia": "INSEPI-CCC-LPN-2026-0002",
+ "fTipoProceso": "LPN",
+ "fAdjudicacion": "items",
+ "fObjeto": "para la contratación de servicios de limpieza y mantenimiento de áreas verdes de la Sede Central del INSEPI, por doce (12) meses",
+ "fFechaApertura": "2027-02-15",
+ "fHoraApertura": "10:00 A.M.",
+ "fLugarApertura": "el salón de reuniones del primer piso de la Sede Central del INSEPI, ubicada en la Av. Los Próceres Imaginarios núm. 100, Santo Domingo, República Dominicana",
+ "fDespedida": "Sin otro particular por el momento, se despide,",
+ "fFirmante": "Ramiro Antonio Bisonó Herrera",
+ "fCargo": "Encargado de Compras y Contrataciones (ficticio).",
+ "fIniciales": "RB/ld",
+ "destinatarios": [
+  {
+   "nombre": "SUMINISTROS BRISA DEL VALLE, S.R.L.",
+   "resultado": "habilitado",
+   "aperturaItems": "ítems 1 y 2",
+   "items": [
+    {
+     "num": "1",
+     "descripcion": "Servicio de limpieza de oficinas",
+     "estado": "habilitado",
+     "causa": ""
+    },
+    {
+     "num": "2",
+     "descripcion": "Mantenimiento de áreas verdes",
+     "estado": "habilitado",
+     "causa": ""
+    }
+   ]
+  },
+  {
+   "nombre": "CONSTRUCTORA LOMA SERENA, S.R.L.",
+   "resultado": "habilitado",
+   "aperturaItems": "ítem 2",
+   "items": [
+    {
+     "num": "1",
+     "descripcion": "Servicio de limpieza de oficinas",
+     "estado": "no",
+     "causa": "No cumple: experiencia mínima de tres (3) años en servicios de limpieza; documento no presentado/no subsanado."
+    },
+    {
+     "num": "2",
+     "descripcion": "Mantenimiento de áreas verdes",
+     "estado": "habilitado",
+     "causa": ""
+    }
+   ]
+  },
+  {
+   "nombre": "PAPELERÍA Y EQUIPOS MAR DE CORAL, S.R.L.",
+   "resultado": "no",
+   "aperturaItems": "",
+   "items": [
+    {
+     "num": "1",
+     "descripcion": "Servicio de limpieza de oficinas",
+     "estado": "no",
+     "causa": "No cumple: el personal propuesto no cuenta con la certificación de manejo de productos químicos requerida en la ficha técnica."
+    }
+   ]
+  }
+ ]
+};
+document.getElementById('cc-ejemplo').addEventListener('click', function(){
+  const data = EJEMPLO_RESULTADOS;
+  SIMPLE_FIELD_IDS.forEach(id => { if(data[id] !== undefined){ const el = document.getElementById(id); if(el) el.value = data[id]; } });
+  document.getElementById('destinatariosContainer').innerHTML = ''; destCount = 0;
+  data.destinatarios.forEach(d => addDestinatario(d));
+  syncAllUI(); renderPreview();
+  document.getElementById('preview').scrollIntoView({behavior:'smooth', block:'start'});
+});
+
+/* ==========================================================================
+   MÓDULO IA — Precarga desde informes (Gemini)
+   Lee el informe técnico definitivo (+ demás informes) y determina por
+   oferente: resultado (habilitado/no) e ítems con estado y causa.
+   La IA solo SUGIERE; el analista verifica todo antes de descargar.
+   ========================================================================== */
+(function(){
+  'use strict';
+  var CLAVE_API_FIJA = "";
+  var CADENA_MODELOS = ['gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-2.5-flash-lite','gemini-3.6-flash','gemini-2.5-flash'];
+
+  var iaArchivos = [];
+  var iaResultado = null;
+
+  var elKey    = document.getElementById('iaKey');
+  var elModel  = document.getElementById('iaModel');
+  var elStatus = document.getElementById('iaStatus');
+  var elDrop   = document.getElementById('iaDrop');
+  var elList   = document.getElementById('iaFileList');
+  var elRun    = document.getElementById('iaRun');
+  var elApply  = document.getElementById('iaApply');
+  var elPrev   = document.getElementById('iaPreview');
+  var elKeySt  = document.getElementById('iaKeyStatus');
+
+  function getKey(){ if(CLAVE_API_FIJA && CLAVE_API_FIJA.trim()) return CLAVE_API_FIJA.trim(); return (elKey.value||'').trim(); }
+  function getModel(){ return elModel.value || CADENA_MODELOS[0]; }
+  function pintarEstadoKey(){ var k=getKey(); elKeySt.textContent = k?'clave configurada ✓':'sin configurar'; elKeySt.style.color = k?'#1e6b34':''; }
+  try { var sk=localStorage.getItem('resultados_gemini_key'); if(sk) elKey.value=sk; var sm=localStorage.getItem('resultados_gemini_model'); if(sm && elModel.querySelector('option[value="'+sm+'"]')) elModel.value=sm; } catch(e){}
+  if(CLAVE_API_FIJA){ elKey.closest('.field').style.display='none'; }
+  pintarEstadoKey();
+  elKey.addEventListener('input', function(){ try{localStorage.setItem('resultados_gemini_key', elKey.value.trim());}catch(e){} pintarEstadoKey(); actualizarRun(); });
+  elModel.addEventListener('change', function(){ try{localStorage.setItem('resultados_gemini_model', elModel.value);}catch(e){} });
+  document.getElementById('iaKeyClear').addEventListener('click', function(ev){ ev.preventDefault(); elKey.value=''; try{localStorage.removeItem('resultados_gemini_key');}catch(e){} pintarEstadoKey(); actualizarRun(); });
+
+  function estado(msg,tipo){ elStatus.className='ia-status show '+(tipo||'info'); elStatus.textContent=msg; }
+
+  function pintarLista(){
+    elList.innerHTML='';
+    iaArchivos.forEach(function(a,i){
+      var li=document.createElement('li'); li.innerHTML='<span>📄 '+esc(a.name)+'</span>';
+      var b=document.createElement('button'); b.type='button'; b.title='Quitar'; b.textContent='✕';
+      b.addEventListener('click', function(){ iaArchivos.splice(i,1); pintarLista(); actualizarRun(); });
+      li.appendChild(b); elList.appendChild(li);
+    });
+    actualizarRun();
+  }
+  function agregarArchivos(fl){
+    Array.prototype.forEach.call(fl, function(f){
+      if(!/pdf$/i.test(f.name) && f.type!=='application/pdf') return;
+      if(iaArchivos.some(function(a){return a.name===f.name && a.file.size===f.size;})) return;
+      iaArchivos.push({file:f,name:f.name});
+    });
+    pintarLista();
+  }
+  elDrop.addEventListener('click', function(){ document.getElementById('iaFiles').click(); });
+  document.getElementById('iaFiles').addEventListener('change', function(e){ agregarArchivos(e.target.files); e.target.value=''; });
+  ['dragenter','dragover'].forEach(function(ev){ elDrop.addEventListener(ev, function(e){ e.preventDefault(); elDrop.classList.add('dragover'); }); });
+  ['dragleave','drop'].forEach(function(ev){ elDrop.addEventListener(ev, function(e){ e.preventDefault(); elDrop.classList.remove('dragover'); }); });
+  elDrop.addEventListener('drop', function(e){ if(e.dataTransfer && e.dataTransfer.files) agregarArchivos(e.dataTransfer.files); });
+
+  function actualizarRun(){ elRun.disabled = !(iaArchivos.length>0 && getKey()); }
+
+  function fileToBase64(file){ return new Promise(function(res,rej){ var r=new FileReader(); r.onload=function(){res(String(r.result).split(',')[1]);}; r.onerror=function(){rej(new Error('No se pudo leer '+file.name));}; r.readAsDataURL(file); }); }
+
+  function buildPrompt(){
+    var adj = document.getElementById('fAdjudicacion').value;
+    return [
+"Eres asistente del Departamento de Compras y Contrataciones de una institución pública de República Dominicana.",
+"Recibes uno o varios informes de evaluación de ofertas (principalmente el INFORME TÉCNICO DEFINITIVO, y posiblemente otros: credenciales, financiero) en PDF.",
+"Tu tarea: determinar, por cada OFERENTE, si quedó HABILITADO o NO HABILITADO para la apertura de ofertas económicas (sobre B), y con qué causa si no lo está.",
+"",
+"REGLA DE HABILITACIÓN:",
+"- Un oferente se HABILITA solo si cumple en TODOS los informes suministrados (técnico definitivo y los demás que aparezcan).",
+"- Si falla o no oferta en algún requisito/ítem que lo impida, queda NO HABILITADO (según corresponda).",
+"",
+"MODO DE ADJUDICACIÓN de este proceso: " + (adj==='items' ? "POR ÍTEMS" : "GLOBAL") + ".",
+adj==='items'
+  ? "- POR ÍTEMS: para cada oferente lista los ítems en que participó, cada uno con su estado ('habilitado' o 'no') y, si es 'no', la causa. Un oferente puede quedar habilitado en unos ítems y no en otros."
+  : "- GLOBAL (todo o nada): si el oferente cumple en todo, resultado='habilitado' y items=[]. Si falla en cualquier cosa, resultado='no' y en items[] pon los renglones que causaron la no habilitación, cada uno con estado='no' y su causa.",
+"",
+"Para cada ítem/causa usa el texto del informe (ej. 'No cumple: experiencia mínima de 3 años, documento no presentado/no subsanado').",
+"El nombre del oferente debe ir tal como aparece en el informe (razón social completa).",
+"",
+"Extrae también los DATOS DEL PROCESO de la cabecera: referencia (ej. 'INSEPI-CCC-CP-2026-0015' o 'INSEPI-CCC-LPN-2026-0002'), objeto (descripción, en minúscula inicial para encajar tras 'núm. X,'), y tipoProceso: 'CP' si la referencia contiene CP, 'LPN' si contiene LPN, 'PEEX' si es proceso de excepción.",
+"",
+"Devuelve EXCLUSIVAMENTE un JSON válido, sin markdown, con esta forma:",
+'{ "proceso": { "referencia": "...", "objeto": "...", "tipoProceso": "CP" },',
+'  "adjudicacion": "' + adj + '",',
+'  "destinatarios": [',
+'    { "nombre": "RAZÓN SOCIAL, S.R.L.", "resultado": "habilitado", "items": [] },',
+'    { "nombre": "OTRA, S.R.L.", "resultado": "no", "items": [ { "num": "1", "descripcion": "…", "estado": "no", "causa": "No cumple: …" } ] }',
+'  ] }',
+"Incluye TODOS los oferentes evaluados (habilitados y no habilitados). Para un habilitado en global, items=[]. Para no habilitado, items[] con las causas."
+    ].join("\n");
+  }
+
+  function geminiFetch(payload, onEstado){
+    var key=getKey(), pref=getModel();
+    var modelos=[pref].concat(CADENA_MODELOS.filter(function(m){return m!==pref;}));
+    var MAX_RONDAS=5;
+    function esCuota(st,d){ if(st===429) return true; var em=(d&&d.error&&d.error.message)||''; return /quota|rate.?limit|exceeded/i.test(em); }
+    function segEspera(d){ try{ var det=d&&d.error&&d.error.details; if(det) for(var i=0;i<det.length;i++){ var x=det[i]; if(x&&/RetryInfo/i.test(x['@type']||'')&&x.retryDelay){ var m=String(x.retryDelay).match(/([\d.]+)/); if(m) return Math.ceil(parseFloat(m[1])); } } }catch(e){} return 20; }
+    function llamar(model){ var url='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent?key='+encodeURIComponent(key); return fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}).then(function(r){return r.json().then(function(d){return {ok:r.ok,status:r.status,data:d,model:model};});}); }
+    return new Promise(function(resolve,reject){
+      function ronda(n){ var espera=20;
+        function probar(i){
+          if(i>=modelos.length){ if(n>=MAX_RONDAS){ resolve({ok:false,status:429,data:{error:{message:'Cuota agotada en todos los modelos tras varios intentos.'}}}); return; }
+            var rest=espera; if(onEstado) onEstado('Cuota agotada. Esperando '+rest+'s…'); var tick=setInterval(function(){rest--; if(rest>0&&onEstado)onEstado('Cuota agotada. Esperando '+rest+'s…');},1000);
+            setTimeout(function(){clearInterval(tick); ronda(n+1);}, espera*1000); return; }
+          var model=modelos[i]; if(onEstado) onEstado((i===0&&n===1)?'Procesando con '+model+'…':'Probando con '+model+'…');
+          llamar(model).then(function(r){ if(r.ok){resolve(r);return;} if(esCuota(r.status,r.data)){espera=Math.max(espera,segEspera(r.data)); probar(i+1); return;} resolve(r); }).catch(reject);
+        }
+        probar(0);
+      }
+      ronda(1);
+    });
+  }
+
+  function extraerJSON(t){ t=String(t||'').trim().replace(/^```(?:json)?/i,'').replace(/```$/,'').trim(); try{return JSON.parse(t);}catch(e){} var a=t.indexOf('{'),b=t.lastIndexOf('}'); if(a>=0&&b>a){ try{return JSON.parse(t.slice(a,b+1));}catch(e2){} } return null; }
+
+  function normalizar(data){
+    if(!data || !Array.isArray(data.destinatarios)) return null;
+    var out=[];
+    data.destinatarios.forEach(function(d){
+      if(!d || !String(d.nombre||'').trim()) return;
+      var items=Array.isArray(d.items)? d.items.map(function(it){ return {
+        num:String(it&&it.num||'').trim(),
+        descripcion:String(it&&it.descripcion||'').trim(),
+        estado: (it&&it.estado==='no')?'no':'habilitado',
+        causa:String(it&&it.causa||'').trim()
+      };}).filter(function(it){return it.num||it.descripcion||it.causa;}) : [];
+      var resultado = (d.resultado==='no' || items.some(function(i){return i.estado==='no';}) && !items.some(function(i){return i.estado==='habilitado';})) ? 'no' : (d.resultado==='no'?'no':'habilitado');
+      // respetar resultado explícito
+      if(d.resultado==='no') resultado='no'; else if(d.resultado==='habilitado' && !items.some(function(i){return i.estado==='no';})) resultado='habilitado';
+      out.push({ nombre:String(d.nombre).trim(), resultado:resultado, items:items, aperturaItems:'' });
+    });
+    if(!out.length) return null;
+    var pr=data.proceso||{};
+    return { proceso:{ referencia:String(pr.referencia||'').trim(), objeto:String(pr.objeto||'').trim(), tipoProceso:String(pr.tipoProceso||'').trim() },
+             adjudicacion:String(data.adjudicacion||'').trim(), destinatarios:out };
+  }
+
+  function pintarPreview(res){
+    var html='';
+    if(res.proceso && (res.proceso.referencia||res.proceso.objeto)){
+      html+='<div class="ofr" style="background:#f7f1df;border-color:var(--gold-light)"><b>Datos del proceso detectados</b><div class="sec">'
+        + (res.proceso.referencia?'<div><em>Referencia:</em> '+esc(res.proceso.referencia)+'</div>':'')
+        + (res.proceso.tipoProceso?'<div><em>Tipo:</em> '+esc(res.proceso.tipoProceso)+'</div>':'')
+        + (res.proceso.objeto?'<div><em>Objeto:</em> '+esc(res.proceso.objeto)+'</div>':'')
+        + '</div></div>';
+    }
+    res.destinatarios.forEach(function(d){
+      html+='<div class="ofr"><b>'+esc(d.nombre)+'</b> — '+(d.resultado==='no'?'<span class="no-sub">NO habilitado</span>':'habilitado');
+      if(d.items && d.items.length){
+        html+='<ul>';
+        d.items.forEach(function(it){ html+='<li'+(it.estado==='no'?' class="no-sub"':'')+'>Ítem '+esc(it.num)+(it.descripcion?' – '+esc(it.descripcion):'')+' · '+(it.estado==='no'?'no habilitado':'habilitado')+(it.causa?' — '+esc(it.causa):'')+'</li>'; });
+        html+='</ul>';
+      }
+      html+='</div>';
+    });
+    elPrev.innerHTML=html;
+  }
+
+  function aplicarProceso(proceso){
+    if(!proceso) return;
+    if(proceso.referencia){ var r=document.getElementById('fReferencia'); if(r) r.value=proceso.referencia; }
+    if(proceso.objeto){ var o=document.getElementById('fObjeto'); if(o) o.value=proceso.objeto; }
+    if(proceso.tipoProceso && TIPOS_PROCESO[proceso.tipoProceso]){ var t=document.getElementById('fTipoProceso'); if(t) t.value=proceso.tipoProceso; }
+  }
+
+  elRun.addEventListener('click', function(){
+    if(!getKey()){ estado('Falta la API key de Gemini.','err'); return; }
+    if(!iaArchivos.length){ estado('Sube al menos un PDF.','err'); return; }
+    elRun.disabled=true; elApply.classList.remove('show'); iaResultado=null;
+    estado('Leyendo '+iaArchivos.length+' PDF(s)…','work');
+    Promise.all(iaArchivos.map(function(a){ return fileToBase64(a.file).then(function(b64){ return {inline_data:{mime_type:'application/pdf',data:b64}}; }); }))
+    .then(function(parts){
+      var payload={ contents:[{role:'user',parts:[{text:buildPrompt()}].concat(parts)}], generationConfig:{temperature:0,responseMimeType:'application/json'} };
+      return geminiFetch(payload, function(t){ estado(t,'work'); });
+    }).then(function(r){
+      if(!r.ok){ var em=(r.data&&r.data.error&&r.data.error.message)?r.data.error.message:('Error HTTP '+r.status); estado('No se pudo analizar: '+em,'err'); elRun.disabled=false; return; }
+      var texto=''; try{ texto=r.data.candidates[0].content.parts.map(function(p){return p.text||'';}).join(''); }catch(e){ estado('La IA no devolvió un resultado interpretable.','err'); elRun.disabled=false; return; }
+      var res=normalizar(extraerJSON(texto));
+      if(!res){ estado('No se detectaron oferentes (o el formato no se pudo leer). Revisa los PDFs.','err'); elRun.disabled=false; return; }
+      iaResultado=res;
+      // si la IA detectó modo distinto, respetar el del formulario pero avisar
+      estado('Listo: '+res.destinatarios.length+' oferente(s). Revisa abajo y elige cómo cargarlos.','ok');
+      pintarPreview(res); elApply.classList.add('show'); elRun.disabled=false;
+    }).catch(function(err){ estado('Error: '+(err&&err.message?err.message:err),'err'); elRun.disabled=false; });
+  });
+
+  function reemplazar(){
+    if(!iaResultado) return;
+    aplicarProceso(iaResultado.proceso);
+    document.getElementById('destinatariosContainer').innerHTML=''; destCount=0;
+    iaResultado.destinatarios.forEach(function(d){ addDestinatario(d); });
+    syncAllUI(); renderPreview();
+    estado('Se reemplazaron los oferentes y se actualizó el encabezado. Verifica cada carta antes de descargar.','ok');
+    elApply.classList.remove('show');
+  }
+  function agregar(){
+    if(!iaResultado) return;
+    aplicarProceso(iaResultado.proceso);
+    iaResultado.destinatarios.forEach(function(d){
+      var existente=null;
+      document.querySelectorAll('.dest-block').forEach(function(db){ var inp=db.querySelector('.destNombre'); if(inp && inp.value.trim().toUpperCase()===d.nombre.trim().toUpperCase()) existente=db; });
+      if(existente){ // fusionar: setear resultado y añadir ítems
+        var sel=existente.querySelector('.destResultado'); if(sel){ sel.value=d.resultado==='no'?'no':'habilitado'; }
+        var cont=existente.querySelector('.itemsContainer');
+        (d.items||[]).forEach(function(it){ addItemTo(cont, it); });
+        syncDestUI(existente.dataset.did);
+      } else { addDestinatario(d); }
+    });
+    syncAllUI(); renderPreview();
+    estado('Se agregaron los oferentes detectados (fusionando por nombre). Verifica antes de descargar.','ok');
+    elApply.classList.remove('show');
+  }
+  document.getElementById('iaReplace').addEventListener('click', reemplazar);
+  document.getElementById('iaAdd').addEventListener('click', agregar);
+
+  actualizarRun();
+})();
+</script>
+</body>
+</html>
