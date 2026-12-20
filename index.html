@@ -37,6 +37,11 @@
   .recorrido p { margin:0; color:var(--muted); font-size:.92rem; max-width:620px; }
   .recorrido a { background:var(--accent); color:#fff; text-decoration:none; font-weight:600; padding:9px 16px; border-radius:6px; white-space:nowrap; }
   @media (prefers-color-scheme: dark) { .recorrido a { color:#0E1516; } }
+  .card dl { margin:0 0 12px; font-size:.85rem; }
+  .card dt { font-weight:600; color:var(--fg); margin-top:6px; }
+  .card dd { margin:0; color:var(--muted); }
+  .card dd a { color:var(--accent); }
+  .card.auto { border-left:4px solid var(--accent2); }
   footer { padding-top:24px; padding-bottom:48px; color:var(--muted); font-size:.85rem; border-top:1px solid var(--line); }
 </style>
 </head>
@@ -44,7 +49,7 @@
   <header>
     <p class="brand">Compras en Claro</p>
     <h1>Catálogo de herramientas de compras públicas</h1>
-    <p>Herramientas para preparar, convertir y verificar la documentación de los procesos de compras. Cada una se abre en el navegador y se prueba con datos de ejemplo.</p>
+    <p>Herramientas para preparar, convertir y verificar la documentación de los procesos de compras, y automatizaciones que vigilan plazos y registros. Cada una se abre en el navegador y se prueba con datos de ejemplo.</p>
     <div class="notice">Entorno de demostración. Todos los datos son ficticios y corresponden a una institución inventada, el Instituto Nacional de Servicios Públicos Integrados (INSEPI). Las herramientas se van habilitando una a una: las que dicen «Demo disponible» ya se pueden abrir y probar con un ejemplo de un clic.</div>
     <div class="recorrido">
       <div><h2>Recorrido de un proceso completo</h2><p>Las demos encadenadas en el orden real de una compra, de la solicitud al expediente foliado, siguiendo un mismo caso del INSEPI.</p></div>
@@ -55,6 +60,7 @@
       <a href="#generador">Generadores</a>
       <a href="#convertidor">Convertidores</a>
       <a href="#verificador">Verificadores</a>
+      <a href="#automatizacion">Automatizaciones</a>
     </nav>
   </header>
   <main>
@@ -223,6 +229,108 @@
           <h3>Generador de Códigos UNSPSC</h3>
           <p>Sugiere el código del clasificador para cada artículo, sin IA o con IA (clave propia), y lo exporta a Excel.</p>
           <div class="pie-card"><span class="badge lista">Demo disponible</span><a class="abrir" href="herramientas/generador-codigos-unspsc/">Abrir demo</a></div>
+        </article>
+      </div>
+    </section>
+    <section id="automatizacion">
+      <h2>Automatizaciones</h2>
+      <p class="sub">Flujos de Power Automate sobre listas de SharePoint que corren solos. No se abren como las demos: trabajan en segundo plano y avisan por correo o Teams.</p>
+      <div class="grid">
+        <article class="card auto" data-cat="automatizacion">
+          <h3>Validación y Control Transaccional del PACC</h3>
+          <p>Cuatro flujos aprueban, revierten y ejecutan montos contra la línea del plan, bloquean lo que pase el tope y dejan un log de cada movimiento.</p>
+          <dl><dt>Se dispara</dt><dd>Al registrar una solicitud, reversa o ejecución sobre una línea del PACC; reconciliación cada noche</dd><dt>Ahorra</dt><dd>El cuadre manual del PACC contra lo ejecutado y los sobregiros que se detectaban tarde.</dd></dl>
+          <span class="badge">Power Automate + Lista</span>
+        </article>
+        <article class="card auto" data-cat="automatizacion">
+          <h3>Sellador de Fechas y Cálculos</h3>
+          <p>Sella la fecha de cada paso y calcula plazos en días hábiles mientras el acta avanza Compras → Legal → Consejo.</p>
+          <dl><dt>Se dispara</dt><dd>Al cambiar la etapa de un acta en la lista</dd><dt>Ahorra</dt><dd>Contar días hábiles a mano y reconstruir después cuándo entró y salió cada acta.</dd><dt>Conecta con</dt><dd><a href="herramientas/generador-actas/">Generador de Actas</a></dd></dl>
+          <span class="badge">Power Automate + Lista</span>
+        </article>
+        <article class="card auto" data-cat="automatizacion">
+          <h3>Vigilante Diario de Actas</h3>
+          <p>Revisa las actas abiertas y avisa por Teams según los días que faltan para el límite.</p>
+          <dl><dt>Se dispara</dt><dd>Programado, lunes a viernes a las 9:00</dd><dt>Ahorra</dt><dd>Revisar a diario la lista de actas para ver cuáles se vencen.</dd><dt>Conecta con</dt><dd><a href="herramientas/generador-actas/">Generador de Actas</a></dd></dl>
+          <span class="badge">Power Automate + Lista</span>
+        </article>
+        <article class="card auto" data-cat="automatizacion">
+          <h3>Alertas de Cronogramas</h3>
+          <p>Sube el cronograma del proceso a una lista y notifica por Teams las actividades que vencen. Hay una versión para compras menores.</p>
+          <dl><dt>Se dispara</dt><dd>Carga desde Excel; luego, cada día hábil</dd><dt>Ahorra</dt><dd>Copiar fechas del portal a calendarios y perseguir plazos de memoria.</dd><dt>Conecta con</dt><dd><a href="herramientas/convertidor-cronogramas/">Convertidor de Cronogramas</a></dd></dl>
+          <span class="badge">Power Automate + Lista</span>
+        </article>
+        <article class="card auto" data-cat="automatizacion">
+          <h3>Alerta de Fraccionamiento</h3>
+          <p>Acumula lo solicitado por rubro en el período y avisa si la solicitud empuja el monto hacia una modalidad mayor.</p>
+          <dl><dt>Se dispara</dt><dd>Al crear una solicitud de compra en la lista</dd><dt>Ahorra</dt><dd>Detectar el fraccionamiento cuando el proceso ya está en curso.</dd><dt>Conecta con</dt><dd><a href="herramientas/detector-fraccionamiento/">Detector de Fraccionamiento</a></dd></dl>
+          <span class="badge">Power Automate + Lista</span>
+        </article>
+        <article class="card auto" data-cat="automatizacion">
+          <h3>Registro de Expedientes</h3>
+          <p>Registra el expediente en una lista con su analista asignado, usando el identificador de la carpeta como llave.</p>
+          <dl><dt>Se dispara</dt><dd>Al crear una carpeta en la biblioteca de expedientes</dd><dt>Ahorra</dt><dd>Llevar a mano el inventario de expedientes y quién tiene cada uno.</dd><dt>Conecta con</dt><dd><a href="herramientas/consolidador-pdf/">Consolidador de PDF del Expediente</a></dd></dl>
+          <span class="badge">Power Automate + Lista</span>
+        </article>
+        <article class="card auto" data-cat="automatizacion">
+          <h3>Sincronización de Estados</h3>
+          <p>Escribe Estado y Asignación en la carpeta del expediente; la lista manda.</p>
+          <dl><dt>Se dispara</dt><dd>Al modificar el estado o la asignación en la lista</dd><dt>Ahorra</dt><dd>Tener la carpeta y la lista diciendo cosas distintas.</dd></dl>
+          <span class="badge">Power Automate + Lista</span>
+        </article>
+        <article class="card auto" data-cat="automatizacion">
+          <h3>Notificación de Cambio de Etapa</h3>
+          <p>Avisa por correo o Teams a la coordinadora y al analista asignado.</p>
+          <dl><dt>Se dispara</dt><dd>Al cambiar la etapa del proceso</dd><dt>Ahorra</dt><dd>Preguntar en qué va cada proceso.</dd></dl>
+          <span class="badge">Power Automate + Lista</span>
+        </article>
+        <article class="card auto" data-cat="automatizacion">
+          <h3>Modificaciones de Contratos (MDC)</h3>
+          <p>Registra la solicitud y notifica al analista asignado.</p>
+          <dl><dt>Se dispara</dt><dd>Al registrar una solicitud de modificación de contrato</dd><dt>Ahorra</dt><dd>Solicitudes perdidas en correos y sin responsable claro.</dd></dl>
+          <span class="badge">Power Automate + Lista</span>
+        </article>
+        <article class="card auto" data-cat="automatizacion">
+          <h3>Asignación de Operadores</h3>
+          <p>Reparte las solicitudes por turno (round-robin) respetando el cupo de cada operador.</p>
+          <dl><dt>Se dispara</dt><dd>Al llegar una solicitud de creación de artículo</dd><dt>Ahorra</dt><dd>El reparto a mano y la carga desigual entre operadores.</dd><dt>Conecta con</dt><dd><a href="herramientas/generador-codigos-unspsc/">Generador de Códigos UNSPSC</a></dd></dl>
+          <span class="badge">Power Automate + Lista</span>
+        </article>
+        <article class="card auto" data-cat="automatizacion">
+          <h3>Recepción de Facturas por Correo</h3>
+          <p>Guarda el adjunto y crea la fila en la lista Registro de Facturas.</p>
+          <dl><dt>Se dispara</dt><dd>Al llegar un correo con factura al buzón</dd><dt>Ahorra</dt><dd>Descargar y registrar facturas una por una.</dd><dt>Conecta con</dt><dd><a href="herramientas/convertidor-facturas/">Convertidor de Facturas</a></dd></dl>
+          <span class="badge">Power Automate + Lista</span>
+        </article>
+        <article class="card auto" data-cat="automatizacion">
+          <h3>Seguimiento de Expedientes de Pago</h3>
+          <p>Sella fechas, detecta devoluciones y controla el reenvío para dar trazabilidad al pago.</p>
+          <dl><dt>Se dispara</dt><dd>Al registrar o mover un expediente de pago</dd><dt>Ahorra</dt><dd>Llamadas para saber dónde está un pago.</dd><dt>Conecta con</dt><dd><a href="herramientas/convertidor-facturas/">Convertidor de Facturas</a></dd></dl>
+          <span class="badge">Power Automate + Lista</span>
+        </article>
+        <article class="card auto" data-cat="automatizacion">
+          <h3>Seguimiento de Órdenes y Entregas</h3>
+          <p>Lleva el seguimiento de las órdenes de compras menores y el control de contratos y entregas.</p>
+          <dl><dt>Se dispara</dt><dd>Al registrar una orden de compra o una entrega</dd><dt>Ahorra</dt><dd>Hojas de control paralelas y entregas vencidas sin aviso.</dd><dt>Conecta con</dt><dd><a href="herramientas/convertidor-ordenes-compra/">Convertidor de Órdenes de Compra</a></dd></dl>
+          <span class="badge">Power Automate + Lista</span>
+        </article>
+        <article class="card auto" data-cat="automatizacion">
+          <h3>Consolidado de Órdenes por Proceso</h3>
+          <p>Cruza las órdenes contra los expedientes y consolida lo emitido por proceso.</p>
+          <dl><dt>Se dispara</dt><dd>Al registrar órdenes de compra</dd><dt>Ahorra</dt><dd>El cruce manual entre órdenes y expedientes.</dd><dt>Conecta con</dt><dd><a href="herramientas/convertidor-ordenes-compra/">Convertidor de Órdenes de Compra</a></dd></dl>
+          <span class="badge">Power Automate + Lista</span>
+        </article>
+        <article class="card auto" data-cat="automatizacion">
+          <h3>Temas de Agenda del Comité</h3>
+          <p>Lista de temas con votación de los miembros del Comité para armar la agenda.</p>
+          <dl><dt>Se dispara</dt><dd>Al proponer un tema para la sesión</dd><dt>Ahorra</dt><dd>Armar la agenda por correo con idas y vueltas.</dd></dl>
+          <span class="badge">Power Automate + Lista</span>
+        </article>
+        <article class="card auto" data-cat="automatizacion">
+          <h3>Registro de Impugnaciones</h3>
+          <p>Registra la impugnación o reclamación y da seguimiento a sus plazos.</p>
+          <dl><dt>Se dispara</dt><dd>Al recibir una impugnación o reclamación de un oferente</dd><dt>Ahorra</dt><dd>Plazos de respuesta controlados de memoria.</dd></dl>
+          <span class="badge">Power Automate + Lista</span>
         </article>
       </div>
     </section>
