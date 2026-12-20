@@ -5,6 +5,7 @@ Versiones de demostración publicadas con GitHub Pages. Institución ficticia de
 ## Estructura
 
 - `index.html`: página de inicio del catálogo (provisional).
+- `recorrido/index.html`: recorrido de un proceso completo que encadena las demos con un caso ficticio. Cada demo acepta `?ejemplo=1` (carga su ejemplo al abrir) y `?recorrido=N` (muestra el enlace de vuelta al paso N).
 - `herramientas/<herramienta>/index.html`: versión demo vigente de cada herramienta.
 - `herramientas/<herramienta>/ejemplos/`: datos ficticios para probarla.
 - `datos/institucion.json` y `datos/institucion.js`: nombre, siglas, firmantes, códigos y colores del INSEPI. Toda herramienta demo debe tomar estos valores en lugar de escribirlos a mano.
