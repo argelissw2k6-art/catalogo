@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Convertidor de Órdenes de Compra (OCR) · Compras en Claro (demo)</title>
+<meta name="robots" content="noindex">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.0/tesseract.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<style>
+  :root{ --azul:#0F5257; --azul2:#3A7D7B; --gris:#F4F1EA; --borde:#E2DCCF; --ok:#0a7d34; --err:#b00020; --warn:#b8860b; }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:"Segoe UI",Arial,sans-serif;color:#1E2A2B;background:#F4F1EA;}
+  .topbar{background:var(--azul);color:#fff;padding:14px 22px;}
+  .topbar h1{font-size:18px;margin:0;font-weight:600;}
+  .topbar .sub{font-size:12px;opacity:.85;margin-top:2px;}
+  .wrap{max-width:1250px;margin:18px auto;padding:0 16px;}
+  .panel{background:#fff;border:1px solid var(--borde);border-radius:8px;padding:18px;margin-bottom:16px;}
+  .panel h2{margin:0 0 12px;font-size:15px;color:var(--azul);border-bottom:1px solid var(--borde);padding-bottom:8px;}
+  .paso{display:inline-block;background:var(--azul2);color:#fff;border-radius:50%;width:22px;height:22px;text-align:center;line-height:22px;font-size:13px;margin-right:8px;}
+  .drop{border:2px dashed var(--borde);border-radius:8px;padding:26px;text-align:center;background:var(--gris);cursor:pointer;}
+  .drop:hover{border-color:var(--azul2);background:#EAF3F2;}
+  .drop.ok{border-color:var(--ok);background:#eafaf0;}
+  .drop .estado{font-size:13px;margin-top:6px;color:#555;}
+  .muted{color:#667;font-size:12px;}
+  .btn{background:var(--azul2);color:#fff;border:none;border-radius:6px;padding:10px 18px;font-size:14px;cursor:pointer;font-weight:600;}
+  .btn:hover{background:var(--azul);}
+  .btn:disabled{background:#9aa5b5;cursor:not-allowed;}
+  .btn.sec{background:#fff;color:var(--azul2);border:1px solid var(--azul2);}
+  .status{font-size:13px;margin-top:10px;min-height:18px;}
+  .status.ok{color:var(--ok);} .status.err{color:var(--err);}
+  .progress{height:8px;background:#e3e7ee;border-radius:5px;overflow:hidden;margin-top:10px;display:none;}
+  .progress > i{display:block;height:100%;width:0;background:var(--azul2);transition:width .2s;}
+  .filelist{margin-top:12px;font-size:13px;}
+  .filelist .fitem{display:flex;justify-content:space-between;padding:5px 8px;border:1px solid var(--borde);border-radius:5px;margin-bottom:5px;background:#fafbfc;}
+  .filelist .fitem .st{font-size:12px;}
+  .st.pend{color:#888;} .st.proc{color:var(--azul2);} .st.done{color:var(--ok);} .st.fail{color:var(--err);}
+  table.prev{border-collapse:collapse;width:100%;font-size:11px;margin-top:10px;}
+  table.prev th,table.prev td{border:1px solid var(--borde);padding:4px 6px;text-align:left;white-space:nowrap;}
+  table.prev th{background:var(--gris);position:sticky;top:0;}
+  table.prev td.ok{background:#eafaf0;color:var(--ok);font-weight:600;text-align:center;}
+  table.prev td.bad{background:#fdeaea;color:var(--err);font-weight:600;text-align:center;}
+  .prev-scroll{max-height:420px;overflow:auto;border:1px solid var(--borde);border-radius:6px;margin-top:12px;}
+  .resumen{display:flex;gap:16px;flex-wrap:wrap;margin-top:8px;}
+  .resumen div{background:var(--gris);border-radius:6px;padding:8px 14px;font-size:13px;}
+  .resumen b{color:var(--azul);}
+  .aviso{background:#fff8e6;border:1px solid #f0d98a;color:#7a5c00;border-radius:6px;padding:10px 12px;font-size:12px;margin-top:10px;}
+  .ia-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--gris);border-radius:8px;padding:10px 12px;margin-bottom:12px;}
+  .ia-lbl{font-weight:600;font-size:12.5px;}
+  .ia-bar input{flex:1;min-width:200px;font:inherit;font-size:13px;padding:6px 9px;border:1px solid #cfd6dc;border-radius:6px;}
+  .ia-help{font-size:12px;color:var(--azul);font-weight:600;text-decoration:none;}
+  .ia-help:hover{text-decoration:underline;}
+  .ia-st{font-size:12px;font-weight:600;}
+  .ia-st.ok{color:#1f6f43;}.ia-st.no{color:#b42318;}
+  .btn-ia{margin-left:8px;font-size:11px;padding:2px 8px;background:#5b3fa0;color:#fff;border:none;border-radius:5px;cursor:pointer;}
+  .btn-ia:hover{background:#4a3184;}
+  .btn-ia:disabled{opacity:.5;cursor:not-allowed;}
+</style>
+<style>
+  .cc-demo-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#0F5257;color:#fff;
+    padding:8px 18px;font:13px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;border-bottom:3px solid #D9A441;position:relative;z-index:20}
+  .cc-demo-bar a.cc-brand{color:#fff;font-weight:700;text-decoration:none;letter-spacing:.03em;text-transform:uppercase;font-size:12px;
+    border-left:3px solid #D9A441;padding-left:8px}
+  .cc-demo-bar a.cc-brand:hover{text-decoration:underline}
+  .cc-demo-bar .cc-txt{flex:1;min-width:220px;opacity:.92}
+  .cc-demo-bar button{font:inherit;font-weight:700;background:#D9A441;color:#1E2A2B;border:none;border-radius:6px;padding:7px 14px;cursor:pointer}
+  .cc-demo-bar button:hover{background:#E6B65C}
+  @media print{.cc-demo-bar{display:none!important}}
+</style>
+<script src="../../datos/institucion.js"></script>
+<script>/* si el archivo se abre suelto, sin la carpeta datos/ */
+window.DEMO_INSTITUCION = window.DEMO_INSTITUCION || {"catalogo": {"nombre": "Compras en Claro"}, "institucion": {"nombre": "Instituto Nacional de Servicios Públicos Integrados", "siglas": "INSEPI", "direccion": "Av. Los Próceres Imaginarios núm. 100, Santo Domingo", "telefono": "809-000-0000", "correoCompras": "compras@insepi.demo", "web": "www.insepi.demo", "unidadCompras": "Departamento de Compras y Contrataciones"}};</script>
+</head>
+<body>
+<div class="cc-demo-bar" role="note"><a class="cc-brand" href="../../" title="Volver al catálogo">← Compras en Claro</a><span class="cc-txt">Demostración con datos ficticios del <b>INSEPI</b>. El ejemplo carga el texto leído de dos órdenes de compra; en una el OCR leyó mal un dígito del total, para ver la validación.</span><button type="button" id="cc-ejemplo">Cargar ejemplo</button></div>
+<div class="topbar">
+  <h1>Convertidor de Órdenes de Compra (OCR) → Excel</h1>
+  <div class="sub">Lee órdenes escaneadas (PDF) y arma la lista con validación de montos. Todo se procesa en tu navegador.</div>
+</div>
+<div class="wrap">
+
+  <div class="panel">
+    <h2><span class="paso">1</span>Cargar órdenes de compra (PDF escaneados)</h2>
+    <div class="drop" id="drop">
+      <div><b>Arrastra aquí o haz clic</b> — puedes soltar varias a la vez</div>
+      <div class="muted">Acepta .pdf (órdenes de compra escaneadas; en ejemplos/ hay dos órdenes ficticias para probar)</div>
+      <div class="estado" id="est">Ningún archivo cargado</div>
+    </div>
+    <input type="file" id="file" accept=".pdf" multiple style="display:none;">
+    <div class="filelist" id="filelist"></div>
+    <div class="aviso" id="aviso-init">
+      La primera vez, el lector OCR descarga ~12&nbsp;MB (motor + idioma español). Requiere conexión esa primera vez; luego queda en caché del navegador.
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2><span class="paso">2</span>Procesar</h2>
+    <div class="ia-bar" id="ia-bar">
+      <span class="ia-lbl">🔑 Clave de IA (Google Gemini) — respaldo cuando el OCR falla:</span>
+      <input type="password" id="apikey" placeholder="Pega tu API key (AIza… o AQ.…)" autocomplete="off">
+      <button class="btn sec" id="btnSaveKey" style="padding:6px 12px;">Guardar</button>
+      <a href="https://aistudio.google.com/apikey" target="_blank" class="ia-help">¿Cómo obtenerla? →</a>
+      <span class="ia-st" id="apistate"></span>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+      <button class="btn" id="btn-procesar" disabled>Procesar con OCR</button>
+      <button class="btn sec" id="btn-descargar" disabled>Descargar Excel</button>
+      <button class="btn sec" id="btn-limpiar">Limpiar</button>
+    </div>
+    <div class="progress" id="progress"><i></i></div>
+    <div class="status" id="status"></div>
+    <div class="resumen" id="resumen" style="display:none;"></div>
+  </div>
+
+  <div class="panel" id="prev-wrap" style="display:none;">
+    <h2><span class="paso">3</span>Vista previa (revisa las columnas de validación antes de descargar)</h2>
+    <div class="muted">Una fila por artículo. <b>Subtotal</b> y <b>Total</b> se calculan automáticamente (Subtotal = suma de renglones; Total = Subtotal − Descuento + ITBIS), en vez de confiar en el número más largo que leyó el OCR. Las columnas <b>Subtotal_Impreso_OCR</b> / <b>Total_Impreso_OCR</b> muestran lo que el OCR leyó realmente, solo de referencia. Si <b>Cuadra_Subtotal</b> o <b>Cuadra_Total</b> igual marcan ✗, es señal de algo más serio (un renglón mal leído o faltante) que sí requiere revisión manual.</div>
+    <div class="prev-scroll"><table class="prev" id="prev"></table></div>
+  </div>
+
+  <p class="muted">Nota: el logo y el código QR de la orden se ignoran automáticamente; no afectan los datos.</p>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  if(window.pdfjsLib){ pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; }
+
+  /* ================= MÓDULO IA (Google Gemini) — respaldo del OCR ================= */
+  function fetchTO(url,opts,ms){var ctrl=new AbortController();var id=setTimeout(function(){ctrl.abort();},ms||60000);
+    return fetch(url,Object.assign({},opts,{signal:ctrl.signal})).then(function(r){clearTimeout(id);return r;},function(e){clearTimeout(id);throw e;});}
+  function getKey(){ return (document.getElementById('apikey').value||localStorage.getItem('gemini_key')||'').trim(); }
+  var GEMINI_PREF=['gemini-2.5-flash','gemini-2.0-flash','gemini-2.0-flash-001','gemini-2.5-pro','gemini-2.5-flash-lite','gemini-1.5-flash'];
+  var _modelosIA=null, _modeloOK=null;
+  function descubrirModelos(key){
+    if(_modelosIA) return Promise.resolve(_modelosIA);
+    return fetchTO('https://generativelanguage.googleapis.com/v1beta/models?pageSize=100',{headers:{'x-goog-api-key':key}},15000)
+      .then(function(resp){ if(!resp.ok) return resp.json().then(function(e){throw new Error((e.error&&e.error.message)||'no se pudo listar modelos ('+resp.status+')');}); return resp.json(); })
+      .then(function(data){
+        var EX=/embedding|aqa|imagen|image-generation|vision-generation|tts|audio|speech|live|realtime|video|veo|dialog/i;
+        var todos=(data.models||[]).filter(function(m){return (m.supportedGenerationMethods||[]).indexOf('generateContent')>=0;})
+          .map(function(m){return m.name.replace(/^models\//,'');}).filter(function(n){return /^gemini/i.test(n)&&!EX.test(n);});
+        var estable=function(n){return !/preview|exp/i.test(n);};
+        var pref=GEMINI_PREF.filter(function(p){return todos.indexOf(p)>=0;});
+        var resto=todos.filter(function(n){return pref.indexOf(n)<0;}).sort(function(a,b){var ea=estable(a)?0:1,eb=estable(b)?0:1;if(ea!==eb)return ea-eb;return (/flash/i.test(a)?0:1)-(/flash/i.test(b)?0:1);});
+        _modelosIA=pref.concat(resto); return _modelosIA;
+      });
+  }
+  function pdfAImagenes(file,maxPags,onStep){
+    return file.arrayBuffer().then(function(buf){
+      return pdfjsLib.getDocument({data:new Uint8Array(buf)}).promise;
+    }).then(function(doc){
+      var N=Math.min(doc.numPages,maxPags||3), imgs=[], p=1;
+      // resolución adaptativa: muchas páginas -> menos escala/calidad para no exceder el tiempo de la IA
+      var escala = N>=5 ? 1.8 : (N>=3 ? 2.0 : 2.2);
+      var calidad = N>=5 ? 0.82 : 0.9;
+      function paso(){
+        if(p>N) return Promise.resolve(imgs);
+        onStep&&onStep('preparando imagen pág '+p+'/'+N+'…');
+        return doc.getPage(p).then(function(pg){
+          var vp=pg.getViewport({scale:escala});
+          var c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;
+          var cx=c.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,c.width,c.height);
+          return pg.render({canvasContext:cx,viewport:vp}).promise.then(function(){
+            try{var im=cx.getImageData(0,0,c.width,c.height),d=im.data,f=(259*(1.3*255+255))/(255*(259-1.3*255));
+              for(var i=0;i<d.length;i+=4){for(var k=0;k<3;k++){var v=f*(d[i+k]-128)+128+6;d[i+k]=v<0?0:v>255?255:v;}}cx.putImageData(im,0,0);}catch(e){}
+            imgs.push(c.toDataURL('image/jpeg',calidad).split(',')[1]); p++; return paso();
+          });
+        });
+      }
+      return paso();
+    });
+  }
+  var PROMPT_ORDEN='Eres un experto en leer ÓRDENES DE COMPRA de una institución pública dominicana (documento escaneado). '+
+    'Devuelve SOLO un JSON válido (sin markdown, sin texto extra) con esta forma exacta:\n'+
+    '{"cab":{"no_orden":"","fecha":"AAAA-MM-DD","condicion":"","proveedor":"","rnc":"","proceso":"","oferta":"","area_sol":"","area_dest":"","descuento":0,"itbis":0,"subtotal":0,"total":0},'+
+    '"filas":[{"codigo":"","articulo":"","tipo":"","precio":0,"unidad":"","cantidad":0,"monto":0}]}\n'+
+    'REGLAS: no_orden es el "Número:" de la orden (ej. OC00032804). proceso es "PROCESO NO." (ej. INSEPI-DAF-CM-2027-0004 o CM-2025-170). '+
+    'proveedor es el nombre bajo "DATOS SUPLIDOR" (NO la institución compradora). rnc es el "Contribuyente"/RNC del suplidor. '+
+    'Cada renglón de la tabla de artículos es un objeto en "filas": codigo, articulo (descripción), cantidad, precio (precio unitario), monto (importe del renglón). '+
+    'descuento, itbis, subtotal y total: los montos impresos al pie. Usa punto decimal, sin separador de miles. Si un dato no aparece, usa "" o 0. '+
+    'NO inventes renglones: incluye solo los que veas en la tabla. '+
+    'IMPORTANTE (órdenes de varias páginas): los renglones pueden continuar en las páginas siguientes; recórrelas TODAS y agrégalos todos, en orden. '+
+    'En órdenes de SERVICIO, la cantidad real de cada renglón NO está en la columna (que dice 1.00), sino al final de su descripción como "CANTIDAD: NN" (o "CANTIDAD; NN"); usa ese número como cantidad. '+
+    'El "monto" de cada renglón es el valor de la columna Monto de esa línea. Incluye cualquier "NOTA: ..." dentro de la descripción del renglón al que pertenece.';
+
+  function revisarOrdenIA(imagenes,onStep){
+    var key=getKey(); if(!key) return Promise.reject(new Error('Falta la clave de IA (pégala arriba y pulsa Guardar)'));
+    return descubrirModelos(key).then(function(modelos){
+      if(!modelos.length) throw new Error('Tu clave no tiene modelos de IA con visión');
+      var parts=[{text:PROMPT_ORDEN}];
+      imagenes.forEach(function(b){ parts.push({inline_data:{mime_type:'image/jpeg',data:b}}); });
+      var body=JSON.stringify({contents:[{parts:parts}],generationConfig:{temperature:0,maxOutputTokens:8000,responseMimeType:'application/json'}});
+      var lista=_modeloOK?[_modeloOK].concat(modelos.filter(function(m){return m!==_modeloOK;})):modelos.slice();
+      var i=0, t429=0, ultimo='';
+      var reintTimeout=0;
+      function intento(){
+        if(i>=lista.length) throw new Error(ultimo||'Ningún modelo de IA disponible');
+        var modelo=lista[i++];
+        onStep&&onStep('consultando IA ('+modelo+')…');
+        return fetchTO('https://generativelanguage.googleapis.com/v1beta/models/'+modelo+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:body},120000)
+        .then(function(resp){
+          if(resp.status===404){ ultimo='modelo '+modelo+' no disponible'; return intento(); }
+          if(resp.status===400){ return resp.json().then(function(e){var m=(e.error&&e.error.message)||'';if(/image input|modality|not enabled|not support/i.test(m)){ultimo='modelo '+modelo+' no acepta imágenes';return intento();}throw new Error('Error IA (400): '+(m||'clave inválida'));}); }
+          if(resp.status===429){ if(t429<3){t429++;onStep&&onStep('límite alcanzado, esperando '+(20*t429)+'s…');return new Promise(function(r){setTimeout(r,20000*t429);}).then(function(){i--;return intento();});} throw new Error('Límite gratuito alcanzado. Espera un minuto y reintenta.'); }
+          if(!resp.ok){ ultimo='Error IA ('+resp.status+')'; return intento(); }
+          return resp.json().then(function(data){
+            var cand=(data.candidates||[])[0]; if(!cand){ultimo='la IA no devolvió respuesta';return intento();}
+            var t=((cand.content||{}).parts||[]).map(function(p){return p.text||'';}).join('').replace(/```json|```/g,'').trim();
+            var j=null; try{ j=JSON.parse(t); }catch(e){ var a=t.indexOf('{'),b=t.lastIndexOf('}'); if(a>=0&&b>a){try{j=JSON.parse(t.slice(a,b+1));}catch(e2){}} }
+            if(!j){ ultimo='respuesta no legible de '+modelo; return intento(); }
+            _modeloOK=modelo;
+            // normalizar a la estructura {cab, filas} que espera construirFilas
+            var c=j.cab||{}, fs=(j.filas||[]).map(function(f){ return {
+              codigo:String(f.codigo||''), articulo:String(f.articulo||''), tipo:String(f.tipo||''),
+              precio:num(f.precio), unidad:String(f.unidad||''), cantidad:num(f.cantidad), monto:num(f.monto) }; });
+            var cab={ no_orden:String(c.no_orden||''), fecha:String(c.fecha||''), condicion:String(c.condicion||''),
+              proveedor:String(c.proveedor||''), rnc:String(c.rnc||''), proceso:String(c.proceso||''),
+              oferta:String(c.oferta||''), area_sol:String(c.area_sol||''), area_dest:String(c.area_dest||''),
+              descuento:num(c.descuento), itbis:num(c.itbis), subtotal:num(c.subtotal), total:num(c.total) };
+            return { cab:cab, filas:fs };
+          });
+        })
+        .catch(function(err){
+          // timeout (AbortError): la IA tardó demasiado. Reintentar el mismo modelo 1 vez, luego avisar claro.
+          if(err && err.name==='AbortError'){
+            if(reintTimeout<1){ reintTimeout++; i--; onStep&&onStep('la IA tardó, reintentando ('+modelo+')…'); return intento(); }
+            throw new Error('La orden es muy grande y la IA tardó demasiado. Vuelve a pulsar "Reintentar con IA" (a veces responde al segundo intento) o revisa el OCR a mano.');
+          }
+          throw err;
+        });
+      }
+      return intento();
+    });
+  }
+  // clave: guardar/cargar
+  (function initKey(){
+    var inp=document.getElementById('apikey'), st=document.getElementById('apistate');
+    var s=localStorage.getItem('gemini_key'); if(s){inp.value=s;st.textContent='✔ guardada';st.className='ia-st ok';}
+    document.getElementById('btnSaveKey').addEventListener('click',function(){
+      var v=inp.value.trim();
+      if(v){localStorage.setItem('gemini_key',v);st.textContent='✔ guardada';st.className='ia-st ok';}
+      else{localStorage.removeItem('gemini_key');st.textContent='✖ sin clave';st.className='ia-st no';}
+    });
+  })();
+
+
+  var COLS = ['ID_Unico','No_Orden','Fecha_Orden','Condicion_Pago','Proveedor','Mipyme','RNC','Proceso_No','Oferta_Economica',
+              'Area_Solicitante','Area_Destino','Item','Codigo','Articulo','Tipo','Precio_Unitario','Unidad',
+              'Cantidad','Monto','Subtotal','Descuento','ITBIS','Total','Suma_Renglones',
+              'Subtotal_Impreso_OCR','Total_Impreso_OCR','Cuadra_Subtotal','Cuadra_Total'];
+
+  var archivos=[];         // {file, name, estado, filas:[]}
+  var filasResumen=[];     // arreglo de arreglos (una por artículo)
+  var ocrWorker=null;
+
+  /* ---------- utilidades ---------- */
+  function num(s){ if(s==null) return 0; var t=String(s).replace(/,/g,'').replace(/[^0-9.\-]/g,''); var n=parseFloat(t); return isNaN(n)?0:n; }
+  function r2(n){ return Math.round(n*100)/100; }
+  function norm(s){ return String(s==null?'':s).replace(/\s+/g,' ').trim(); }
+  // Recorta a n caracteres (para la columna Articulo de la lista, límite 255 de SharePoint).
+  // El detalle completo queda en la orden original; la lista es índice/resumen.
+  function trunc(s,n){ s=String(s==null?'':s); return s.length>n ? s.slice(0,n) : s; }
+
+  /* ---------- parseo del texto OCR de una orden ---------- */
+  // La institución usa (al menos) DOS plantillas distintas de "Orden de Compra":
+  //  A) plantilla "clásica": columnas Código | Descripción | Unidad Compra | Cantidad Ordenada |
+  //     Precio Unitario | Importe Total; totales bajo las etiquetas "Total Mercadería" / "Total :RD$".
+  //  B) plantilla "nueva": columnas Código | Artículo | Artículo/Servicio | Cantidad | Precio Unitario |
+  //     Unidad | Cantidad | Monto; totales bajo "Subtotal" / "Total :DOP".
+  // Antes solo se reconocía la plantilla B, así que cualquier orden en formato A no arrojaba
+  // renglones ni totales. Ahora se prueban ambos patrones por línea y ambas etiquetas de total.
+  function parseOrden(txt){
+    var lines=txt.split('\n').map(function(l){return l.replace(/\s+$/,'');});
+    var full=lines.join(' ');
+    var cab={};
+
+    var m;
+    // "Número" a veces pierde la N mayúscula en el OCR (queda "úmero" o "umero"); el patrón
+    // OCxxxxx en sí es muy distintivo, así que se busca directamente sin depender de la etiqueta.
+    m=/\bOC\s?(\d{5,})\b/i.exec(full);                    cab.no_orden = m?('OC'+m[1]):'';
+    m=/Fecha\s+Orden\s*:?\s*([\d\/]+)/i.exec(full);       cab.fecha    = m?m[1]:'';
+    if(!cab.fecha && cab.no_orden){
+      // Respaldo: si la etiqueta "Fecha Orden" se leyó mal, se busca la primera fecha
+      // (dd/dd/aaaa) cerca del número de orden, ya que van pegados en el encabezado.
+      var idxOC=full.toUpperCase().indexOf(cab.no_orden);
+      if(idxOC>=0){
+        var ventana=full.slice(idxOC, idxOC+150);
+        var mf=/(\d{1,2}\/\d{1,2}\/\d{4})/.exec(ventana);
+        if(mf) cab.fecha=mf[1];
+      }
+    }
+    m=/Condici[oó]n\s+de\s+Pago\s*:?\s*([^\n]+?)(?:\s+Direcci|$)/i.exec(full); cab.condicion = m?norm(m[1]):'';
+    // Proveedor: primera línea con texto tras "DATOS SUPLIDOR"
+    cab.proveedor='';
+    for(var i=0;i<lines.length;i++){
+      if(/DATOS\s+SUPLIDOR/i.test(lines[i])){
+        for(var j=i+1;j<Math.min(i+4,lines.length);j++){
+          var cand=norm(lines[j]);
+          if(!cand) continue;
+          // En la plantilla A el nombre del proveedor a veces queda en la misma línea que
+          // "Número : OCxxxxx" (columnas fusionadas por el layout); si pasa, nos quedamos
+          // solo con el texto antes de "Número" en vez de descartar la línea entera.
+          var corte=/\s*N[uú]mero\s*:/i.exec(cand) || /\s*\S{0,8}mero\s*[:\-]/i.exec(cand) || /\s*\bOC\s?\d{5,}\b/i.exec(cand);
+          if(corte){ cand=norm(cand.slice(0,corte.index)); }
+          if(cand){
+            // En plantilla A el nombre trae pegada la "cuenta de proveedor" (ID interno,
+            // p.ej. "... SRL 001862"): se separa para no ensuciar el nombre y se guarda aparte.
+            var mCta=/^(.*?)[\s,]+(\d{4,6})\s*$/.exec(cand);
+            if(mCta && /[A-Za-z]/.test(mCta[1])){ cab.proveedor=norm(mCta[1]); cab.cuenta_prov=mCta[2]; }
+            else { cab.proveedor=cand; }
+            break;
+          }
+        }
+        break;
+      }
+    }
+    m=/Contribuyente\s*:?\s*(\d+)/i.exec(full);           cab.rnc      = m?m[1]:'';
+    // No se exige literalmente la palabra "NO." pegada a "PROCESO": el OCR la confunde fácil
+    // (p.ej. "N0." con cero en vez de letra O). Se busca el código con guiones (INSEPI-DAF-CM-...)
+    // en una ventana corta después de "PROCESO", sea cual sea el relleno de texto entre medio.
+    m=/PROCESO[\s\S]{0,20}?([A-Z]{2,6}-[A-Za-z0-9\-]+)/i.exec(full); cab.proceso = m?m[1]:'';
+    m=/OFERTA\s+ECON[A-ZÓ]*\.?\s*:?\s*([\d\-\/]+)/i.exec(full); cab.oferta = m?m[1]:'';
+    m=/AREA\s+SOLICITANTE\s*:?\s*(.+?)\s+(?:AREA\s+DESTINO|OFERTA|PROCESO)/i.exec(full); cab.area_sol = m?norm(m[1]):'';
+    if(!cab.area_sol){
+      // Plantilla A no tiene "AREA SOLICITANTE"; usa la línea "SOL. ..." como equivalente.
+      for(var li=0; li<lines.length; li++){
+        var mSol=/\bSOL\.\s*(.+)$/i.exec(lines[li]);
+        if(mSol){
+          var sol=norm(mSol[1]);
+          // el OCR pega ruido al final (" : A", " :", símbolos sueltos); se recorta.
+          sol=sol.replace(/\s*[:;]\s*[A-Z]?\s*$/,'').replace(/\s+[^\wÁÉÍÓÚÑáéíóúñ]+$/,'').trim();
+          cab.area_sol = sol; break;
+        }
+      }
+    }
+    m=/AREA\s+DESTINO\s*:?\s*(.+?)(?:\s+LUGAR|\s+TIEMPO|\s+CONDICION|\s+En\s+las|$)/i.exec(full); cab.area_dest = m?norm(m[1]):'';
+
+    // Los montos se buscan de forma tolerante: cualquier texto entre la etiqueta y el primer
+    // número con formato de dinero (así no falla si el OCR mete basura de por medio, p.ej.
+    // "Descuento:  0. %  0.00").
+    // El OCR a veces lee el separador de miles como punto en vez de coma ("1,635.000.00"),
+    // lo que truncaba el monto. Se captura la cifra completa con cualquier mezcla de . y ,
+    // como separadores de grupo, y moneyNum() reconstruye el número tomando los 2 últimos
+    // dígitos como decimales.
+    function moneyNum(s){
+      if(s==null) return 0;
+      var t=String(s).replace(/[^\d.,]/g,'');
+      // los 2 dígitos tras el último separador son los centavos; el resto son enteros
+      var m=/^(.*)[.,](\d{2})$/.exec(t);
+      if(m){ return parseFloat(m[1].replace(/[.,]/g,'')+'.'+m[2]) || 0; }
+      return parseFloat(t.replace(/[.,]/g,'')) || 0;
+    }
+    function money(lbl){ var mm=new RegExp(lbl+'\\s*:?[\\s\\S]{0,25}?([\\d.,]+[.,]\\d{2})','i').exec(full); return mm?moneyNum(mm[1]):0; }
+    cab.subtotal = money('(?:Subtotal|Total\\s+Mercader[ií]a)');
+    cab.descuento= money('Descuento');
+    cab.itbis    = money('ITBIS');
+    // El Total final NO se busca por el símbolo de moneda (RD$/DOP) porque el OCR a veces lo
+    // desfigura ("RD5", "RDS", etc.) y entonces no se encontraba nada. En vez de eso: el Total
+    // final siempre es la ÚLTIMA etiqueta "Total" del documento (va después de Subtotal,
+    // Descuento e ITBIS), así que se toma la última coincidencia de "Total ... número",
+    // descartando la de "Total Mercadería" que es el subtotal.
+    (function(){
+      var reTot=/Total[\s\S]{0,25}?([\d.,]+[.,]\d{2})/gi, mt, candidatos=[];
+      while((mt=reTot.exec(full))){ if(!/Mercader/i.test(mt[0])) candidatos.push(moneyNum(mt[1])); }
+      cab.total = candidatos.length ? candidatos[candidatos.length-1] : 0;
+    })();
+
+    // --- renglones ---
+    // El OCR no siempre deja el código, la descripción y los datos numéricos en la MISMA línea:
+    // cuando la descripción de un artículo ocupa 2 líneas, o cuando el PDF original desplaza el
+    // código a la línea de abajo (pasa en algunas órdenes), una regex de una sola línea pierde el
+    // renglón completo. Por eso el código también se busca por separado y se empareja con su
+    // renglón por orden de aparición (cola FIFO), en vez de exigir que esté pegado al resto.
+    var filas=[];
+    // Plantilla A ("clásica"): 10-00407 SILLA DE VISITA BUTACA   UND   100.00   5,900.0000   590,000.0000
+    var reDatoA=/^\s*(\d{1,3}[-.]\d{3,8})\s+(.*?)\s+([A-Z]{2,6})\s+([\d,]+\.\d{2,4})\s+([\d,]+\.\d{2,4})\s+([\d,]+\.\d{2,4})\s*$/;
+    // Plantilla B ("nueva"): 3212170502 INVERSORES SENOIDAL (SINUSOIDAL)  Artículo  10.00  Und  52,436.44  524,364.40
+    var reDatoB=/^(.*?)\s*(Art[ií]culo|Servicio)\s+([\d,]+\.\d{2})\s+([\wRD$]+)\s+([\d,]+\.\d{2})\s+([\d,]+\.\d{2})\s*$/;
+    var reCodigo=/^\s*(\d{1,3}[-.]\d{3,8}|\d{6,10})\s*(.*)$/;
+    var codigosPend=[];   // códigos vistos que aún no se han asignado a un renglón
+    var descBuffer=[];    // texto de descripción acumulado desde el último renglón cerrado
+    var started=false;    // para no arrastrar texto de encabezado (proveedor, RNC, etc.) al primer renglón
+    // enTabla se activa al ver la fila de encabezados de la tabla de detalle. Antes de eso NO se
+    // interpretan líneas sueltas de dígitos como códigos de artículo — así el RNC/Contribuyente
+    // (9 dígitos en la cabecera) nunca se confunde con un código. Las líneas de renglón completas
+    // (reDatoA/reDatoB) sí se aceptan siempre, porque su estructura es inconfundible.
+    var enTabla=false;
+    var reCabTabla=/(c[oó]digo)[\s\S]*(art[ií]culo|descrip)/i;
+    // etiquetas de cabecera que nunca deben tomarse como código aunque tengan dígitos sueltos
+    var reLineaCabecera=/(contribuyente|R\.?N\.?C|tel[eé]fono|RNC|n[uú]mero\s*:|fecha|direcci[oó]n|condici[oó]n)/i;
+
+    for(var k=0;k<lines.length;k++){
+      var linea=lines[k];
+      if(!enTabla && reCabTabla.test(linea)){ enTabla=true; continue; }
+
+      var mA=reDatoA.exec(linea);
+      if(mA){
+        started=true; cab.plantilla='A';
+        filas.push({ codigo:mA[1], articulo:norm((descBuffer.join(' ')+' '+mA[2]).trim()), tipo:'',
+                     unidad:norm(mA[3]), cantidad:num(mA[4]), precio:num(mA[5]), monto:num(mA[6]) });
+        descBuffer=[];
+        continue;
+      }
+
+      var mDato=reDatoB.exec(linea);
+      if(mDato){
+        started=true; cab.plantilla='B';
+        var descLinea=norm(mDato[1]);
+        var codigoFila='';
+        var mCodEnDato=reCodigo.exec(descLinea);
+        if(mCodEnDato){ codigoFila=mCodEnDato[1]; descLinea=norm(mCodEnDato[2]); }
+        else if(codigosPend.length){ codigoFila=codigosPend.shift(); } // FIFO
+        // En plantilla B el renglón viene COMPLETO en su línea: la descripción es la de ESTA
+        // línea. Si había texto suelto en descBuffer (código en línea propia), se antepone;
+        // las "líneas colgantes" de un renglón anterior NO se acumulan aquí (se anexan al
+        // renglón anterior más abajo), evitando que contaminen este.
+        var descFinal = descBuffer.length ? norm(descBuffer.join(' ')+' '+descLinea) : descLinea;
+        // Orden real de columnas: Cantidad | Unidad | Precio_Unitario | Monto
+        filas.push({ codigo:codigoFila, articulo:descFinal, tipo:mDato[2],
+                     cantidad:num(mDato[3]), unidad:norm(mDato[4]), precio:num(mDato[5]), monto:num(mDato[6]) });
+        descBuffer=[];
+        continue;
+      }
+
+      // Código en línea propia: solo dentro de la tabla y si la línea no es de cabecera.
+      var mCod=reCodigo.exec(linea);
+      if(mCod && enTabla && !reLineaCabecera.test(linea)){
+        started=true;
+        codigosPend.push(mCod[1]);
+        if(norm(mCod[2])) descBuffer.push(norm(mCod[2]));
+        continue;
+      }
+
+      if(started){
+        var txt=norm(linea);
+        // Descarta ruido de salto de página / pie de documento.
+        if(/PAGEBREAK|Documento firmado|Revisado Por|Autorizado Por/i.test(txt)) txt='';
+        // Fin de la tabla de detalle: al llegar a estas etiquetas, ya no hay más descripciones.
+        if(/PROCESO\s+NO|AREA\s+SOLICITANTE|OFERTA\s+ECONOMICA|AREA\s+DESTINO|Subtotal|Total\s*:/i.test(txt)){ txt=''; enTabla=false; }
+        if(txt && enTabla){
+          // Si ya hay renglones tipo B cerrados, esta es una "línea colgante" de la descripción
+          // del ÚLTIMO renglón (el OCR la partió en dos). Se anexa a ese renglón, no al siguiente,
+          // evitando contaminación. En plantilla A (descripción antes del código) se mantiene el
+          // buffer para el próximo renglón.
+          if(cab.plantilla==='B' && filas.length){
+            var ult=filas[filas.length-1];
+            ult.articulo = norm(ult.articulo+' '+txt);
+          } else {
+            descBuffer.push(txt);
+          }
+        }
+      }
+    }
+
+    // Si quedó un único código sin asignar y un único renglón sin código, es casi seguro que
+    // el OCR lo dejó en su propia línea fuera de orden: se completan entre sí.
+    if(codigosPend.length){
+      var sinCodigo=filas.filter(function(f){ return !f.codigo; });
+      if(sinCodigo.length===1 && codigosPend.length===1){ sinCodigo[0].codigo=codigosPend[0]; }
+    }
+
+    // Normaliza la fecha a aaaa-mm-dd (inequívoco). Las plantillas usan orden distinto:
+    //  A = mm/dd/aaaa (formato EEUU) ; B = dd/mm/aaaa. Si no se detectó plantilla, se usa el
+    //  respaldo: un número >12 sólo puede ser el día.
+    (function(){
+      var s=cab.fecha; if(!s){ cab.fecha=''; return; }
+      var mm=/(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(String(s));
+      if(!mm){ return; } // se deja tal cual si no tiene formato de fecha reconocible
+      var a=parseInt(mm[1],10), b=parseInt(mm[2],10), y=mm[3], dia, mes;
+      if(cab.plantilla==='A'){ mes=a; dia=b; }
+      else if(cab.plantilla==='B'){ dia=a; mes=b; }
+      else if(a>12){ dia=a; mes=b; }
+      else if(b>12){ mes=a; dia=b; }
+      else { dia=a; mes=b; }
+      function pad(n){ return (n<10?'0':'')+n; }
+      cab.fecha = (mes>=1&&mes<=12&&dia>=1&&dia<=31) ? (y+'-'+pad(mes)+'-'+pad(dia)) : s;
+    })();
+
+    return { cab:cab, filas:filas };
+  }
+
+  /* ---------- OCR de un PDF (rasteriza páginas y las lee) ---------- */
+  function ocrPdf(file, onProg){
+    return new Promise(function(resolve,reject){
+      var fr=new FileReader();
+      fr.onload=function(e){
+        pdfjsLib.getDocument({data:new Uint8Array(e.target.result)}).promise.then(function(pdf){
+          var textos=[], p=0;
+          function paso(){
+            p++;
+            if(p>pdf.numPages){ resolve(textos.join('\n')); return; }
+            pdf.getPage(p).then(function(page){
+              var vp=page.getViewport({scale:300/72}); // 300 DPI
+              var canvas=document.createElement('canvas');
+              canvas.width=vp.width; canvas.height=vp.height;
+              var ctx=canvas.getContext('2d');
+              return page.render({canvasContext:ctx,viewport:vp}).promise.then(function(){
+                return ocrWorker.recognize(canvas).then(function(res){
+                  textos.push(res.data.text);
+                  canvas.width=0; canvas.height=0;
+                  if(onProg) onProg(p,pdf.numPages);
+                });
+              });
+            }).then(paso).catch(reject);
+          }
+          paso();
+        }).catch(reject);
+      };
+      fr.onerror=function(){ reject(new Error('No se pudo leer el PDF.')); };
+      fr.readAsArrayBuffer(file);
+    });
+  }
+
+  /* ---------- UI carga ---------- */
+  var drop=document.getElementById('drop'), file=document.getElementById('file'), est=document.getElementById('est');
+  drop.addEventListener('click',function(){ file.click(); });
+  drop.addEventListener('dragover',function(e){ e.preventDefault(); drop.style.borderColor='#2c5aa0'; });
+  drop.addEventListener('dragleave',function(){ drop.style.borderColor=''; });
+  drop.addEventListener('drop',function(e){ e.preventDefault(); drop.style.borderColor=''; agregar(e.dataTransfer.files); });
+  file.addEventListener('change',function(){ agregar(file.files); });
+
+  function agregar(fileList){
+    var arr=Array.prototype.slice.call(fileList||[]);
+    arr.forEach(function(f){
+      if(f.name.toLowerCase().split('.').pop()!=='pdf') return;
+      archivos.push({ file:f, name:f.name, estado:'pend', filas:[], mipyme:'No' });
+    });
+    renderFileList();
+    if(archivos.length){
+      drop.classList.add('ok');
+      est.textContent='✓ '+archivos.length+' archivo(s) en cola';
+      document.getElementById('btn-procesar').disabled=false;
+    }
+  }
+
+  function renderFileList(){
+    var fl=document.getElementById('filelist');
+    fl.innerHTML=archivos.map(function(a,i){
+      var lbl={pend:'En cola',proc:'Procesando…',done:'✓ Leída',fail:'✗ Error'}[a.estado]||a.estado;
+      var sel='<select class="mipyme-sel" data-idx="'+i+'" style="margin-left:8px;font-size:12px;">'+
+              '<option value="No"'+(a.mipyme==='No'?' selected':'')+'>No MIPYME</option>'+
+              '<option value="Si"'+(a.mipyme==='Si'?' selected':'')+'>MIPYME</option>'+
+              '</select>';
+      var verTxt=a.textoOCR ? '<button type="button" class="ver-ocr" data-idx="'+i+'" style="margin-left:8px;font-size:11px;padding:2px 6px;">Ver texto OCR</button>' : '';
+      var iaBtn=(a.estado==='done'||a.estado==='fail') ? '<button type="button" class="btn-ia" data-ia="'+i+'"'+(a.iaProc?' disabled':'')+'>'+(a.iaProc?'Consultando IA…':(a.iaUsada?'✓ Releída con IA':'Reintentar con IA'))+'</button>' : '';
+      var raw=(a.mostrarOCR && a.textoOCR) ? '<div style="margin-top:6px;"><textarea readonly style="width:100%;height:160px;font-family:monospace;font-size:11px;" onclick="this.select()">'+String(a.textoOCR).replace(/</g,'&lt;')+'</textarea></div>' : '';
+      return '<div class="fitem" style="flex-direction:column;align-items:stretch;"><div style="display:flex;justify-content:space-between;"><span>'+(i+1)+'. '+a.name+sel+verTxt+iaBtn+'</span><span class="st '+a.estado+'">'+lbl+'</span></div>'+raw+'</div>';
+    }).join('');
+  }
+  document.getElementById('filelist').addEventListener('change', function(e){
+    if(!e.target.classList.contains('mipyme-sel')) return;
+    var idx=parseInt(e.target.getAttribute('data-idx'),10);
+    if(archivos[idx]){ archivos[idx].mipyme=e.target.value; }
+  });
+  document.getElementById('filelist').addEventListener('click', function(e){
+    if(e.target.classList.contains('ver-ocr')){
+      var idx=parseInt(e.target.getAttribute('data-idx'),10);
+      if(archivos[idx]){ archivos[idx].mostrarOCR=!archivos[idx].mostrarOCR; renderFileList(); }
+      return;
+    }
+    if(e.target.classList.contains('btn-ia')){
+      var i2=parseInt(e.target.getAttribute('data-ia'),10);
+      var a=archivos[i2]; if(!a) return;
+      if(!a.file){ setStatus('Esta orden de ejemplo no trae PDF: para probar la IA, carga los PDF de la carpeta ejemplos/.','err'); return; }
+      if(!getKey()){ setStatus('Falta la clave de IA: pégala arriba y pulsa Guardar.','err'); document.getElementById('apikey').focus(); return; }
+      a.iaProc=true; renderFileList();
+      setStatus('Releyendo "'+a.name+'" con IA…',null);
+      pdfAImagenes(a.file, 8, function(m){ setStatus(a.name+' — '+m,null); })
+      .then(function(imgs){ return revisarOrdenIA(imgs, function(m){ setStatus(a.name+' — '+m,null); }); })
+      .then(function(res){
+        // reconstruir filas con la MISMA lógica (Total se calcula igual)
+        a.filas=construirFilas(res, a.mipyme);
+        a.estado='done'; a.iaProc=false; a.iaUsada=true;
+        renderFileList();
+        // reconstruir el resumen global y la vista previa
+        filasResumen=[];
+        archivos.forEach(function(x){ if(x.estado==='done') x.filas.forEach(function(f){ filasResumen.push(f); }); });
+        renderPreview(); renderResumen();
+        document.getElementById('btn-descargar').disabled = filasResumen.length===0;
+        setStatus('"'+a.name+'" releída con IA. Revisa la validación antes de descargar.','ok');
+      })
+      .catch(function(err){
+        a.iaProc=false; renderFileList();
+        setStatus('IA no pudo releer "'+a.name+'": '+(err.message||err),'err');
+      });
+      return;
+    }
+  });
+
+  function setStatus(m,cls){ var el=document.getElementById('status'); el.textContent=m; el.className='status'+(cls?(' '+cls):''); }
+  function setProgress(pct){ var pr=document.getElementById('progress'); pr.style.display=pct==null?'none':'block'; if(pct!=null) pr.querySelector('i').style.width=pct+'%'; }
+
+  /* ---------- procesar ---------- */
+  document.getElementById('btn-procesar').addEventListener('click', function(){
+    if(!archivos.length){ setStatus('Carga al menos un PDF.','err'); return; }
+    if(typeof Tesseract==='undefined'){ setStatus('No se pudo cargar el motor OCR (revisa tu conexión).','err'); return; }
+    if(typeof pdfjsLib==='undefined'){ setStatus('No se pudo cargar el lector de PDF (revisa tu conexión).','err'); return; }
+    document.getElementById('btn-procesar').disabled=true;
+    setStatus('Inicializando OCR (descarga ~12 MB la primera vez)…',null);
+    setProgress(0);
+
+    var init = ocrWorker ? Promise.resolve(ocrWorker) :
+      Tesseract.createWorker('spa').then(function(w){ ocrWorker=w; return w; });
+
+    init.then(function(){
+      var total=archivos.length, hecho=0;
+      function siguiente(){
+        var pend=archivos.filter(function(a){return a.estado==='pend';})[0];
+        if(!pend){ terminar(); return; }
+        pend.estado='proc'; renderFileList();
+        setStatus('Leyendo '+pend.name+'…',null);
+        ocrPdf(pend.file, function(pg,tot){
+          setStatus('Leyendo '+pend.name+' — página '+pg+'/'+tot+'…',null);
+        }).then(function(txt){
+          pend.textoOCR=txt;
+          try{
+            var res=parseOrden(txt);
+            pend.filas=construirFilas(res, pend.mipyme);
+            pend.estado='done';
+          }catch(err){ pend.estado='fail'; }
+          hecho++; setProgress(Math.round(hecho/total*100)); renderFileList();
+          siguiente();
+        }).catch(function(){
+          pend.estado='fail'; hecho++; setProgress(Math.round(hecho/total*100)); renderFileList(); siguiente();
+        });
+      }
+      siguiente();
+    }).catch(function(err){
+      setStatus('No se pudo inicializar el OCR: '+(err.message||err),'err');
+      document.getElementById('btn-procesar').disabled=false;
+    });
+  });
+
+  function terminar(){
+    setProgress(null);
+    filasResumen=[];
+    archivos.forEach(function(a){ if(a.estado==='done') a.filas.forEach(function(f){ filasResumen.push(f); }); });
+    if(!filasResumen.length){ setStatus('No se pudo extraer ninguna orden. Revisa que sean escaneos legibles.','err'); return; }
+    renderPreview();
+    renderResumen();
+    document.getElementById('btn-descargar').disabled=false;
+    document.getElementById('btn-procesar').disabled=false;
+    var fallidas=archivos.filter(function(a){return a.estado==='fail';}).length;
+    setStatus('Listo — '+filasResumen.length+' fila(s) de '+archivos.filter(function(a){return a.estado==='done';}).length+' orden(es).'+(fallidas?' '+fallidas+' fallaron.':'')+' Revisa la validación antes de descargar.', fallidas?'err':'ok');
+  }
+
+  /* ---------- construir filas (una por artículo) con validación ---------- */
+  // Corrección automática: en este formato de orden, el Total SIEMPRE es Subtotal - Descuento + ITBIS
+  // (es una fórmula fija, no un dato libre), y el Subtotal SIEMPRE es la suma de los renglones.
+  // El campo "Total" impreso es el número más largo del documento y el que más se presta a que el
+  // OCR confunda un dígito (como pasó con el "6" leído como "0"). En vez de exigir que el usuario
+  // corrija ese dígito a mano, se usa el valor CALCULADO como el Subtotal/Total válidos, y se deja
+  // el valor que realmente imprimió el OCR en columnas aparte (Subtotal_Impreso_OCR / Total_Impreso_OCR)
+  // solo como referencia de auditoría. Si aun así no cuadra, es señal de algo más serio (p.ej. un
+  // renglón completo mal leído o faltante) y ahí sí requiere revisión manual.
+  function construirFilas(res, mipyme){
+    var c=res.cab, fs=res.filas;
+    var sumaReng=r2(fs.reduce(function(s,f){return s+(f.monto||0);},0));
+    var subtotalOCR=r2(c.subtotal), totalOCR=r2(c.total);
+    var subtotalUsado=sumaReng;                                   // se confía en la suma de renglones
+    var totalUsado=r2(subtotalUsado - r2(c.descuento) + r2(c.itbis)); // se calcula, no se lee del OCR
+    var cuadraSub = Math.abs(subtotalUsado - subtotalOCR) < 0.02 ? '✓' : '✗';
+    var cuadraTot = Math.abs(totalUsado - totalOCR) < 0.02 ? '✓' : '✗';
+    var out=[];
+    if(!fs.length){
+      // orden sin renglones detectados: fila única con lo que haya
+      fs=[{codigo:'',articulo:'(no se detectaron renglones)',tipo:'',precio:0,unidad:'',cantidad:0,monto:0}];
+    }
+    fs.forEach(function(f,idx){
+      var item=idx+1;
+      var idUnico=(c.no_orden||'')+'-'+item;
+      out.push([
+        idUnico,
+        c.no_orden||'', c.fecha||'', c.condicion||'', c.proveedor||'', mipyme==='Si'?'Sí':'No', c.rnc||'',
+        c.proceso||'', c.oferta||'', c.area_sol||'', c.area_dest||'',
+        item, f.codigo||'', trunc(f.articulo||'',255), f.tipo||'', r2(f.precio), f.unidad||'',
+        r2(f.cantidad), r2(f.monto),
+        subtotalUsado, r2(c.descuento), r2(c.itbis), totalUsado,
+        sumaReng, subtotalOCR, totalOCR, cuadraSub, cuadraTot
+      ]);
+    });
+    return out;
+  }
+
+  /* ---------- vista previa ---------- */
+  var COLS_EDITABLES = ['Precio_Unitario','Unidad','Cantidad','Monto','Descuento','ITBIS','Subtotal_Impreso_OCR','Total_Impreso_OCR'];
+  // Subtotal y Total ya NO son editables: se calculan solos (Subtotal = suma de renglones,
+  // Total = Subtotal - Descuento + ITBIS). Lo que sí se puede corregir es lo que alimenta ese
+  // cálculo (Monto de cada renglón, Descuento, ITBIS) o los valores impresos de referencia.
+  var COLS_RECALCULAN = ['Monto','Descuento','ITBIS'];
+
+  function recalcularOrden(noOrden){
+    var idxNO=COLS.indexOf('No_Orden'), idxMonto=COLS.indexOf('Monto'), idxSub=COLS.indexOf('Subtotal'),
+        idxDesc=COLS.indexOf('Descuento'), idxItbis=COLS.indexOf('ITBIS'), idxTot=COLS.indexOf('Total'),
+        idxSuma=COLS.indexOf('Suma_Renglones'), idxSubOCR=COLS.indexOf('Subtotal_Impreso_OCR'),
+        idxTotOCR=COLS.indexOf('Total_Impreso_OCR'), idxCS=COLS.indexOf('Cuadra_Subtotal'), idxCT=COLS.indexOf('Cuadra_Total');
+    var filasOrden=filasResumen.filter(function(r){ return r[idxNO]===noOrden; });
+    var sumaReng=r2(filasOrden.reduce(function(s,r){ return s+num(r[idxMonto]); },0));
+    var descuento=r2(num(filasOrden[0][idxDesc])), itbis=r2(num(filasOrden[0][idxItbis]));
+    var subtotalOCR=r2(num(filasOrden[0][idxSubOCR])), totalOCR=r2(num(filasOrden[0][idxTotOCR]));
+    var subtotalUsado=sumaReng, totalUsado=r2(subtotalUsado-descuento+itbis);
+    var cuadraSub = Math.abs(subtotalUsado-subtotalOCR)<0.02 ? '✓' : '✗';
+    var cuadraTot = Math.abs(totalUsado-totalOCR)<0.02 ? '✓' : '✗';
+    filasOrden.forEach(function(r){
+      r[idxSub]=subtotalUsado; r[idxTot]=totalUsado; r[idxSuma]=sumaReng; r[idxCS]=cuadraSub; r[idxCT]=cuadraTot;
+    });
+  }
+
+  function renderPreview(){
+    var idxCS=COLS.indexOf('Cuadra_Subtotal'), idxCT=COLS.indexOf('Cuadra_Total'), idxNO=COLS.indexOf('No_Orden');
+    var head='<tr>'+COLS.map(function(c){return '<th>'+c+'</th>';}).join('')+'</tr>';
+    var body=filasResumen.map(function(r,ri){
+      return '<tr>'+r.map(function(v,i){
+        var cls='';
+        if(i===idxCS||i===idxCT){ cls=(String(v)==='✓')?' class="ok"':' class="bad"'; }
+        var colName=COLS[i];
+        var editable=COLS_EDITABLES.indexOf(colName)>=0;
+        var attrs=editable?' contenteditable="true" data-row="'+ri+'" data-col="'+i+'" title="Doble clic para corregir"':'';
+        var estilo=editable?' style="background:#fffdf3;cursor:text;"':'';
+        return '<td'+cls+attrs+estilo+'>'+String(v==null?'':v).replace(/</g,'&lt;')+'</td>';
+      }).join('')+'</tr>';
+    }).join('');
+    document.getElementById('prev').innerHTML=head+body;
+    document.getElementById('prev-wrap').style.display='block';
+  }
+
+  document.getElementById('prev').addEventListener('blur', function(e){
+    var td=e.target;
+    if(!td.hasAttribute || !td.hasAttribute('data-row')) return;
+    var ri=parseInt(td.getAttribute('data-row'),10), ci=parseInt(td.getAttribute('data-col'),10);
+    var colName=COLS[ci];
+    var esNumerica = COLS_EDITABLES.indexOf(colName)>=0 && colName!=='Unidad';
+    var val = esNumerica ? r2(num(td.textContent)) : norm(td.textContent);
+    filasResumen[ri][ci]=val;
+    // Cualquier edición que alimente el cálculo (Monto, Descuento, ITBIS o los impresos de
+    // referencia) recalcula subtotal/total/validación de esa orden y refresca la vista.
+    var afectaCalculo = COLS_RECALCULAN.indexOf(colName)>=0 || colName==='Subtotal_Impreso_OCR' || colName==='Total_Impreso_OCR';
+    if(afectaCalculo){
+      recalcularOrden(filasResumen[ri][COLS.indexOf('No_Orden')]);
+      renderPreview();
+      renderResumen();
+    } else if(esNumerica){
+      // reflejar el número normalizado (p.ej. celda vacía -> 0) sin re-render completo
+      td.textContent = val;
+    }
+  }, true);
+
+  function renderResumen(){
+    var res=document.getElementById('resumen'); res.style.display='flex';
+    var iNO=COLS.indexOf('No_Orden'); var ordenes={}; filasResumen.forEach(function(r){ ordenes[r[iNO]]=1; });
+    var nOrd=Object.keys(ordenes).length;
+    var conError=filasResumen.filter(function(r){ return r[COLS.indexOf('Cuadra_Subtotal')]==='✗' || r[COLS.indexOf('Cuadra_Total')]==='✗'; });
+    var ordError={}; conError.forEach(function(r){ ordError[r[iNO]]=1; });
+    res.innerHTML=
+      '<div>Órdenes: <b>'+nOrd+'</b></div>'+
+      '<div>Filas (artículos): <b>'+filasResumen.length+'</b></div>'+
+      '<div>Órdenes que no cuadran: <b style="color:'+(Object.keys(ordError).length?'var(--err)':'var(--ok)')+'">'+Object.keys(ordError).length+'</b></div>'+
+      '<div class="muted" style="background:none;padding:4px 0;">Las celdas resaltadas en amarillo se pueden corregir con doble clic si el OCR leyó mal un número.</div>';
+  }
+
+  /* ---------- descargar Excel ---------- */
+  document.getElementById('btn-descargar').addEventListener('click', function(){
+    if(!filasResumen.length){ setStatus('Primero procesa las órdenes.','err'); return; }
+    if(typeof ExcelJS==='undefined'){ setStatus('No se pudo cargar el escritor de Excel (revisa tu conexión).','err'); return; }
+    setStatus('Generando Excel…',null);
+    var wb=new ExcelJS.Workbook();
+    var ws=wb.addWorksheet('Ordenes');
+    var numCols=['Precio_Unitario','Cantidad','Monto','Subtotal','Descuento','ITBIS','Total','Suma_Renglones','Subtotal_Impreso_OCR','Total_Impreso_OCR']
+      .map(function(c){return COLS.indexOf(c);});
+    var filasTabla=filasResumen.map(function(r){
+      return r.map(function(v,i){ return numCols.indexOf(i)>=0 ? (typeof v==='number'?v:num(v)) : (v==null?'':v); });
+    });
+    ws.addTable({ name:'tblOrdenes', ref:'A1', headerRow:true,
+      columns: COLS.map(function(c){ return {name:c}; }), rows: filasTabla });
+    // anchos
+    var anchos={ID_Unico:16,No_Orden:14,Fecha_Orden:12,Condicion_Pago:18,Proveedor:34,Mipyme:9,RNC:12,Proceso_No:18,Oferta_Economica:14,
+      Area_Solicitante:34,Area_Destino:30,Item:5,Codigo:12,Articulo:44,Tipo:9,Precio_Unitario:15,Unidad:8,
+      Cantidad:11,Monto:15,Subtotal:15,Descuento:12,ITBIS:14,Total:15,Suma_Renglones:15,
+      Subtotal_Impreso_OCR:18,Total_Impreso_OCR:16,Cuadra_Subtotal:15,Cuadra_Total:13};
+    ws.columns=COLS.map(function(c){ return {width:anchos[c]||12}; });
+    ['Precio_Unitario','Cantidad','Monto','Subtotal','Descuento','ITBIS','Total','Suma_Renglones','Subtotal_Impreso_OCR','Total_Impreso_OCR'].forEach(function(c){
+      ws.getColumn(COLS.indexOf(c)+1).numFmt='#,##0.00';
+    });
+    wb.xlsx.writeBuffer().then(function(buf){
+      var blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+      var url=URL.createObjectURL(blob);
+      var a=document.createElement('a');
+      // Nombre del archivo con el/los número(s) de orden. Normalmente es una sola OC
+      // (se procesa una a la vez); si hubiera varias, se unen con "_".
+      var idxNO=COLS.indexOf('No_Orden');
+      var ocs=[]; filasResumen.forEach(function(r){ var v=r[idxNO]; if(v && ocs.indexOf(v)<0) ocs.push(v); });
+      var stamp=new Date().toISOString().slice(0,10);
+      var nombre = ocs.length ? ('Orden_'+ocs.join('_')+'.xlsx') : ('Ordenes_Compra_'+stamp+'.xlsx');
+      a.href=url; a.download=nombre;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(url); },2000);
+      setStatus('Excel descargado: '+nombre,'ok');
+    }).catch(function(err){ setStatus('Error al generar Excel: '+(err.message||err),'err'); });
+  });
+
+  /* ---------- limpiar ---------- */
+  document.getElementById('btn-limpiar').addEventListener('click', function(){
+    archivos=[]; filasResumen=[];
+    file.value=''; drop.classList.remove('ok'); est.textContent='Ningún archivo cargado';
+    document.getElementById('filelist').innerHTML='';
+    document.getElementById('btn-procesar').disabled=true;
+    document.getElementById('btn-descargar').disabled=true;
+    document.getElementById('prev').innerHTML='';
+    document.getElementById('prev-wrap').style.display='none';
+    document.getElementById('resumen').style.display='none';
+    setProgress(null); setStatus('Listo para otras órdenes.',null);
+  });
+
+  /* ====================== Ejemplo de 1 clic (demo) ======================
+     Texto que el OCR devuelve de dos órdenes ficticias del INSEPI (los PDF están en ejemplos/).
+     En la segunda, el "OCR" leyó 237,558.47 en vez de 237,553.47 para mostrar la validación. */
+  var EJEMPLO_ORDENES = [{"no": "OC00004127", "texto": "INSTITUTO NACIONAL DE SERVICIOS PÚBLICOS INTEGRADOS (FICTICIO)\nORDEN DE COMPRA\nNúmero : OC00004127\nFecha Orden : 14/01/2027\nCondición de Pago : Crédito 30 días\nDirección : Av. Los Próceres Imaginarios núm. 100, Santo Domingo\nDATOS SUPLIDOR\nSuministros Brisa del Valle, S.R.L.\nContribuyente : 000000011\nTeléfono : 809-000-0000\nCódigo Artículo Artículo/Servicio Cantidad Unidad Precio Unitario Monto\n4321150301 Monitor LED de 24 pulgadas, resolución Full HD  Artículo  10.00  Und  9,850.00  98,500.00\n4321170601 Teclado y mouse inalámbricos en combo  Artículo  10.00  Und  1,475.50  14,755.00\nPROCESO NO. : INSEPI-DAF-CM-2027-0004\nOFERTA ECONOMICA : 2027-0011\nAREA SOLICITANTE : Dirección Administrativa y Financiera AREA DESTINO : Almacén Central\nLUGAR DE ENTREGA : Sede central del INSEPI\nSubtotal : 113,255.00\nDescuento : 0.00\nITBIS : 20,385.90\nTotal :DOP 133,640.90\nDOCUMENTO FICTICIO DE DEMOSTRACIÓN (Compras en Claro)"}, {"no": "OC00004131", "texto": "INSTITUTO NACIONAL DE SERVICIOS PÚBLICOS INTEGRADOS (FICTICIO)\nORDEN DE COMPRA\nNúmero : OC00004131\nFecha Orden : 18/01/2027\nCondición de Pago : Crédito 45 días\nDirección : Av. Los Próceres Imaginarios núm. 100, Santo Domingo\nDATOS SUPLIDOR\nPapelería y Equipos Mar de Coral, S.R.L.\nContribuyente : 000000044\nTeléfono : 809-000-0000\nCódigo Artículo Artículo/Servicio Cantidad Unidad Precio Unitario Monto\n4412190101 Archivo metálico de 4 gavetas, tamaño carta  Artículo  4.00  Und  14,200.00  56,800.00\n5612170101 Silla ergonómica con brazos ajustables  Artículo  12.00  Und  8,650.00  103,800.00\n4412150501 Resma de papel bond 20, 8.5x11  Artículo  150.00  Und  285.00  42,750.00\nPROCESO NO. : INSEPI-DAF-CM-2027-0006\nOFERTA ECONOMICA : 2027-0019\nAREA SOLICITANTE : Departamento de Servicios Generales AREA DESTINO : Oficina Regional Norte\nLUGAR DE ENTREGA : Sede central del INSEPI\nSubtotal : 203,350.00\nDescuento : 2,033.50\nITBIS : 36,236.97\nTotal :DOP 237,558.47\nDOCUMENTO FICTICIO DE DEMOSTRACIÓN (Compras en Claro)"}];
+  document.getElementById('cc-ejemplo').addEventListener('click', function(){
+    archivos = EJEMPLO_ORDENES.map(function(o, i){
+      var a = { file:null, name:'orden_'+o.no+'_demo.pdf', estado:'done', mipyme: i===1 ? 'Si' : 'No', textoOCR:o.texto };
+      a.filas = construirFilas(parseOrden(o.texto), a.mipyme);
+      return a;
+    });
+    drop.classList.add('ok'); est.textContent='✓ '+archivos.length+' órdenes de ejemplo (texto OCR ya leído)';
+    renderFileList();
+    terminar();
+  });
+
+})();
+</script>
+</body>
+</html>

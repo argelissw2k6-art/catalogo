@@ -1,0 +1,73 @@
+{
+  "fComunicacion": "DCC-0135-2027",
+  "fFechaOficio": "2027-01-12",
+  "fReferencia": "INSEPI-CCC-CP-2026-0005",
+  "fA": "Constructora Loma Serena, S.R.L. - Papelería y Equipos Mar de Coral, S.R.L.",
+  "fTipoProceso": "comparación de precios",
+  "fObjeto": "para la readecuación de oficinas en la Sede Central del INSEPI",
+  "fFechaLimite": "2027-01-15",
+  "fHoraLimite": "03:00 P.M.",
+  "fDespedida": "Sin otro particular por el momento, se despide,",
+  "fFirmante": "Ramiro Antonio Bisonó Herrera",
+  "fCargo": "Encargado de Compras y Contrataciones (ficticio).",
+  "fIniciales": "RB/ld",
+  "destinatarios": [
+    {
+      "nombre": "CONSTRUCTORA LOMA SERENA, S.R.L.",
+      "credenciales": {
+        "subtitulo": "",
+        "reqs": [
+          {
+            "requerimiento": "Certificación de la Tesorería de la Seguridad Social (TSS) que acredite estar al día en el pago de sus obligaciones.",
+            "comentario": "la certificación presentada tiene más de treinta (30) días de emitida.",
+            "subsanar": true
+          },
+          {
+            "requerimiento": "Registro de Proveedores del Estado (RPE) actualizado, con la actividad comercial del objeto del proceso.",
+            "comentario": "el RPE no tiene registrada la actividad de construcción y remodelación.",
+            "subsanar": true
+          }
+        ]
+      },
+      "tecnicos": {
+        "activa": false,
+        "subtitulo": "",
+        "reqs": []
+      },
+      "financieros": {
+        "activa": false,
+        "subtitulo": "",
+        "reqs": []
+      }
+    },
+    {
+      "nombre": "PAPELERÍA Y EQUIPOS MAR DE CORAL, S.R.L.",
+      "credenciales": {
+        "subtitulo": "",
+        "reqs": [
+          {
+            "requerimiento": "Declaración jurada simple de no encontrarse en las prohibiciones para contratar con el Estado.",
+            "comentario": "el documento fue presentado sin la firma del representante legal.",
+            "subsanar": true
+          }
+        ]
+      },
+      "tecnicos": {
+        "activa": true,
+        "subtitulo": "Lote único",
+        "reqs": [
+          {
+            "requerimiento": "Ficha técnica de los materiales ofertados, con marca y modelo.",
+            "comentario": "no especifica la marca ni el modelo de las divisiones modulares del ítem 3.",
+            "subsanar": true
+          }
+        ]
+      },
+      "financieros": {
+        "activa": false,
+        "subtitulo": "",
+        "reqs": []
+      }
+    }
+  ]
+}

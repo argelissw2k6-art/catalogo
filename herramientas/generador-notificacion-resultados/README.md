@@ -2,6 +2,12 @@
 
 Notificación de evaluación técnica y habilitación para apertura de ofertas económicas.
 
-Estado: pendiente de subir la versión demo.
+Estado: versión demo publicada (`index.html`). Datos 100 % ficticios del INSEPI.
 
-Aquí va `index.html` (la versión demo vigente) y, si aplica, la carpeta `ejemplos/` con los datos ficticios de prueba.
+## Probarla
+
+«Cargar ejemplo» llena una notificación ficticia de licitación con tres oferentes y adjudicación por ítems. Los datos están también en `ejemplos/`.
+
+## IA y conexión
+
+La lectura con IA (Google Gemini) es opcional. La clave NO va en el archivo: se pega en pantalla y se guarda solo en el navegador de quien la usa.

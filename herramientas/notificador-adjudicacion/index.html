@@ -1,0 +1,2104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Notificación de Adjudicación · Compras en Claro (demo)</title>
+<meta name="robots" content="noindex">
+<style>
+  :root{
+    --navy:#0F5257;
+    --navy-2:#3A7D7B;
+    --gold:#D9A441;
+    --gold-light:#EBD3A0;
+    --paper:#F4F1EA;
+    --ink:#1E2A2B;
+    --line:#d8dde3;
+    --muted:#5b6673;
+    --danger:#a4342a;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Segoe UI', Arial, sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+  }
+  header{
+    background:linear-gradient(135deg,var(--navy) 0%, var(--navy-2) 100%);
+    color:#fff;
+    padding:28px 32px;
+    border-bottom:4px solid var(--gold);
+  }
+  header .eyebrow{
+    text-transform:uppercase;
+    letter-spacing:.12em;
+    font-size:11px;
+    color:var(--gold-light);
+    margin:0 0 6px 0;
+    font-weight:600;
+  }
+  header h1{
+    margin:0;
+    font-size:22px;
+    font-weight:700;
+  }
+  header p{
+    margin:6px 0 0 0;
+    font-size:13px;
+    color:#cdd8e6;
+  }
+  .wrap{
+    max-width:1180px;
+    margin:0 auto;
+    padding:24px 32px 60px;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:24px;
+  }
+  @media (max-width:960px){
+    .wrap{grid-template-columns:1fr;}
+  }
+  .col{display:flex; flex-direction:column; gap:16px;}
+  .card{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:18px 20px;
+  }
+  .card h2{
+    font-size:14px;
+    margin:0 0 4px 0;
+    color:var(--navy);
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    border-bottom:2px solid var(--gold-light);
+    padding-bottom:8px;
+  }
+  .card .hint{
+    font-size:12px;
+    color:var(--muted);
+    margin:-2px 0 12px 0;
+  }
+  .field{margin-bottom:12px;}
+  .field label{
+    display:block;
+    font-size:12.5px;
+    font-weight:600;
+    color:var(--navy-2);
+    margin-bottom:4px;
+  }
+  .field input[type=text],
+  .field input[type=number],
+  .field input[type=date],
+  .field textarea,
+  .field select{
+    width:100%;
+    padding:8px 10px;
+    border:1px solid var(--line);
+    border-radius:6px;
+    font-size:13.5px;
+    font-family:inherit;
+    background:#fff;
+    color:var(--ink);
+  }
+  .field textarea{resize:vertical; min-height:44px;}
+  .row2{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .row3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;}
+  .row4{display:grid; grid-template-columns:1.4fr 2fr 0.8fr 1fr auto; gap:8px; align-items:end;}
+
+  .oferente-block{
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:14px;
+    margin-bottom:12px;
+    background:#fcfcfb;
+    position:relative;
+  }
+  .oferente-block .oferente-head{
+    display:flex; gap:10px; align-items:end; margin-bottom:10px;
+  }
+  .oferente-block .oferente-head .field{flex:1; margin-bottom:0;}
+  .item-row{margin-bottom:8px;}
+  .articulos-container{display:flex;flex-direction:column;gap:5px;margin-bottom:4px;}
+  .articulo-line{display:grid;grid-template-columns:2.2fr 0.8fr 1fr 1fr auto;gap:6px;align-items:center;}
+  .articulo-line input{width:100%;}
+  .articulo-subtotal{font-size:12px;color:var(--navy-2);font-weight:600;text-align:right;white-space:nowrap;}
+  .btn-remove-mini{background:none;border:none;color:var(--danger);cursor:pointer;font-size:13px;padding:2px 6px;flex-shrink:0;}
+  .add-articulo-row{display:flex;gap:8px;align-items:center;margin:6px 0 10px;flex-wrap:wrap;}
+  .add-articulo-row select{flex:1;min-width:180px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;font-size:12.5px;}
+  .btn-add-mini{background:none;border:1px dashed var(--line);color:var(--navy-2);cursor:pointer;font-size:11.5px;padding:6px 10px;border-radius:5px;white-space:nowrap;}
+  .btn-add-mini:hover{background:#f4f0e6;}
+  .import-row-mini{display:flex;gap:8px;align-items:center;margin:6px 0;}
+  .item-row-head{display:flex;align-items:end;gap:10px;margin-bottom:6px;flex-wrap:wrap;}
+  .item-row-head .field{margin-bottom:0;}
+  .item-row-total{font-weight:700;color:var(--navy);font-size:13px;white-space:nowrap;}
+  .item-itbis-field{max-width:110px;}
+  .item-itbis-field label{font-size:10.5px;color:var(--muted);margin-bottom:2px;font-weight:600;}
+  .item-exento-label{display:flex;align-items:center;gap:5px;font-weight:normal;font-size:12px;color:var(--navy-2);white-space:nowrap;margin-bottom:8px;}
+  .item-exento-label input{width:auto;}
+  .banco-item{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border:1px solid var(--line);border-radius:6px;margin-bottom:5px;font-size:12.5px;}
+  .banco-disponible{background:#fff;}
+  .banco-asignado{background:#f2f2f2;color:var(--muted);}
+  .banco-estado{font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;}
+  .banco-disponible .banco-estado{background:#e3f3e6;color:#2c6b3f;}
+  .banco-asignado .banco-estado{background:#eee;color:#777;}
+  .item-row .row4 label{font-size:10.5px; color:var(--muted); margin-bottom:2px; font-weight:600;}
+  .subtotal-line{
+    text-align:right;
+    font-size:12.5px;
+    font-weight:700;
+    color:var(--navy);
+    margin-top:6px;
+    padding-top:6px;
+    border-top:1px dashed var(--line);
+  }
+
+  .desierto-row{
+    display:grid;
+    grid-template-columns:80px 1fr auto;
+    gap:8px;
+    margin-bottom:8px;
+    align-items:end;
+  }
+  .desierto-row label{font-size:10.5px; color:var(--muted); margin-bottom:2px; font-weight:600; display:block;}
+
+  button{
+    font-family:inherit;
+    cursor:pointer;
+    border:none;
+    border-radius:6px;
+  }
+  .btn-add{
+    background:#eef3f8;
+    color:var(--navy-2);
+    border:1px dashed var(--navy-2);
+    padding:8px 12px;
+    font-size:12.5px;
+    font-weight:600;
+  }
+  .btn-add:hover{background:#e2ebf3;}
+  .btn-remove{
+    background:none;
+    color:var(--danger);
+    font-size:16px;
+    padding:6px 8px;
+    line-height:1;
+  }
+  .btn-remove:hover{background:#fbeae8;}
+  .btn-remove-group{
+    position:absolute;
+    top:10px;
+    right:10px;
+    background:none;
+    color:var(--danger);
+    font-size:12px;
+    font-weight:600;
+    padding:4px 8px;
+  }
+  .btn-remove-group:hover{background:#fbeae8; border-radius:6px;}
+
+  .actions{
+    position:sticky;
+    bottom:0;
+    background:linear-gradient(0deg, var(--paper) 70%, transparent);
+    padding:18px 0 4px;
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    grid-column:1/-1;
+  }
+  .btn-primary{
+    background:var(--navy);
+    color:#fff;
+    padding:13px 22px;
+    font-size:14px;
+    font-weight:700;
+    border-bottom:3px solid var(--gold);
+  }
+  .btn-primary:hover{background:var(--navy-2);}
+  .btn-secondary{
+    background:#fff;
+    color:var(--navy);
+    border:1px solid var(--navy);
+    padding:13px 22px;
+    font-size:14px;
+    font-weight:600;
+  }
+  .btn-secondary:hover{background:#eef3f8;}
+  .btn-clear{
+    background:#fff;
+    color:var(--danger);
+    border:1px solid var(--danger);
+    padding:13px 22px;
+    font-size:14px;
+    font-weight:600;
+  }
+  .btn-clear:hover{background:#fbeae8;}
+
+  .preview-shell{
+    background:#eceff3;
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:18px;
+    max-height:calc(100vh - 40px);
+    overflow:auto;
+    position:sticky;
+    top:16px;
+  }
+  .preview-shell .preview-label{
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    color:var(--muted);
+    font-weight:700;
+    margin-bottom:10px;
+  }
+  #preview{
+    background:#fff;
+    padding:48px 52px;
+    box-shadow:0 1px 4px rgba(0,0,0,.12);
+    font-family:'Times New Roman', Georgia, serif;
+    font-size:11pt;
+    line-height:1.45;
+    color:#111;
+  }
+  #preview .doc-header-table{
+    width:100%;
+    border-collapse:collapse;
+    margin-bottom:0;
+  }
+  #preview .doc-header-table td{
+    border:none;
+    padding:0;
+    vertical-align:middle;
+  }
+  #preview .dh-logo img{
+    width:230px;
+    height:48px;
+    display:block;
+  }
+  #preview .dh-meta{
+    text-align:right;
+    font-family:'Times New Roman', Georgia, serif;
+    font-size:11pt;
+    line-height:1.35;
+  }
+  #preview .doc-header-rule{
+    border-top:1px solid #000;
+    margin:6px 0 20px 0;
+  }
+  #preview h2{
+    text-align:center;
+    font-size:13pt;
+    font-weight:700;
+    margin:0 0 2px 0;
+  }
+  #preview p{margin:0 0 11px 0; text-align:justify;}
+  #preview table{
+    width:100%;
+    border-collapse:collapse;
+    margin:12px 0 16px 0;
+    font-size:10pt;
+  }
+  #preview table td, #preview table th{
+    border:1px solid #444;
+    padding:5px 8px;
+    vertical-align:top;
+  }
+  #preview table th{background:#0F5257; color:#fff; font-weight:700; text-align:center;}
+  #preview table td.num{text-align:center;}
+  #preview table td.money{text-align:right;}
+  #preview table tr.total-row td{background:#DCEBEA; font-weight:700;}
+  #preview table tr{page-break-inside:avoid;}
+  #preview table td.ofname{font-style:normal;}
+  #preview .center{text-align:center;}
+  #preview .signature{margin-top:30px;}
+  #preview .signature p, #preview p.no-justify{text-align:left;}
+  #preview a{color:var(--navy-2); text-decoration:underline;}
+
+  .fx-note{
+    font-size:11.5px;
+    color:var(--muted);
+    background:#f4f0e6;
+    border:1px solid var(--gold-light);
+    border-radius:6px;
+    padding:8px 10px;
+    margin-top:10px;
+  }
+  .ai-config{border-left:4px solid var(--gold);}
+  select#gemini-model{width:100%;padding:8px;border:1px solid var(--line);border-radius:6px;font-size:13px;font-family:inherit;background:#fff;}
+  .ia-config-ok{display:flex;align-items:center;gap:9px;background:#e7f3ea;border:1px solid #b9ddc2;border-radius:6px;padding:9px 12px;color:#1e5631;}
+  .ia-config-dot{width:10px;height:10px;border-radius:50%;background:#3e8e56;flex-shrink:0;box-shadow:0 0 0 3px rgba(62,142,86,.18);}
+  .ai-msg{font-size:12.5px;padding:9px 11px;border-radius:6px;margin-bottom:8px;line-height:1.45;}
+  .ai-msg.load{background:#eef2f8;color:var(--navy);}
+  .ai-msg.ok{background:#e7f3ea;color:#1e5631;border:1px solid #b9ddc2;}
+  .ai-msg.note{background:#f7f2e6;color:#5e4415;border:1px solid var(--gold-light);}
+  .ai-msg.warn{background:#fbe9e7;color:#8a2a1e;border:1px solid #f0c0b8;}
+  .ai-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px;}
+  .ai-table th{background:var(--navy);color:#fff;text-align:left;padding:5px 7px;font-size:10.5px;text-transform:uppercase;border:1px solid var(--line);}
+  .ai-table td{padding:5px 7px;border:1px solid var(--line);vertical-align:top;}
+  .ai-disc{font-size:10.5px;color:var(--navy-2);margin-top:6px;font-style:italic;}
+  .ai-acts{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;}
+</style>
+<style>
+  .cc-demo-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#0F5257;color:#fff;
+    padding:8px 18px;font:13px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;border-bottom:3px solid #D9A441;position:relative;z-index:20}
+  .cc-demo-bar a.cc-brand{color:#fff;font-weight:700;text-decoration:none;letter-spacing:.03em;text-transform:uppercase;font-size:12px;
+    border-left:3px solid #D9A441;padding-left:8px}
+  .cc-demo-bar a.cc-brand:hover{text-decoration:underline}
+  .cc-demo-bar .cc-txt{flex:1;min-width:220px;opacity:.92}
+  .cc-demo-bar button{font:inherit;font-weight:700;background:#D9A441;color:#1E2A2B;border:none;border-radius:6px;padding:7px 14px;cursor:pointer}
+  .cc-demo-bar button:hover{background:#E6B65C}
+  @media print{.cc-demo-bar{display:none!important}}
+</style>
+<script src="../../datos/institucion.js"></script>
+<script>/* si el archivo se abre suelto, sin la carpeta datos/ */
+window.DEMO_INSTITUCION = window.DEMO_INSTITUCION || {"catalogo": {"nombre": "Compras en Claro"}, "institucion": {"nombre": "Instituto Nacional de Servicios Públicos Integrados", "siglas": "INSEPI", "direccion": "Av. Los Próceres Imaginarios núm. 100, Santo Domingo", "telefono": "809-000-0000", "correoCompras": "compras@insepi.demo", "web": "www.insepi.demo", "unidadCompras": "Departamento de Compras y Contrataciones"}};</script>
+</head>
+<body>
+<div class="cc-demo-bar" role="note"><a class="cc-brand" href="../../" title="Volver al catálogo">← Compras en Claro</a><span class="cc-txt">Demostración con datos ficticios del <b>INSEPI</b>. El ejemplo arma la notificación de una licitación con dos adjudicatarios y dos ítems desiertos.</span><button type="button" id="cc-ejemplo">Cargar ejemplo</button></div>
+
+<header>
+  <p class="eyebrow">INSEPI (institución ficticia) · Departamento de Compras y Contrataciones</p>
+  <h1>Generador de Notificación de Adjudicación</h1>
+  <p>Completa los campos dinámicos a la izquierda; la vista previa se actualiza sola. Cuando esté listo, descarga el documento en formato Word.</p>
+</header>
+
+<div class="wrap" id="formWrap">
+
+  <div class="col">
+
+    <div class="card ai-config">
+      <h2>Precarga con IA (desde informe económico)</h2>
+      <p class="hint">Adjunta el informe económico (Excel .xlsx o PDF del acta/análisis) y la IA precargará oferentes, ítems adjudicados, precios y desiertos. Usa Google Gemini.</p>
+      <div class="field">
+        <label>Clave de API de Google Gemini</label>
+        <input type="password" id="gemini-key" placeholder="Pega aquí tu API key de Gemini" autocomplete="off">
+        <div style="font-size:11.5px;color:var(--navy-2);margin-top:4px;">
+          <a href="#" id="gemini-key-help" style="color:var(--navy-2);font-weight:bold;">¿Cómo obtener la clave?</a>
+          &middot; <span id="gemini-key-status">sin configurar</span>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
+          <button type="button" class="btn-secondary" id="gemini-key-save" style="font-size:12px;padding:6px 12px;">Guardar clave</button>
+          <button type="button" class="btn-secondary" id="gemini-key-clear" style="font-size:12px;padding:6px 12px;">Borrar clave</button>
+        </div>
+        <div id="gemini-help-box" style="display:none;font-size:11.5px;color:var(--navy-2);margin-top:8px;background:#f7f2e6;border:1px solid var(--gold-light);border-radius:6px;padding:9px 11px;line-height:1.5;"></div>
+      </div>
+      <div class="field">
+        <label>Modelo</label>
+        <select id="gemini-model">
+          <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (500/día · recomendado)</option>
+          <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite (500/día)</option>
+          <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (20/día)</option>
+          <option value="gemini-3.6-flash">gemini-3.6-flash (20/día · más preciso)</option>
+          <option value="gemini-2.5-flash">gemini-2.5-flash (20/día)</option>
+        </select>
+      </div>
+      <input type="file" id="ai-informe-file" accept="application/pdf,.pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,.xlsx,.xls" multiple style="display:none">
+      <button type="button" class="btn-secondary" id="ai-informe-btn" style="margin-top:6px;">📎 Adjuntar informe(s) económico(s) y precargar</button>
+      <div id="ai-informe-tag" style="font-size:11.5px;color:var(--navy-2);margin-top:6px;"></div>
+      <div id="ai-informe-result" style="margin-top:8px;"></div>
+    </div>
+
+    <div class="card">
+      <h2>Datos generales</h2>
+      <p class="hint">Identificación del proceso y del acto que se notifica.</p>
+      <div class="row2">
+        <div class="field">
+          <label>N.º de comunicación</label>
+          <input type="text" id="fComunicacion" value="DCC-179-2026">
+        </div>
+        <div class="field">
+          <label>N.º de referencia del proceso</label>
+          <input type="text" id="fReferencia" value="INSEPI-CCC-LPN-2026-0001">
+        </div>
+      </div>
+      <div class="field">
+        <label>Tipo de proceso</label>
+        <select id="fTipoProceso">
+          <option value="Licitación Pública Nacional" selected>Licitación Pública Nacional</option>
+          <option value="Licitación Pública Internacional">Licitación Pública Internacional</option>
+          <option value="Comparación de Precios">Comparación de Precios</option>
+          <option value="Proceso de Excepción">Proceso de Excepción</option>
+          <option value="Compra Menor">Compra Menor</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Objeto de la licitación</label>
+        <textarea id="fObjeto">adquisición de equipos informáticos para la Sede Central y las oficinas regionales del INSEPI</textarea>
+      </div>
+      <div class="field">
+        <label>Etiqueta de renglón (aplica a toda la adjudicación)</label>
+        <select id="fEtiquetaRenglon">
+          <option value="Ítem" selected>Ítem</option>
+          <option value="Lote">Lote</option>
+        </select>
+      </div>
+      <input type="hidden" id="fResReglamento" value="">
+      <input type="hidden" id="fFechaResReglamento" value="">
+      <div class="row2">
+        <div class="field">
+          <label>N.º de acta del comité</label>
+          <input type="text" id="fActa" value="005">
+        </div>
+        <div class="field">
+          <label>Fecha del acta</label>
+          <input type="date" id="fFechaActa" value="2026-06-18">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Banco de ítems del proceso</h2>
+      <p class="hint">Importa una sola vez desde la Solicitud de Compra. Cada ítem solo puede asignarse a un oferente — al asignarlo deja de estar disponible para los demás.</p>
+      <div class="import-row-mini">
+        <button type="button" class="btn-secondary" id="btnAbrirBancoImport">⭱ Importar ítems del proceso (JSON)</button>
+        <input type="file" id="bancoImportFile" accept="application/json,.json" style="display:none">
+      </div>
+      <div id="bancoItemsList"></div>
+    </div>
+
+    <div class="card">
+      <h2>Adjudicación por oferente</h2>
+      <p class="hint">Cada oferente genera su propia tabla. Agrega artículos desde el banco o manualmente dentro de cada ítem/lote.</p>
+      <div class="field" style="max-width:220px;">
+        <label>% ITBIS por defecto (nuevos ítems)</label>
+        <input type="number" id="fItbis" value="18" min="0" step="0.01">
+      </div>
+      <label style="display:flex;align-items:center;gap:6px;font-weight:normal;margin-top:-6px;margin-bottom:6px;">
+        <input type="checkbox" id="fItbisExento" style="width:auto;">
+        Exento de ITBIS por defecto
+      </label>
+      <p class="hint" style="margin-top:-6px;" id="hintItbis">El "Precio unitario" ingresado en cada artículo se considera SIN ITBIS. El % de ITBIS (o la condición de exento) se define y se calcula por cada ítem/renglón individualmente; estos valores solo prellenan los ítems nuevos que agregues.</p>
+      <div id="oferentesContainer"></div>
+      <button class="btn-add" id="btnAddOferente">+ Añadir oferente</button>
+    </div>
+
+    <div class="card">
+      <h2>Condiciones de la contratación</h2>
+      <div class="field">
+        <label>Tiempo de entrega</label>
+        <input type="text" id="fTiempoEntrega" value="Cinco (5) días calendario contados a partir de la fecha de la recepción de la Orden de Compra.">
+      </div>
+      <div class="field">
+        <label>Lugar de entrega</label>
+        <input type="text" id="fLugarEntrega" value="Almacén central del INSEPI, Sede Central.">
+      </div>
+      <div class="field">
+        <label>Condiciones de pago</label>
+        <textarea id="fCondPago">100% pago total contra entrega de las licencias requeridas, validado por una certificación de recepción por parte de la Dirección de Tecnología de la Información y Comunicación.</textarea>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 id="desiertosTitulo">Ítems declarados desiertos</h2>
+      <p class="hint" id="desiertosHint">Ítems no adjudicados por falta de oferta o incumplimiento técnico.</p>
+      <div class="import-row-mini">
+        <button type="button" class="btn-secondary" id="btnCargarDesiertosBanco">⭱ Cargar desde el banco los no asignados</button>
+      </div>
+      <div id="desiertosContainer"></div>
+      <button class="btn-add" id="btnAddDesierto">+ Añadir ítem desierto</button>
+    </div>
+
+    <div class="card">
+      <h2>Garantía de fiel cumplimiento</h2>
+      <div class="row3">
+        <div class="field">
+          <label>% de garantía</label>
+          <input type="number" id="fPctGarantia" value="1" min="0" step="0.1">
+        </div>
+        <div class="field">
+          <label>Días hábiles para constituirla</label>
+          <input type="number" id="fDiasGarantia" value="5" min="1">
+        </div>
+        <div class="field">
+          <label>Días para depósito físico</label>
+          <input type="number" id="fDiasDeposito" value="5" min="1">
+        </div>
+      </div>
+      <div class="field">
+        <label>Monto mínimo exento (US$)</label>
+        <input type="text" id="fMontoExento" value="10,000.00">
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Cierre y firma</h2>
+      <div class="field">
+        <label>Ciudad de emisión</label>
+        <input type="text" id="fCiudad" value="Santo Domingo de Guzmán, Distrito Nacional">
+      </div>
+      <div class="field">
+        <label>Fecha de notificación</label>
+        <input type="date" id="fFechaNotif" value="2026-06-19">
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label>Nombre del firmante</label>
+          <input type="text" id="fFirmante" value="Ramiro Antonio Bisonó Herrera">
+        </div>
+        <div class="field">
+          <label>Cargo del firmante</label>
+          <input type="text" id="fCargo" value="Encargado de Compras y Contrataciones (ficticio).">
+        </div>
+      </div>
+      <div class="field">
+        <label>Iniciales / referencia interna</label>
+        <input type="text" id="fIniciales" value="RB/ld.">
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn-primary" id="btnDownloadWord">⬇ Descargar documento Word (.docx)</button>
+      <button class="btn-secondary" id="btnRenderPreview">↻ Actualizar vista previa</button>
+      <button class="btn-secondary" id="btnExportData">⭳ Exportar datos</button>
+      <button class="btn-secondary" id="btnAbrirImportData">⭱ Importar datos (progreso guardado de este formulario)</button>
+      <input type="file" id="importFile" accept="application/json,.json" style="display:none">
+      <button class="btn-clear" id="btnClearFields">✕ Limpiar campos</button>
+    </div>
+
+  </div>
+
+  <div class="col">
+    <div class="preview-shell">
+      <div class="preview-label">Vista previa del documento</div>
+      <div id="preview"></div>
+      <div class="fx-note">La vista previa es aproximada. El archivo .doc descargado se abre directamente en Microsoft Word conservando tablas y negritas.</div>
+    </div>
+  </div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
+<script>
+/* ---------- Logo institucional (incrustado, sin dependencias externas) ---------- */
+const LOGO_BASE64 = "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"; /* logo ficticio del INSEPI */
+const LOGO_SRC = "data:image/png;base64," + LOGO_BASE64;
+
+/* ---------- Conversión de números a letras (español) ---------- */
+const UNIDADES = ["", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve"];
+const DIEZ_DIECINUEVE = ["diez","once","doce","trece","catorce","quince","dieciséis","diecisiete","dieciocho","diecinueve"];
+const VEINTI = ["veinte","veintiuno","veintidós","veintitrés","veinticuatro","veinticinco","veintiséis","veintisiete","veintiocho","veintinueve"];
+const DECENAS = ["","","","treinta","cuarenta","cincuenta","sesenta","setenta","ochenta","noventa"];
+const CENTENAS = ["","ciento","doscientos","trescientos","cuatrocientos","quinientos","seiscientos","setecientos","ochocientos","novecientos"];
+
+function grupoALetras(n){
+  if(n === 0) return "";
+  if(n === 100) return "cien";
+  let str = "";
+  const c = Math.floor(n/100);
+  const resto = n % 100;
+  if(c > 0) str += CENTENAS[c] + " ";
+  if(resto >= 10 && resto <= 19){
+    str += DIEZ_DIECINUEVE[resto-10];
+  } else if(resto >= 20 && resto <= 29){
+    str += VEINTI[resto-20];
+  } else if(resto >= 30){
+    const d = Math.floor(resto/10);
+    const u = resto % 10;
+    str += DECENAS[d];
+    if(u > 0) str += " y " + UNIDADES[u];
+  } else if(resto > 0){
+    str += UNIDADES[resto];
+  }
+  return str.trim();
+}
+
+function numeroALetras(num){
+  if(num === 0) return "cero";
+  let out = "";
+  const miles = Math.floor(num/1000);
+  const resto = num % 1000;
+  if(miles > 0){
+    out += (miles === 1 ? "mil" : grupoALetras(miles) + " mil");
+    if(resto > 0) out += " ";
+  }
+  if(resto > 0) out += grupoALetras(resto);
+  return out.trim();
+}
+
+function diaALetras(dia){
+  if(dia === 1) return "primero";
+  return numeroALetras(dia);
+}
+
+const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+
+function fechaLarga(isoDate){
+  if(!isoDate) return "";
+  const [y,m,d] = isoDate.split("-").map(Number);
+  const dia = diaALetras(d);
+  const mes = MESES[m-1];
+  const anioLetras = numeroALetras(y);
+  return `${dia} (${d}) de ${mes} de ${anioLetras} (${y})`;
+}
+
+/* ---------- Utilidades de formato ---------- */
+function money(n, symbol){
+  const val = isNaN(n) ? 0 : n;
+  return symbol + val.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+function esc(str){
+  return String(str==null?'':str).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+function etiquetaRenglon(){
+  const el = document.getElementById('fEtiquetaRenglon');
+  return el ? el.value : 'Ítem';
+}
+function etiquetaRenglonPlural(){
+  const et = etiquetaRenglon();
+  return et === 'Lote' ? 'lotes' : 'ítems';
+}
+
+/* ---------- Estado dinámico: oferentes ---------- */
+let oferenteCount = 0;
+let itemCounters = {};
+
+function addOferente(prefill){
+  oferenteCount++;
+  const gid = oferenteCount;
+  itemCounters[gid] = 0;
+  const div = document.createElement('div');
+  div.className = 'oferente-block';
+  div.id = 'oferente-' + gid;
+  div.innerHTML = `
+    <button class="btn-remove-group" data-action="removeOferente" data-gid="${gid}">✕ Quitar oferente</button>
+    <div class="oferente-head">
+      <div class="field">
+        <label>Nombre del oferente</label>
+        <input type="text" class="ofNombre" value="${prefill && prefill.nombre ? esc(prefill.nombre) : ''}" placeholder="Ej. Tecnologías Arrecife Azul, S.A.S.">
+      </div>
+    </div>
+    <div class="itemsContainer" id="items-${gid}"></div>
+    <button class="btn-add" data-action="addItem" data-gid="${gid}">+ Añadir ${etiquetaRenglon().toLowerCase()}</button>
+    <div class="subtotal-line" id="subtotal-${gid}">Subtotal: RD$0.00 &nbsp;|&nbsp; ITBIS: RD$0.00 &nbsp;|&nbsp; Total adjudicado: RD$0.00</div>
+  `;
+  document.getElementById('oferentesContainer').appendChild(div);
+  if(prefill && prefill.items){
+    prefill.items.forEach(it => addItem(gid, it));
+  } else {
+    addItem(gid);
+  }
+  renderBancoPanel();
+}
+
+function removeOferente(gid){
+  const el = document.getElementById('oferente-' + gid);
+  if(el) el.remove();
+  // liberar del banco cualquier artículo que estuviera asignado a este oferente
+  bancoItems.forEach(b => { if(b.asignado && String(b.asignado.gid) === String(gid)) b.asignado = null; });
+  refreshAllBancoSelects();
+  renderBancoPanel();
+  renderPreview();
+}
+
+/* ---------- Banco de ítems del proceso (importación única, asignación exclusiva) ---------- */
+let bancoItems = [];
+let bancoCounter = 0;
+
+function importarBancoItems(event){
+  const file = event.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    let data;
+    try{
+      data = JSON.parse(e.target.result);
+    }catch(err){
+      alert('El archivo seleccionado no es un JSON válido.');
+      return;
+    }
+
+    let renglones = [];
+    if(Array.isArray(data.renglones) && data.renglones.length){
+      // formato nuevo agrupado: respeta qué artículos van juntos dentro del mismo lote
+      renglones = data.renglones.map(r => ({
+        num: String(r.num),
+        articulos: (r.articulos||[]).map(a => ({
+          descripcion: a.descripcion || a.descArticulo || '',
+          cantidad: Number(a.cantidad) || 0
+        })).filter(a => a.descripcion)
+      })).filter(r => r.articulos.length);
+    } else {
+      // formato plano de compatibilidad: cada entrada es un renglón con un solo artículo
+      const lista = Array.isArray(data) ? data : data.items;
+      if(Array.isArray(lista)){
+        renglones = lista.map((it, idx) => ({
+          num: it.codigoItem || String(idx+1),
+          articulos: [{ descripcion: it.descripcion || it.descArticulo || '', cantidad: Number(it.cantidad)||0 }]
+        }));
+      }
+    }
+
+    if(!renglones.length){
+      alert('El archivo no contiene ítems reconocibles.');
+      return;
+    }
+
+    renglones.forEach(r => {
+      bancoCounter++;
+      bancoItems.push({ id: bancoCounter, num: r.num, articulos: r.articulos, asignado: null });
+    });
+    renderBancoPanel();
+    refreshAllBancoSelects();
+    event.target.value = '';
+  };
+  reader.onerror = () => {
+    alert('No se pudo leer el archivo seleccionado.');
+  };
+  reader.readAsText(file);
+}
+
+function nombreOferente(gid){
+  const block = document.getElementById('oferente-' + gid);
+  if(!block) return 'Oferente ' + gid;
+  const nombre = block.querySelector('.ofNombre').value.trim();
+  return nombre || ('Oferente ' + gid);
+}
+
+function resumenArticulosBanco(b){
+  if(b.articulos.length > 1){
+    return b.articulos.map((a, i) => `${b.num}.${i+1} ${a.descripcion}`).join('; ');
+  }
+  return b.articulos[0] ? b.articulos[0].descripcion : '(sin descripción)';
+}
+
+function renderBancoPanel(){
+  const wrap = document.getElementById('bancoItemsList');
+  if(!wrap) return;
+  if(!bancoItems.length){
+    wrap.innerHTML = '<p class="hint">Aún no has importado ítems del proceso.</p>';
+    return;
+  }
+  const et = etiquetaRenglon();
+  wrap.innerHTML = bancoItems.map(b => {
+    const disponible = !b.asignado;
+    const estado = disponible ? 'Disponible' : `Asignado a ${esc(nombreOferente(b.asignado.gid))}`;
+    return `<div class="banco-item ${disponible?'banco-disponible':'banco-asignado'}">
+      <span><b>${esc(et)} ${esc(b.num)}</b> — ${esc(resumenArticulosBanco(b))}</span>
+      <span class="banco-estado">${estado}</span>
+    </div>`;
+  }).join('');
+}
+
+function refreshBancoSelect(gid, iid){
+  const sel = document.getElementById(`bancoSelect-${gid}-${iid}`);
+  if(!sel) return;
+  const et = etiquetaRenglon();
+  sel.innerHTML = '<option value="">— Seleccionar del banco de ítems —</option>' +
+    bancoItems.filter(b => !b.asignado).map(b =>
+      `<option value="${b.id}">${esc(et)} ${esc(b.num)} — ${esc(resumenArticulosBanco(b))}</option>`
+    ).join('');
+}
+
+function refreshAllBancoSelects(){
+  document.querySelectorAll('.bancoSelect').forEach(sel => {
+    const m = sel.id.match(/^bancoSelect-(\d+)-(\d+)$/);
+    if(m) refreshBancoSelect(m[1], m[2]);
+  });
+}
+
+function liberarBancoIdSiNoQuedanLineas(bancoId){
+  if(!bancoId) return;
+  const quedan = document.querySelectorAll(`.articulo-line[data-banco-id="${bancoId}"]`).length > 0;
+  if(!quedan){
+    const banco = bancoItems.find(b => String(b.id) === String(bancoId));
+    if(banco) banco.asignado = null;
+  }
+}
+
+function addArticuloFromBanco(gid, iid){
+  const sel = document.getElementById(`bancoSelect-${gid}-${iid}`);
+  const bid = sel.value;
+  if(!bid) return;
+  const banco = bancoItems.find(b => String(b.id) === String(bid));
+  if(!banco || banco.asignado) return;
+  banco.asignado = { gid, iid };
+
+  // si este ítem del banco ya estaba cargado como "desierto", ya no corresponde -> se quita esa fila
+  document.querySelectorAll(`.desierto-row[data-banco-id="${banco.id}"]`).forEach(row => row.remove());
+
+  const container = document.getElementById(`articulos-${gid}-${iid}`);
+  banco.articulos.forEach((art, idx) => {
+    const vacia = idx === 0 ? Array.from(container.querySelectorAll('.articulo-line')).find(l =>
+      !l.dataset.bancoId && !l.querySelector('.itArticuloDesc').value.trim()
+    ) : null;
+    if(vacia){
+      vacia.dataset.bancoId = banco.id;
+      vacia.querySelector('.itArticuloDesc').value = art.descripcion;
+      vacia.querySelector('.itArticuloCant').value = art.cantidad;
+    } else {
+      addArticulo(gid, iid, { desc:art.descripcion, cant:art.cantidad, precio:0, bancoId:banco.id }, true);
+    }
+  });
+  onArticuloChange(gid, iid);
+  sel.value = '';
+  refreshAllBancoSelects();
+  renderBancoPanel();
+}
+
+/* ---------- Ítems / Lotes con artículos de precio propio ---------- */
+function addItem(gid, prefill){
+  itemCounters[gid]++;
+  const iid = itemCounters[gid];
+  const container = document.getElementById('items-' + gid);
+  const row = document.createElement('div');
+  row.className = 'item-row';
+  row.id = `item-${gid}-${iid}`;
+  const pctInicial = (prefill && prefill.pct !== undefined && prefill.pct !== null) ? prefill.pct : pctItbis();
+  const exentoInicial = (prefill && prefill.exento !== undefined) ? !!prefill.exento : isItbisExento();
+  row.innerHTML = `
+    <div class="item-row-head">
+      <div class="field" style="flex:1;">
+        <label>${etiquetaRenglon()} #</label>
+        <input type="text" class="itNum" value="${prefill && prefill.num ? esc(prefill.num) : ''}">
+      </div>
+      <div class="field item-itbis-field">
+        <label>% ITBIS</label>
+        <input type="number" class="itPctItbis" min="0" step="0.01" value="${pctInicial}" ${exentoInicial?'disabled':''}>
+      </div>
+      <label class="item-exento-label">
+        <input type="checkbox" class="itExento" ${exentoInicial?'checked':''}>
+        Exento
+      </label>
+      <div class="item-row-total" id="itemtotal-${gid}-${iid}">Total: RD$0.00</div>
+      <button class="btn-remove" data-action="removeItem" data-gid="${gid}" data-iid="${iid}" title="Quitar ${etiquetaRenglon().toLowerCase()}">✕</button>
+    </div>
+    <div class="articulos-container" id="articulos-${gid}-${iid}"></div>
+    <div class="add-articulo-row">
+      <select class="bancoSelect" id="bancoSelect-${gid}-${iid}"><option value="">— Seleccionar del banco de ítems —</option></select>
+      <button type="button" class="btn-add-mini" data-action="addArticuloFromBanco" data-gid="${gid}" data-iid="${iid}">+ Agregar del banco</button>
+      <button type="button" class="btn-add-mini" data-action="addArticulo" data-gid="${gid}" data-iid="${iid}">+ Agregar artículo manual</button>
+    </div>
+  `;
+  container.appendChild(row);
+
+  const itPctInput = row.querySelector('.itPctItbis');
+  const itExentoChk = row.querySelector('.itExento');
+  itPctInput.addEventListener('input', function(){ recalcItemTotal(gid, iid); });
+  itExentoChk.addEventListener('change', function(){
+    itPctInput.disabled = itExentoChk.checked;
+    recalcItemTotal(gid, iid);
+  });
+
+  let articulosIniciales = [];
+  if(prefill && prefill.articulos && prefill.articulos.length){
+    articulosIniciales = prefill.articulos;
+  } else if(prefill && prefill.desc){
+    // compatibilidad con formato antiguo (una sola descripción + cant/precio a nivel de renglón)
+    articulosIniciales = [{ desc: prefill.desc, cant: prefill.cant||0, precio: prefill.precio||0 }];
+  }
+  if(articulosIniciales.length){
+    articulosIniciales.forEach(a => addArticulo(gid, iid, a, true));
+  } else {
+    addArticulo(gid, iid, null, true);
+  }
+  refreshBancoSelect(gid, iid);
+  recalcItemTotal(gid, iid);
+}
+
+function normalizeArticulo(a){
+  if(!a) return { desc:'', cant:0, precio:0, bancoId:null };
+  if(typeof a === 'string') return { desc:a, cant:0, precio:0, bancoId:null };
+  return { desc:a.desc||'', cant:a.cant||0, precio:a.precio||0, bancoId:a.bancoId||null };
+}
+
+function addArticulo(gid, iid, prefillArticulo, skipPreview){
+  const container = document.getElementById(`articulos-${gid}-${iid}`);
+  if(!container) return;
+  const p = normalizeArticulo(prefillArticulo);
+  const wrap = document.createElement('div');
+  wrap.className = 'articulo-line';
+  if(p.bancoId) wrap.dataset.bancoId = p.bancoId;
+  wrap.innerHTML = `
+    <input type="text" class="itArticuloDesc" value="${esc(p.desc)}" placeholder="Descripción del artículo">
+    <input type="number" class="itArticuloCant" min="0" value="${p.cant || ''}" placeholder="Cant.">
+    <input type="number" class="itArticuloPrecio" min="0" step="0.01" value="${p.precio || ''}" placeholder="Precio unit.">
+    <span class="articulo-subtotal">RD$0.00</span>
+    <button type="button" class="btn-remove-mini" data-action="removeArticulo" data-gid="${gid}" data-iid="${iid}" title="Quitar artículo">✕</button>
+  `;
+  container.appendChild(wrap);
+  wrap.querySelector('.itArticuloCant').addEventListener('input', function(){ onArticuloChange(gid, iid); });
+  wrap.querySelector('.itArticuloPrecio').addEventListener('input', function(){ onArticuloChange(gid, iid); });
+  onArticuloChange(gid, iid, skipPreview);
+}
+
+function onArticuloChange(gid, iid, skip){
+  const container = document.getElementById(`articulos-${gid}-${iid}`);
+  if(container){
+    container.querySelectorAll('.articulo-line').forEach(line => {
+      const cant = parseFloat(line.querySelector('.itArticuloCant').value) || 0;
+      const precio = parseFloat(line.querySelector('.itArticuloPrecio').value) || 0;
+      const subtotalEl = line.querySelector('.articulo-subtotal');
+      if(subtotalEl) subtotalEl.textContent = money(cant*precio, 'RD$');
+    });
+  }
+  recalcItemTotal(gid, iid);
+  if(!skip) renderPreview();
+}
+
+function recalcItemTotal(gid, iid){
+  const container = document.getElementById(`articulos-${gid}-${iid}`);
+  let subtotal = 0;
+  if(container){
+    container.querySelectorAll('.articulo-line').forEach(line => {
+      const cant = parseFloat(line.querySelector('.itArticuloCant').value) || 0;
+      const precio = parseFloat(line.querySelector('.itArticuloPrecio').value) || 0;
+      subtotal += cant*precio;
+    });
+  }
+  const row = document.getElementById(`item-${gid}-${iid}`);
+  const exento = !!(row && row.querySelector('.itExento') && row.querySelector('.itExento').checked);
+  const pct = row ? (parseFloat(row.querySelector('.itPctItbis').value) || 0) : 0;
+  const itbis = exento ? 0 : subtotal * (pct/100);
+  const total = subtotal + itbis;
+  const totalEl = document.getElementById(`itemtotal-${gid}-${iid}`);
+  if(totalEl){
+    totalEl.textContent = exento
+      ? `Subtotal: ${money(subtotal,'RD$')} | Exento | Total: ${money(total,'RD$')}`
+      : `Subtotal: ${money(subtotal,'RD$')} | ITBIS (${pct}%): ${money(itbis,'RD$')} | Total: ${money(total,'RD$')}`;
+  }
+}
+
+function removeArticulo(btn, gid, iid){
+  const line = btn.closest('.articulo-line');
+  const container = line.parentElement;
+  const bancoId = line.dataset.bancoId;
+  if(container.querySelectorAll('.articulo-line').length <= 1){
+    line.querySelector('.itArticuloDesc').value = '';
+    line.querySelector('.itArticuloCant').value = '';
+    line.querySelector('.itArticuloPrecio').value = '';
+    delete line.dataset.bancoId;
+  } else {
+    line.remove();
+  }
+  liberarBancoIdSiNoQuedanLineas(bancoId);
+  recalcItemTotal(gid, iid);
+  refreshAllBancoSelects();
+  renderBancoPanel();
+  renderPreview();
+}
+
+function removeItem(gid, iid){
+  const el = document.getElementById(`item-${gid}-${iid}`);
+  const bancoIds = [];
+  if(el){
+    el.querySelectorAll('.articulo-line').forEach(line => {
+      if(line.dataset.bancoId) bancoIds.push(line.dataset.bancoId);
+    });
+    el.remove();
+  }
+  bancoIds.forEach(liberarBancoIdSiNoQuedanLineas);
+  refreshAllBancoSelects();
+  renderBancoPanel();
+  renderPreview();
+}
+
+/* ---------- Estado dinámico: ítems desiertos ---------- */
+let desiertoCount = 0;
+
+function addDesierto(prefill){
+  desiertoCount++;
+  const id = desiertoCount;
+  const container = document.getElementById('desiertosContainer');
+  const row = document.createElement('div');
+  row.className = 'desierto-row';
+  row.id = 'desierto-' + id;
+  if(prefill && prefill.bancoId) row.dataset.bancoId = prefill.bancoId;
+  row.innerHTML = `
+    <div>
+      <label>${etiquetaRenglon()} #</label>
+      <input type="text" class="dsNum" value="${prefill && prefill.num ? esc(prefill.num) : ''}">
+    </div>
+    <div>
+      <label>Descripción</label>
+      <input type="text" class="dsDesc" value="${prefill && prefill.desc ? esc(prefill.desc) : ''}">
+    </div>
+    <button class="btn-remove" data-action="removeDesierto" data-id="${id}" title="Quitar">✕</button>
+  `;
+  container.appendChild(row);
+  renderPreview();
+}
+
+function removeDesierto(id){
+  const el = document.getElementById('desierto-' + id);
+  if(el) el.remove();
+  renderPreview();
+}
+
+function cargarDesiertosDelBanco(){
+  if(!bancoItems.length){
+    alert('Aún no has importado el banco de ítems del proceso (usa "Importar ítems del proceso (JSON)" arriba).');
+    return;
+  }
+  const yaCargados = new Set(
+    Array.from(document.querySelectorAll('.desierto-row'))
+      .map(r => r.dataset.bancoId)
+      .filter(Boolean)
+  );
+  const noAsignados = bancoItems.filter(b => !b.asignado && !yaCargados.has(String(b.id)));
+  if(!noAsignados.length){
+    alert('No hay ' + etiquetaRenglonPlural() + ' sin asignar en el banco (o ya están todos cargados aquí).');
+    return;
+  }
+  noAsignados.forEach(b => {
+    addDesierto({ num: b.num, desc: resumenArticulosBanco(b), bancoId: b.id });
+  });
+}
+
+/* ---------- Construcción del contenido del documento ---------- */
+function isItbisExento(){
+  const el = document.getElementById('fItbisExento');
+  return !!(el && el.checked);
+}
+
+function pctItbis(){
+  if(isItbisExento()) return 0;
+  const el = document.getElementById('fItbis');
+  const v = el ? parseFloat(el.value) : NaN;
+  return isNaN(v) ? 0 : v;
+}
+
+function gatherOferentes(){
+  const groups = [];
+  document.querySelectorAll('.oferente-block').forEach(block => {
+    const nombre = block.querySelector('.ofNombre').value.trim();
+    const items = [];
+    block.querySelectorAll('.item-row').forEach(r => {
+      const num = r.querySelector('.itNum').value.trim();
+      const itExentoEl = r.querySelector('.itExento');
+      const itPctEl = r.querySelector('.itPctItbis');
+      const itExento = !!(itExentoEl && itExentoEl.checked);
+      const itPct = itExento ? 0 : (parseFloat(itPctEl && itPctEl.value) || 0);
+      const articulos = [];
+      r.querySelectorAll('.articulo-line').forEach(line => {
+        const desc = line.querySelector('.itArticuloDesc').value.trim();
+        const cant = parseFloat(line.querySelector('.itArticuloCant').value) || 0;
+        const precio = parseFloat(line.querySelector('.itArticuloPrecio').value) || 0;
+        if(desc || cant || precio){
+          articulos.push({desc, cant, precio, total: cant*precio});
+        }
+      });
+      const subtotal = articulos.reduce((s,a)=>s+a.total,0);
+      const itbis = itExento ? 0 : subtotal * (itPct/100);
+      const total = subtotal + itbis;
+      if(num || articulos.length){
+        items.push({num, articulos, subtotal, itbis, total, pct: itPct, exento: itExento});
+      }
+    });
+    const subtotalGrupo = items.reduce((s,i)=>s+i.subtotal,0);
+    const itbisGrupo = items.reduce((s,i)=>s+i.itbis,0);
+    const totalGrupo = subtotalGrupo + itbisGrupo;
+    const todosExentos = items.length > 0 && items.every(i => i.exento);
+    // ¿todos los ítems no exentos comparten el mismo % de ITBIS? útil para mostrar la tasa en el resumen
+    const pctsNoExentos = items.filter(i => !i.exento).map(i => i.pct);
+    const pctUniforme = pctsNoExentos.length && pctsNoExentos.every(p => p === pctsNoExentos[0]) ? pctsNoExentos[0] : null;
+    // update subtotal label live
+    const gidMatch = block.id.match(/oferente-(\d+)/);
+    if(gidMatch){
+      const lbl = document.getElementById('subtotal-' + gidMatch[1]);
+      if(lbl){
+        lbl.textContent = todosExentos
+          ? `Subtotal: ${money(subtotalGrupo,'RD$')} | Total adjudicado: ${money(totalGrupo,'RD$')}`
+          : `Subtotal: ${money(subtotalGrupo,'RD$')} | ITBIS${pctUniforme!==null?` (${pctUniforme}%)`:''}: ${money(itbisGrupo,'RD$')} | Total adjudicado: ${money(totalGrupo,'RD$')}`;
+      }
+    }
+    if(nombre || items.length){
+      groups.push({nombre, items, subtotalGrupo, itbisGrupo, totalGrupo, pctUniforme, exento: todosExentos});
+    }
+  });
+  return groups;
+}
+
+function gatherDesiertos(){
+  const rows = [];
+  document.querySelectorAll('.desierto-row').forEach(r => {
+    const num = r.querySelector('.dsNum').value.trim();
+    const desc = r.querySelector('.dsDesc').value.trim();
+    if(num || desc) rows.push({num, desc});
+  });
+  return rows;
+}
+
+function documentoBase(tipoProceso){
+  const t = (tipoProceso || '').toLowerCase();
+  if(t.includes('licitación')) return { articulo: 'el', nombre: 'pliego de condiciones' };
+  return { articulo: 'la', nombre: 'ficha técnica' };
+}
+
+function buildHeaderHTML(){
+  const comunicacion = document.getElementById('fComunicacion').value.trim();
+  return `<table class="doc-header-table"><tr>
+    <td class="dh-logo"><img src="${LOGO_SRC}" alt="INSEPI (ficticio)" width="230" height="55" style="width:230px;height:55px;"></td>
+    <td class="dh-meta"><b>Notificación de adjudicación</b><br>${esc(comunicacion)}</td>
+  </tr></table><div class="doc-header-rule"></div>`;
+}
+
+// Institución (demo): datos ficticios de datos/institucion.js
+const INST = Object.assign({nombre:'Instituto Nacional de Servicios Públicos Integrados', siglas:'INSEPI', web:'www.insepi.demo'},
+  ((window.DEMO_INSTITUCION||{}).institucion)||{});
+function buildDocumentBody(){
+  const comunicacion = document.getElementById('fComunicacion').value.trim();
+  const referencia = document.getElementById('fReferencia').value.trim();
+  const tipoProceso = document.getElementById('fTipoProceso').value.trim();
+  const objeto = document.getElementById('fObjeto').value.trim();
+  const resReglamento = document.getElementById('fResReglamento').value.trim();
+  const fechaResReglamento = fechaLarga(document.getElementById('fFechaResReglamento').value);
+  const acta = document.getElementById('fActa').value.trim();
+  const fechaActa = fechaLarga(document.getElementById('fFechaActa').value);
+  const tiempoEntrega = document.getElementById('fTiempoEntrega').value.trim();
+  const lugarEntrega = document.getElementById('fLugarEntrega').value.trim();
+  const condPago = document.getElementById('fCondPago').value.trim();
+  const pctGarantia = document.getElementById('fPctGarantia').value.trim();
+  const diasGarantia = document.getElementById('fDiasGarantia').value.trim();
+  const diasDeposito = document.getElementById('fDiasDeposito').value.trim();
+  const montoExento = document.getElementById('fMontoExento').value.trim();
+  const ciudad = document.getElementById('fCiudad').value.trim();
+  const fechaNotif = fechaLarga(document.getElementById('fFechaNotif').value);
+  const firmante = document.getElementById('fFirmante').value.trim();
+  const cargo = document.getElementById('fCargo').value.trim();
+  const iniciales = document.getElementById('fIniciales').value.trim();
+
+  const oferentes = gatherOferentes();
+  const desiertos = gatherDesiertos();
+
+  let html = '';
+  html += `<h2>NOTIFICACIÓN DE ADJUDICACIÓN</h2>`;
+  html += `<p class="center"><b>PROCESO DE ${esc(tipoProceso).toUpperCase()},</b><br><b>REFERENCIA NÚMERO ${esc(referencia)}</b></p>`;
+
+  const docBase = documentoBase(tipoProceso);
+  html += `<p>Por medio de la presente, el Departamento de Compras y Contrataciones del ${esc(INST.nombre)} (${esc(INST.siglas)}), actuando de conformidad con la normativa vigente de compras y contrataciones públicas y ${docBase.articulo} ${docBase.nombre} del proceso de ${esc(tipoProceso).toLowerCase()}, llevado a cabo para la <b>${esc(objeto)}</b>, les notifica los resultados del acta de adjudicación, aprobado por el Comité de Compras y Contrataciones, mediante resoluciones contenidas en el acta número ${esc(acta)}, de fecha ${esc(fechaActa)}, a saber:</p>`;
+
+  html += `<p><b>ADMITE</b> como válida la existencia del quórum reglamentario para sesionar en la presente reunión, conforme a las normas internas de funcionamiento del Comité de Compras y Contrataciones.</p>`;
+
+  html += `<p><b>ADJUDICA</b> el procedimiento de ${esc(tipoProceso).toLowerCase()} para la <b>${esc(objeto)}</b>, de la siguiente manera:</p>`;
+
+  oferentes.forEach(g => {
+    html += `<table><thead><tr><th>Nombre del oferente</th><th>${etiquetaRenglon()}(s)</th><th>Descripción</th><th>Cantidad</th><th>Precio unitario</th><th>% ITBIS</th><th>Total adjudicado</th></tr></thead><tbody>`;
+    const totalFilas = g.items.reduce((s,it) => s + (it.articulos.length || 1), 0);
+    let esPrimeraFilaGlobal = true;
+    g.items.forEach((it) => {
+      const arts = it.articulos.length ? it.articulos : [{desc:'', cant:0, precio:0, total:0}];
+      const pctLabel = it.exento ? 'Exento' : `${it.pct}%`;
+      arts.forEach((a, aIdx) => {
+        html += '<tr>';
+        if(esPrimeraFilaGlobal){
+          html += `<td class="ofname"${totalFilas>1?` rowspan="${totalFilas}"`:''}><b>${esc(g.nombre)}</b></td>`;
+          esPrimeraFilaGlobal = false;
+        }
+        if(aIdx === 0){
+          html += `<td class="num"${arts.length>1?` rowspan="${arts.length}"`:''}>${esc(it.num)}</td>`;
+        }
+        const subNum = arts.length > 1 ? `<b>${esc(it.num)}.${aIdx+1}</b> — ` : '';
+        html += `<td>${subNum}${esc(a.desc)}</td><td class="num">${a.cant}</td><td class="money">${money(a.precio,'RD$')}</td>`;
+        if(aIdx === 0){
+          html += `<td class="num"${arts.length>1?` rowspan="${arts.length}"`:''}>${esc(pctLabel)}</td>`;
+          html += `<td class="money"${arts.length>1?` rowspan="${arts.length}"`:''}>${money(it.total,'RD$')}</td>`;
+        }
+        html += '</tr>';
+      });
+    });
+    html += `<tr class="total-row"><td colspan="5">&nbsp;</td><td><b>Subtotal:</b></td><td class="money"><b>${money(g.subtotalGrupo,'RD$')}</b></td></tr>`;
+    if(!g.exento){
+      html += `<tr class="total-row"><td colspan="5">&nbsp;</td><td><b>ITBIS${g.pctUniforme!==null?` (${g.pctUniforme}%)`:''}:</b></td><td class="money"><b>${money(g.itbisGrupo,'RD$')}</b></td></tr>`;
+    }
+    html += `<tr class="total-row"><td colspan="5">&nbsp;</td><td><b>Total adjudicado:</b></td><td class="money"><b>${money(g.totalGrupo,'RD$')}</b></td></tr>`;
+    html += `</tbody></table>`;
+  });
+
+  html += `<table><tr><th colspan="2">Condiciones de la contratación</th></tr>
+    <tr><td><b>Tiempo de entrega:</b></td><td>${esc(tiempoEntrega)}</td></tr>
+    <tr><td><b>Lugar de entrega:</b></td><td>${esc(lugarEntrega)}</td></tr>
+    <tr><td><b>Condiciones de pago:</b></td><td>${esc(condPago)}</td></tr>
+  </table>`;
+
+  if(desiertos.length){
+    html += `<p><b>DECLARA</b> desiertos los siguientes ${etiquetaRenglonPlural()}, por no ser ofertados o cumplir técnicamente.</p>`;
+    html += `<table><tr><th>${etiquetaRenglon()}(s)</th><th>Descripción</th></tr>`;
+    desiertos.forEach(d => {
+      html += `<tr><td class="num"><b>${esc(d.num)}</b></td><td>${esc(d.desc)}</td></tr>`;
+    });
+    html += `</table>`;
+  }
+
+  html += `<p><b>ORDENA</b> al Departamento de Compras y Contrataciones la notificación de la presente decisión a todos los oferentes participantes y la publicación de esta notificación en la sección de transparencia del portal web institucional (${esc(INST.web)}).</p>`;
+
+  html += `<p><b>GARANTÍA DE FIEL CUMPLIMIENTO DE CONTRATO:</b></p>`;
+  html += `<p>El adjudicatario deberá constituir una Póliza mediante una compañía aseguradora autorizada por la Superintendencia de Seguros para operar en la República Dominicana o una entidad Bancaria autorizada, en un plazo de ${numeroALetras(parseInt(diasGarantia)||0)} (${esc(diasGarantia)}) días hábiles, contados a partir de la notificación de la adjudicación, por el importe del ${numeroALetras(parseInt(pctGarantia)||0).toUpperCase()} POR CIENTO (${esc(pctGarantia)}%) del monto total del contrato a intervenir, a disposición del ${esc(INST.siglas)}. Esta garantía será devuelta una vez que el adjudicatario cumpla con sus obligaciones a satisfacción del ${esc(INST.siglas)}, y no quede pendiente la aplicación de multa o penalidad alguna. La misma deberá estar vigente por el tiempo establecido en la vigencia del contrato.</p>`;
+  html += `<p><i>Se encuentran exentos de la entrega de dicha fianza aquellos contratos cuyo valor sea inferior al equivalente de ${money(parseFloat(montoExento.replace(/,/g,''))||0,'US$')}.</i></p>`;
+  html += `<p><b>La garantía debe ser depositada en físico y en original en el Departamento de Compras y Contrataciones del ${esc(INST.siglas)}, en un plazo no mayor a ${numeroALetras(parseInt(diasDeposito)||0)} (${esc(diasDeposito)}) días luego de esta notificación.</b></p>`;
+
+  html += `<p>La presente notificación ha sido levantada en la ciudad de ${esc(ciudad)}, el día ${esc(fechaNotif)}.</p>`;
+
+  html += `<p>Atentamente,</p>`;
+  html += `<div class="signature"><p><b>${esc(firmante)}</b><br>${esc(cargo)}</p></div>`;
+  html += `<p>${esc(iniciales)}</p>`;
+
+  return html;
+}
+
+function renderPreview(){
+  document.getElementById('preview').innerHTML = buildHeaderHTML() + buildDocumentBody();
+}
+
+/* ---------- Descarga como Word (.doc, compatible con MS Word) ---------- */
+/* ================= Generador de .docx real (OOXML) ================= */
+const EMU_PER_INCH = 914400;
+const LOGO_W = 456, LOGO_H = 110;
+
+function xmlEsc(s){
+  return String(s==null?'':s)
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;')
+    .replace(/'/g,'&apos;');
+}
+function decodeEntities(s){
+  return s
+    .replace(/&nbsp;/g,'\u00A0')
+    .replace(/&#8220;/g,'\u201C')
+    .replace(/&#8221;/g,'\u201D')
+    .replace(/&#8230;/g,'\u2026')
+    .replace(/&amp;/g,'&')
+    .replace(/&lt;/g,'<')
+    .replace(/&gt;/g,'>')
+    .replace(/&quot;/g,'"')
+    .replace(/&#39;/g,"'");
+}
+function runXml(text, opts){
+  opts = opts || {};
+  let rPr = '<w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/>';
+  if(opts.bold) rPr += '<w:b/>';
+  if(opts.italic) rPr += '<w:i/>';
+  if(opts.underline) rPr += '<w:u w:val="single"/>';
+  if(opts.color) rPr += `<w:color w:val="${opts.color}"/>`;
+  const sz = (opts.size||11)*2;
+  rPr += `<w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/></w:rPr>`;
+  const lines = String(text==null?'':text).split('\n');
+  const body = lines.map((l,i) => (i>0?'<w:br/>':'') + `<w:t xml:space="preserve">${xmlEsc(l)}</w:t>`).join('');
+  return `<w:r>${rPr}${body}</w:r>`;
+}
+
+/* ---- mini-parser: convierte el HTML (generado por buildDocumentBody) a OOXML, sin depender del DOM ---- */
+function getAttr(attrsStr, name){
+  const re = new RegExp(name + '="([^"]*)"');
+  const m = re.exec(attrsStr||'');
+  return m ? m[1] : null;
+}
+function hasClass(attrsStr, cls){
+  const classAttr = getAttr(attrsStr, 'class') || '';
+  return classAttr.split(/\s+/).includes(cls);
+}
+function inlineHtmlToRunsXml(innerHtml, baseOpts){
+  baseOpts = baseOpts || {};
+  let xml = '';
+  const re = /<(b|i|u|br)\s*\/?>|<\/(b|i|u)>|<[^>]+>|([^<]+)/g;
+  const stack = [Object.assign({}, baseOpts)];
+  let m;
+  while((m = re.exec(innerHtml))){
+    if(m[1]){
+      const tag = m[1];
+      if(tag === 'br'){ xml += '<w:r><w:br/></w:r>'; continue; }
+      const opts = Object.assign({}, stack[stack.length-1]);
+      if(tag==='b') opts.bold = true;
+      if(tag==='i') opts.italic = true;
+      if(tag==='u') opts.underline = true;
+      stack.push(opts);
+    } else if(m[2]){
+      if(stack.length>1) stack.pop();
+    } else if(m[3]){
+      const text = decodeEntities(m[3]);
+      if(text) xml += runXml(text, stack[stack.length-1]);
+    }
+  }
+  return xml;
+}
+function extractBlocks(html){
+  const blocks = [];
+  const re = /<(h2|p|table|div)\b([^>]*)>([\s\S]*?)<\/\1>/g;
+  let m;
+  while((m = re.exec(html))){
+    blocks.push({ tag: m[1], attrs: m[2], inner: m[3] });
+  }
+  return blocks;
+}
+function extractRows(tableInner){
+  const rows = [];
+  const re = /<tr([^>]*)>([\s\S]*?)<\/tr>/g;
+  let m;
+  while((m = re.exec(tableInner))){
+    rows.push({ attrs: m[1], inner: m[2] });
+  }
+  return rows;
+}
+function extractCells(rowInner){
+  const cells = [];
+  const re = /<(th|td)([^>]*)>([\s\S]*?)<\/\1>/g;
+  let m;
+  while((m = re.exec(rowInner))){
+    cells.push({ tag: m[1], attrs: m[2], inner: m[3] });
+  }
+  return cells;
+}
+function tcXml(innerXml, opts){
+  opts = opts || {};
+  let tcPr = '<w:tcPr>';
+  if(opts.width) tcPr += `<w:tcW w:w="${opts.width}" w:type="dxa"/>`;
+  if(opts.colspan) tcPr += `<w:gridSpan w:val="${opts.colspan}"/>`;
+  if(opts.vMergeRestart) tcPr += '<w:vMerge w:val="restart"/>';
+  if(opts.vMergeContinue) tcPr += '<w:vMerge/>';
+  if(opts.noBorder) tcPr += '<w:tcBorders><w:top w:val="none"/><w:left w:val="none"/><w:bottom w:val="none"/><w:right w:val="none"/></w:tcBorders>';
+  if(opts.shade) tcPr += `<w:shd w:val="clear" w:color="auto" w:fill="${opts.shade}"/>`;
+  tcPr += `<w:vAlign w:val="${opts.valign||'center'}"/></w:tcPr>`;
+  return `<w:tc>${tcPr}${innerXml}</w:tc>`;
+}
+function trXml(cellsXml){ return `<w:tr>${cellsXml}</w:tr>`; }
+function tblXml(rowsXml, colWidths, noBorders){
+  const grid = '<w:tblGrid>' + colWidths.map(w => `<w:gridCol w:w="${w}"/>`).join('') + '</w:tblGrid>';
+  const bd = noBorders
+    ? ['top','left','bottom','right','insideH','insideV'].map(s => `<w:${s} w:val="none" w:sz="0" w:space="0"/>`).join('')
+    : ['top','left','bottom','right','insideH','insideV'].map(s => `<w:${s} w:val="single" w:sz="4" w:space="0" w:color="444444"/>`).join('');
+  const tblPr = `<w:tblPr><w:tblW w:w="0" w:type="auto"/><w:tblBorders>${bd}</w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr>`;
+  return `<w:tbl>${tblPr}${grid}${rowsXml}</w:tbl>`;
+}
+/* Reconstruye la grilla completa (fila x columna) respetando rowspan+colspan,
+   ya que en HTML las filas cubiertas por un rowspan simplemente omiten esa celda,
+   mientras que en OOXML cada fila debe incluir una celda "vMerge" explícita. */
+function buildTableGrid(tableInner){
+  const rows = extractRows(tableInner);
+  const parsedRows = rows.map(r => ({
+    isTotalRow: hasClass(r.attrs,'total-row'),
+    cells: extractCells(r.inner).map(c => ({
+      tag: c.tag, inner: c.inner,
+      colspan: parseInt(getAttr(c.attrs,'colspan')||'1',10),
+      rowspan: parseInt(getAttr(c.attrs,'rowspan')||'1',10),
+      isNum: hasClass(c.attrs,'num'),
+      isMoney: hasClass(c.attrs,'money')
+    }))
+  }));
+  const grid = [];
+  const active = {};
+  let maxCols = 0;
+  parsedRows.forEach(row => {
+    const gridRow = [];
+    let colIndex = 0, cellIdx = 0;
+    while(cellIdx < row.cells.length || (active[colIndex] && active[colIndex].remaining > 0)){
+      if(active[colIndex] && active[colIndex].remaining > 0){
+        gridRow.push({ type:'continue', colspan: active[colIndex].colspan });
+        active[colIndex].remaining--;
+        colIndex += active[colIndex].colspan;
+      } else if(cellIdx < row.cells.length){
+        const cell = row.cells[cellIdx++];
+        gridRow.push({ type:'real', cell });
+        if(cell.rowspan > 1) active[colIndex] = { remaining: cell.rowspan - 1, colspan: cell.colspan };
+        colIndex += cell.colspan;
+      } else break;
+    }
+    maxCols = Math.max(maxCols, colIndex);
+    grid.push({ isTotalRow: row.isTotalRow, cells: gridRow });
+  });
+  return { grid, maxCols };
+}
+function tableHtmlToXml(tableInner){
+  const { grid, maxCols } = buildTableGrid(tableInner);
+  const totalWidth = 9360;
+  const colWidth = Math.floor(totalWidth / Math.max(maxCols,1));
+  const colWidths = new Array(maxCols).fill(colWidth);
+
+  const rowsXml = grid.map(row => {
+    const cellsXml = row.cells.map(gc => {
+      const width = colWidth * gc.colspan;
+      if(gc.type === 'continue'){
+        return tcXml('<w:p/>', { width, colspan: gc.colspan>1?gc.colspan:null, vMergeContinue:true });
+      }
+      const c = gc.cell;
+      const isHeader = c.tag === 'th';
+      let align = 'left';
+      if(isHeader || c.isNum) align = 'center';
+      if(c.isMoney) align = 'right';
+      let shade = null;
+      if(isHeader) shade = '0F5257';
+      if(row.isTotalRow) shade = 'DCEBEA';
+      const runOpts = isHeader ? {bold:true, color:'FFFFFF'} : (row.isTotalRow ? {bold:true} : {});
+      const runs = inlineHtmlToRunsXml(c.inner, runOpts);
+      const para = `<w:p><w:pPr><w:jc w:val="${align}"/><w:spacing w:after="0"/></w:pPr>${runs || '<w:r><w:t></w:t></w:r>'}</w:p>`;
+      return tcXml(para, {width, colspan: c.colspan>1?c.colspan:null, shade, vMergeRestart: c.rowspan>1});
+    }).join('');
+    return trXml(cellsXml);
+  }).join('');
+
+  return tblXml(rowsXml, colWidths);
+}
+function documentBodyHtmlToXml(html){
+  const blocks = extractBlocks(html);
+  return blocks.map(b => {
+    if(b.tag === 'h2'){
+      return `<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:after="80"/></w:pPr>${inlineHtmlToRunsXml(b.inner,{bold:true,size:13})}</w:p>`;
+    }
+    if(b.tag === 'p'){
+      const align = hasClass(b.attrs,'center') ? 'center' : (hasClass(b.attrs,'no-justify') ? 'left' : 'both');
+      const runs = inlineHtmlToRunsXml(b.inner, {});
+      return `<w:p><w:pPr><w:jc w:val="${align}"/><w:spacing w:after="200" w:line="276" w:lineRule="auto"/></w:pPr>${runs || '<w:r><w:t></w:t></w:r>'}</w:p>`;
+    }
+    if(b.tag === 'table'){
+      return tableHtmlToXml(b.inner);
+    }
+    if(b.tag === 'div'){
+      return documentBodyHtmlToXml(b.inner);
+    }
+    return '';
+  }).join('');
+}
+function imageRunXml(widthIn, heightIn){
+  const cx = Math.round(widthIn * EMU_PER_INCH);
+  const cy = Math.round(heightIn * EMU_PER_INCH);
+  return `<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0">`+
+    `<wp:extent cx="${cx}" cy="${cy}"/><wp:effectExtent l="0" t="0" r="0" b="0"/>`+
+    `<wp:docPr id="1" name="Logo"/>`+
+    `<wp:cNvGraphicFramePr><a:graphicFrameLocks noChangeAspect="1"/></wp:cNvGraphicFramePr>`+
+    `<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">`+
+    `<pic:pic><pic:nvPicPr><pic:cNvPr id="0" name="logo.png"/><pic:cNvPicPr/></pic:nvPicPr>`+
+    `<pic:blipFill><a:blip r:embed="rIdLogo"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>`+
+    `<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>`+
+    `</pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`;
+}
+function buildHeaderXmlBlock(){
+  const comunicacion = document.getElementById('fComunicacion').value.trim();
+  const imgXml = imageRunXml(2.5, 2.5*(LOGO_H/LOGO_W));
+  const leftCell = tcXml(`<w:p><w:pPr><w:jc w:val="left"/><w:spacing w:after="0"/></w:pPr>${imgXml}</w:p>`, {width:4680, noBorder:true});
+  const rightPara = `<w:p><w:pPr><w:jc w:val="right"/><w:spacing w:after="0"/></w:pPr>${runXml('Notificación de adjudicación',{bold:true})}<w:r><w:br/></w:r>${runXml(comunicacion,{})}</w:p>`;
+  const rightCell = tcXml(rightPara, {width:4680, noBorder:true});
+  const headerTable = tblXml(trXml(leftCell+rightCell), [4680,4680], true);
+  const rule = `<w:p><w:pPr><w:spacing w:after="200"/><w:pBdr><w:bottom w:val="single" w:sz="6" w:space="1" w:color="000000"/></w:pBdr></w:pPr></w:p>`;
+  return headerTable + rule;
+}
+function buildDocumentXmlFull(){
+  const bodyHtml = buildDocumentBody();
+  const content = buildHeaderXmlBlock() + documentBodyHtmlToXml(bodyHtml);
+  const sectPr = `<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1872" w:right="1440" w:bottom="1440" w:left="1440" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr>`;
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n`+
+    `<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" `+
+    `xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" `+
+    `xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" `+
+    `xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" `+
+    `xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">`+
+    `<w:body>${content}${sectPr}</w:body></w:document>`;
+}
+
+const DOCX_CONTENT_TYPES_XML = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+<Default Extension="xml" ContentType="application/xml"/>
+<Default Extension="png" ContentType="image/png"/>
+<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>
+<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>
+<Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/>
+</Types>`;
+
+const DOCX_RELS_XML = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/>
+<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/>
+</Relationships>`;
+
+const DOCX_DOCUMENT_RELS_XML = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+<Relationship Id="rIdLogo" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image1.png"/>
+<Relationship Id="rIdStyles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+</Relationships>`;
+
+const DOCX_STYLES_XML = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/><w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr></w:rPrDefault></w:docDefaults>
+<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>
+</w:styles>`;
+
+const DOCX_CORE_XML = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+<dc:title>Notificación de Adjudicación</dc:title>
+</cp:coreProperties>`;
+
+const DOCX_APP_XML = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties">
+</Properties>`;
+
+async function downloadWord(){
+  if(typeof JSZip === 'undefined'){
+    alert('No se pudo cargar la librería necesaria para generar el Word (JSZip), posiblemente por falta de conexión a internet o una red que bloquea cdnjs.cloudflare.com. Verifica tu conexión e intenta de nuevo.');
+    return;
+  }
+  const referencia = document.getElementById('fReferencia').value.trim() || 'documento';
+  const filename = `Notificacion_adjudicacion_${referencia.replace(/[^a-zA-Z0-9-]/g,'_')}.docx`;
+
+  const documentXml = buildDocumentXmlFull();
+  const zip = new JSZip();
+  zip.file('[Content_Types].xml', DOCX_CONTENT_TYPES_XML);
+  zip.file('_rels/.rels', DOCX_RELS_XML);
+  zip.file('docProps/core.xml', DOCX_CORE_XML);
+  zip.file('docProps/app.xml', DOCX_APP_XML);
+  zip.file('word/document.xml', documentXml);
+  zip.file('word/styles.xml', DOCX_STYLES_XML);
+  zip.file('word/_rels/document.xml.rels', DOCX_DOCUMENT_RELS_XML);
+  zip.file('word/media/image1.png', LOGO_BASE64, {base64:true});
+
+  const blob = await zip.generateAsync({
+    type:'blob',
+    mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+  });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+/* ---------- Exportar / Importar / Limpiar ---------- */
+
+/* ---------- Exportar / Importar / Limpiar ---------- */
+const SIMPLE_FIELD_IDS = [
+  'fComunicacion','fReferencia','fTipoProceso','fObjeto','fEtiquetaRenglon',
+  'fResReglamento','fFechaResReglamento','fActa','fFechaActa',
+  'fTiempoEntrega','fLugarEntrega','fCondPago','fItbis',
+  'fPctGarantia','fDiasGarantia','fDiasDeposito','fMontoExento',
+  'fCiudad','fFechaNotif','fFirmante','fCargo','fIniciales'
+];
+
+function exportData(){
+  const data = {};
+  SIMPLE_FIELD_IDS.forEach(id => {
+    const el = document.getElementById(id);
+    if(el) data[id] = el.value;
+  });
+  const chkExento = document.getElementById('fItbisExento');
+  data.fItbisExento = !!(chkExento && chkExento.checked);
+  data.oferentes = gatherOferentes().map(g => ({
+    nombre: g.nombre,
+    items: g.items.map(it => ({num: it.num, articulos: it.articulos, pct: it.pct, exento: it.exento}))
+  }));
+  data.desiertos = gatherDesiertos();
+
+  const referencia = (document.getElementById('fReferencia').value || 'datos').trim();
+  const filename = `Datos_notificacion_${referencia.replace(/[^a-zA-Z0-9-]/g,'_')}.json`;
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function importData(event){
+  const file = event.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    let data;
+    try{
+      data = JSON.parse(e.target.result);
+    }catch(err){
+      alert('El archivo seleccionado no es un JSON válido.');
+      return;
+    }
+
+    if((Array.isArray(data.renglones) || Array.isArray(data.items)) && !Array.isArray(data.oferentes)){
+      alert('Este archivo parece ser un export de ítems (de la Solicitud de Compra), no un progreso guardado de este formulario.\n\nUsa el botón "⭱ Importar ítems del proceso (JSON)" que está arriba, junto al Banco de ítems.');
+      event.target.value = '';
+      return;
+    }
+
+    aplicarDatosFormulario(data);
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+/* Reconstruye el formulario desde un objeto de datos (usado por importar JSON y por precarga IA) */
+function aplicarDatosFormulario(data){
+  SIMPLE_FIELD_IDS.forEach(id => {
+    if(data[id] !== undefined){
+      const el = document.getElementById(id);
+      if(el) el.value = data[id];
+    }
+  });
+  const chkExento = document.getElementById('fItbisExento');
+  if(chkExento){
+    chkExento.checked = !!data.fItbisExento;
+    toggleItbisExentoUI();
+  }
+
+  document.getElementById('oferentesContainer').innerHTML = '';
+  oferenteCount = 0;
+  itemCounters = {};
+  bancoItems = [];
+  bancoCounter = 0;
+  (data.oferentes || []).forEach(g => addOferente(g));
+  if(!data.oferentes || data.oferentes.length === 0) addOferente();
+
+  document.getElementById('desiertosContainer').innerHTML = '';
+  desiertoCount = 0;
+  (data.desiertos || []).forEach(d => addDesierto(d));
+
+  renderBancoPanel();
+  refreshAllBancoSelects();
+  renderPreview();
+}
+
+function clearFields(){
+  const confirmClear = confirm('¿Seguro que deseas limpiar todos los campos dinámicos? Esta acción no se puede deshacer.');
+  if(!confirmClear) return;
+
+  SIMPLE_FIELD_IDS.forEach(id => {
+    if(id === 'fResReglamento' || id === 'fFechaResReglamento') return; // se mantienen fijos
+    const el = document.getElementById(id);
+    if(!el) return;
+    if(el.tagName === 'SELECT'){
+      el.selectedIndex = 0;
+    } else {
+      el.value = '';
+    }
+  });
+
+  const chkExento = document.getElementById('fItbisExento');
+  if(chkExento){
+    chkExento.checked = false;
+    toggleItbisExentoUI();
+  }
+
+  document.getElementById('oferentesContainer').innerHTML = '';
+  oferenteCount = 0;
+  itemCounters = {};
+  addOferente();
+
+  document.getElementById('desiertosContainer').innerHTML = '';
+  desiertoCount = 0;
+
+  bancoItems = [];
+  bancoCounter = 0;
+  renderBancoPanel();
+  refreshAllBancoSelects();
+
+  renderPreview();
+}
+
+/* ---------- Live update on any input change ---------- */
+document.getElementById('formWrap').addEventListener('input', (e) => {
+  renderPreview();
+});
+document.getElementById('formWrap').addEventListener('change', (e) => {
+  if(e.target && e.target.id === 'fEtiquetaRenglon'){
+    refreshEtiquetaLabels();
+  }
+  renderPreview();
+});
+
+function refreshEtiquetaLabels(){
+  const et = etiquetaRenglon();
+  const etPlural = etiquetaRenglonPlural();
+  document.querySelectorAll('.itNum, .dsNum').forEach(inp => {
+    const lbl = inp.parentElement.querySelector('label');
+    if(lbl) lbl.textContent = et + ' #';
+  });
+  document.querySelectorAll('.item-row').forEach(row => {
+    const removeBtn = row.querySelector('.item-row-head .btn-remove');
+    if(removeBtn) removeBtn.title = 'Quitar ' + et.toLowerCase();
+  });
+  document.querySelectorAll('.oferente-block').forEach(block => {
+    const addBtn = block.querySelector(':scope > .btn-add');
+    if(addBtn) addBtn.textContent = `+ Añadir ${et.toLowerCase()}`;
+  });
+  const desiertosTitulo = document.getElementById('desiertosTitulo');
+  if(desiertosTitulo) desiertosTitulo.textContent = `${et}s declarados desiertos`;
+  const desiertosHint = document.getElementById('desiertosHint');
+  if(desiertosHint) desiertosHint.textContent = `${et}s no adjudicados por falta de oferta o incumplimiento técnico.`;
+  const btnAddDesierto = document.getElementById('btnAddDesierto');
+  if(btnAddDesierto) btnAddDesierto.textContent = `+ Añadir ${et.toLowerCase()} desierto`;
+}
+
+/* ---------- Delegación de eventos para botones dinámicos (más confiable que onclick inline) ---------- */
+document.addEventListener('click', function(e){
+  const el = e.target.closest('[data-action]');
+  if(!el) return;
+  const action = el.dataset.action;
+  const gid = el.dataset.gid;
+  const iid = el.dataset.iid;
+  const id = el.dataset.id;
+  if(action === 'removeOferente') removeOferente(gid);
+  else if(action === 'addItem') addItem(gid);
+  else if(action === 'removeItem') removeItem(gid, iid);
+  else if(action === 'addArticuloFromBanco') addArticuloFromBanco(gid, iid);
+  else if(action === 'addArticulo') addArticulo(gid, iid);
+  else if(action === 'removeArticulo') removeArticulo(el, gid, iid);
+  else if(action === 'removeDesierto') removeDesierto(id);
+});
+
+/* ---------- Conexión de botones estáticos (addEventListener, no onclick inline) ---------- */
+document.getElementById('btnAbrirBancoImport').addEventListener('click', function(){
+  document.getElementById('bancoImportFile').click();
+});
+document.getElementById('bancoImportFile').addEventListener('change', importarBancoItems);
+document.getElementById('btnAddOferente').addEventListener('click', function(){ addOferente(); });
+document.getElementById('btnAddDesierto').addEventListener('click', function(){ addDesierto(); });
+document.getElementById('btnCargarDesiertosBanco').addEventListener('click', cargarDesiertosDelBanco);
+document.getElementById('btnDownloadWord').addEventListener('click', downloadWord);
+document.getElementById('btnRenderPreview').addEventListener('click', renderPreview);
+document.getElementById('btnExportData').addEventListener('click', exportData);
+document.getElementById('btnAbrirImportData').addEventListener('click', function(){
+  document.getElementById('importFile').click();
+});
+document.getElementById('importFile').addEventListener('change', importData);
+document.getElementById('btnClearFields').addEventListener('click', clearFields);
+
+function toggleItbisExentoUI(){
+  const chk = document.getElementById('fItbisExento');
+  const inputPct = document.getElementById('fItbis');
+  const hint = document.getElementById('hintItbis');
+  const exento = !!(chk && chk.checked);
+  if(inputPct) inputPct.disabled = exento;
+  if(hint) hint.textContent = exento
+    ? 'Los nuevos ítems que agregues se marcarán como exentos de ITBIS por defecto (puedes cambiarlo en cada ítem).'
+    : 'El "Precio unitario" ingresado en cada artículo se considera SIN ITBIS. El % de ITBIS o la condición de exento se define por cada ítem/renglón; este valor solo prellena los ítems nuevos.';
+}
+document.getElementById('fItbisExento').addEventListener('change', toggleItbisExentoUI);
+toggleItbisExentoUI();
+
+/* ---------- Inicialización: un oferente vacío (el botón "Cargar ejemplo" llena todo) ---------- */
+addOferente();
+
+/* ================= MOTOR IA (Gemini) — precarga desde informe económico ================= */
+var CLAVE_API_FIJA = ""; // demo: dejar siempre vacío. La clave se pega en pantalla y queda solo en este navegador.
+
+function getGeminiKey(){
+  if(CLAVE_API_FIJA && CLAVE_API_FIJA.trim()) return CLAVE_API_FIJA.trim();
+  var el = document.getElementById('gemini-key');
+  return el ? (el.value||'').trim() : '';
+}
+function getGeminiModel(){ return (document.getElementById('gemini-model')||{}).value || 'gemini-3.5-flash-lite'; }
+var CADENA_MODELOS_IA = ['gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-2.5-flash-lite','gemini-3.6-flash','gemini-2.5-flash'];
+
+function iaFileToBase64(file){
+  return new Promise(function(res, rej){
+    var r = new FileReader();
+    r.onload = function(){ res(String(r.result).split(',')[1]); };
+    r.onerror = function(){ rej(new Error('No se pudo leer '+file.name)); };
+    r.readAsDataURL(file);
+  });
+}
+function iaExcelATexto(file){
+  return new Promise(function(res, rej){
+    var r = new FileReader();
+    r.onload = function(e){
+      try{
+        var wb = XLSX.read(new Uint8Array(e.target.result), {type:'array'});
+        var txt = '';
+        wb.SheetNames.forEach(function(n){ txt += '\n=== Hoja: '+n+' ===\n' + XLSX.utils.sheet_to_csv(wb.Sheets[n]); });
+        res(txt);
+      }catch(err){ rej(err); }
+    };
+    r.onerror = function(){ rej(new Error('No se pudo leer '+file.name)); };
+    r.readAsArrayBuffer(file);
+  });
+}
+function informeAParts(files){
+  return Promise.all([].map.call(files, function(f){
+    var nombre = f.name.toLowerCase();
+    if(nombre.endsWith('.xlsx') || nombre.endsWith('.xls')){
+      return iaExcelATexto(f).then(function(txt){ return [{text:'--- Informe (Excel) '+f.name+' ---\n'+txt}]; });
+    }
+    return iaFileToBase64(f).then(function(b64){ return [{text:'--- Informe (PDF) '+f.name+' ---'},{inline_data:{mime_type:'application/pdf',data:b64}}]; });
+  })).then(function(arrs){ var parts=[]; arrs.forEach(function(a){ a.forEach(function(p){ parts.push(p); }); }); return parts; });
+}
+
+function geminiFetchReintento(modelPref, payload, onEstado){
+  var key=getGeminiKey(), MAX=6;
+  var modelos=[modelPref].concat(CADENA_MODELOS_IA.filter(function(m){return m!==modelPref;}));
+  function esCuota(s,d){ if(s===429)return true; var em=(d&&d.error&&d.error.message)||''; return /quota|rate.?limit|exceeded/i.test(em); }
+  function segEspera(d){ try{var det=d&&d.error&&d.error.details;if(det){for(var i=0;i<det.length;i++){var x=det[i];if(x&&/RetryInfo/i.test(x['@type']||'')&&x.retryDelay){var m=String(x.retryDelay).match(/([\d.]+)/);if(m)return Math.ceil(parseFloat(m[1]));}}}}catch(e){} var em=(d&&d.error&&d.error.message)||''; var mm=em.match(/retry in\s+([\d.]+)\s*s/i); if(mm)return Math.ceil(parseFloat(mm[1])); return 20; }
+  function llamar(model){ var url='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent?key='+encodeURIComponent(key); return fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}).then(function(r){return r.json().then(function(d){return {ok:r.ok,status:r.status,data:d,model:model};});}); }
+  return new Promise(function(resolve,reject){
+    function ronda(n){ var espera=20; function probar(i){
+      if(i>=modelos.length){ if(n>=MAX){ resolve({ok:false,status:429,data:{error:{message:'Cuota agotada en todos los modelos tras '+MAX+' rondas.'}}}); return; }
+        var rest=espera; if(onEstado)onEstado('Todos los modelos con cuota agotada. Ronda '+n+'/'+(MAX-1)+' — esperando '+rest+'s…');
+        var tick=setInterval(function(){rest-=1;if(rest>0&&onEstado)onEstado('Todos los modelos con cuota agotada. Ronda '+n+'/'+(MAX-1)+' — esperando '+rest+'s…');},1000);
+        setTimeout(function(){clearInterval(tick);ronda(n+1);},espera*1000); return; }
+      var model=modelos[i]; if(onEstado)onEstado(i===0&&n===1?'Procesando con '+model+'…':'Probando con '+model+'…');
+      llamar(model).then(function(r){ if(r.ok){resolve(r);return;} if(esCuota(r.status,r.data)){espera=Math.max(espera,segEspera(r.data));probar(i+1);return;} resolve(r); }).catch(function(e){reject(e);});
+    } probar(0); } ronda(1);
+  });
+}
+
+function iaPromptInforme(){
+  return [
+    'Eres un asistente del Comité de Compras y Contrataciones de una institución pública de la República Dominicana.',
+    'Se te entrega un informe económico (análisis de ofertas / acta de adjudicación) en Excel o PDF.',
+    '',
+    'TAREA ÚNICA: copia la sección "RESUMEN DE ADJUDICACIÓN" (también llamada "CUADRO DE ADJUDICACIÓN"). Esa sección lista, para cada oferente ganador, los ítems que se le adjudicaron con su monto. NO uses la tabla de "Análisis de Ofertas Económicas" (la de muchas columnas por proveedor) — ESA te confunde. Usa SOLO el Resumen de Adjudicación, que ya trae el reparto final hecho.',
+    '',
+    'Para cada OFERENTE que aparece en el Resumen de Adjudicación, copia:',
+    '- "nombre": la razón social del oferente.',
+    '- "totalAdjudicado": su "Total adjudicado" (número sin símbolos ni comas).',
+    '- "items": un objeto por cada ítem que se le adjudicó, con:',
+    '    · "num": número del ítem/renglón (tal cual el resumen).',
+    '    · "desc": descripción del bien.',
+    '    · "cant": cantidad.',
+    '    · "montoConItbis": el monto que el Resumen de Adjudicación muestra para ese ítem (ese monto YA incluye el ITBIS; es el total final del ítem). Cópialo como número, sin símbolos ni comas.',
+    '',
+    'REGLAS ESTRICTAS del reparto:',
+    '- Copia los ítems EXACTAMENTE bajo el oferente donde el Resumen los pone. Un ítem pertenece a UN SOLO oferente. NUNCA pongas el mismo número de ítem en dos oferentes distintos.',
+    '- No inventes ítems ni montos. Si un dato no está, usa null.',
+    '- No hagas cálculos con los montos: cópialos tal cual del resumen (el sistema calculará el precio unitario).',
+    '',
+    'También identifica: los ítems DESIERTOS (número y descripción), y datos del proceso (referencia, objeto, número de acta, fecha del acta) si aparecen.',
+    '',
+    'Responde ÚNICAMENTE con un objeto JSON válido, sin markdown, con esta forma EXACTA:',
+    '{',
+    '  "fReferencia": "código o null", "fObjeto": "objeto o null", "fActa": "número o null", "fFechaActa": "AAAA-MM-DD o null",',
+    '  "reparto": [',
+    '    { "nombre": "Razón social S.R.L.", "totalAdjudicado": 349937.26, "items": [',
+    '        { "num": "5", "desc": "Teclado y Mouse Inalámbrico Combo", "cant": 30, "montoConItbis": 51602.58 }',
+    '    ] }',
+    '  ],',
+    '  "desiertos": [ { "num": "8", "desc": "descripción del ítem desierto" } ]',
+    '}'
+  ].join('\n');
+}
+
+function iaMostrarResultado(html){ document.getElementById('ai-informe-result').innerHTML = html; }
+
+function iaPrecargarDesdeInforme(files){
+  var model = getGeminiModel();
+  iaMostrarResultado('<div class="ai-msg load">Leyendo '+files.length+' informe(s) y extrayendo la adjudicación…</div>');
+  informeAParts(files).then(function(parts){
+    var payload = { contents:[{ role:'user', parts:[{text:iaPromptInforme()}].concat(parts) }], generationConfig:{ temperature:0, responseMimeType:'application/json' } };
+    return geminiFetchReintento(model, payload, function(t){ iaMostrarResultado('<div class="ai-msg load">'+esc(t)+'</div>'); });
+  }).then(function(r){
+    if(!r.ok){ var em=(r.data&&r.data.error&&r.data.error.message)?r.data.error.message:('Error HTTP '+r.status); iaMostrarResultado('<div class="ai-msg warn">No se pudo procesar tras varios intentos: '+esc(em)+'</div>'); return; }
+    var text=''; try{ text=r.data.candidates[0].content.parts.map(function(p){return p.text||'';}).join(''); }catch(e){ iaMostrarResultado('<div class="ai-msg warn">La IA no devolvió un resultado interpretable.</div>'); return; }
+    var parsed=null; try{ parsed=JSON.parse(text.replace(/```json/gi,'').replace(/```/g,'').trim()); }catch(e){ iaMostrarResultado('<div class="ai-msg warn">No se pudo interpretar la respuesta.</div><pre style="white-space:pre-wrap;font-size:11px;color:var(--navy-2);margin-top:6px;">'+esc(text.slice(0,1500))+'</pre>'); return; }
+    iaPreviewInforme(parsed);
+  }).catch(function(e){ iaMostrarResultado('<div class="ai-msg warn">Fallo de conexión con Gemini: '+esc(e.message||String(e))+'</div>'); });
+}
+
+// Convierte el "reparto" (Resumen de Adjudicación: oferente -> ítems con monto CON ITBIS)
+// en la estructura "oferentes" del formulario. El código calcula el precio unitario sin ITBIS
+// = montoConItbis / cantidad / 1.18, para que al aplicar 18% se reproduzca el monto exacto.
+function iaCruzarRepartoYPrecios(data){
+  if(Array.isArray(data.oferentes) && data.oferentes.length) return data;
+  var reparto = Array.isArray(data.reparto) ? data.reparto : [];
+  var tabla = Array.isArray(data.tablaItems) ? data.tablaItems : []; // compatibilidad formato anterior
+  var porNum = {};
+  tabla.forEach(function(t){ if(t && t.num!=null) porNum[String(t.num).trim()] = t; });
+  var oferentes = reparto.map(function(o){
+    var items = (Array.isArray(o.items) ? o.items : []).map(function(it){
+      // caso nuevo: it es objeto con montoConItbis
+      if(it && typeof it === 'object' && (it.montoConItbis!=null || it.num!=null)){
+        var cant = Number(it.cant)||0;
+        var pct = 18;
+        var exento = !!it.exento;
+        var precio = 0;
+        if(it.montoConItbis!=null && cant>0){
+          var factor = exento ? 1 : (1 + pct/100);
+          precio = Number(it.montoConItbis) / cant / factor;
+        } else if(it.precio!=null){
+          precio = Number(it.precio)||0; pct = it.exento?0:(it.pct==null?18:Number(it.pct));
+        }
+        return { num:String(it.num||'').trim(), pct:(exento?0:pct), exento:exento,
+                 articulos:[{ desc: it.desc||('Ítem '+(it.num||'')), cant:cant, precio:precio }] };
+      }
+      // caso antiguo: it es un número de ítem, precio en tablaItems
+      var key=String(it).trim(); var t=porNum[key]||{};
+      return { num:key, pct:(t.exento?0:(t.pct==null?18:Number(t.pct))), exento:!!t.exento,
+               articulos:[{ desc:t.desc||('Ítem '+key), cant:Number(t.cant)||0, precio:Number(t.precio)||0 }] };
+    });
+    return { nombre:o.nombre||'', totalEsperado:(o.totalAdjudicado!=null?Number(o.totalAdjudicado):(o.totalEsperado!=null?Number(o.totalEsperado):null)), items:items };
+  });
+  data.oferentes = oferentes;
+  return data;
+}
+
+function iaPreviewInforme(data){
+  data = iaCruzarRepartoYPrecios(data);
+  var ofs = Array.isArray(data.oferentes) ? data.oferentes : [];
+  var des = Array.isArray(data.desiertos) ? data.desiertos : [];
+  var nArt = 0; ofs.forEach(function(o){ (o.items||[]).forEach(function(it){ nArt += (it.articulos||[]).length; }); });
+  if(!ofs.length && !des.length){ iaMostrarResultado('<div class="ai-msg note">La IA no encontró adjudicaciones ni desiertos en el informe. No se tocó nada.</div>'); return; }
+  var html = '<div class="ai-msg note">Extraído del informe: <strong>'+ofs.length+'</strong> oferente(s), <strong>'+nArt+'</strong> artículo(s) adjudicado(s), <strong>'+des.length+'</strong> desierto(s). Al aplicar se <strong>reemplaza</strong> el contenido actual del formulario. Revisa:</div>';
+  var hayDescuadre = false;
+  if(ofs.length){
+    html += '<table class="ai-table"><thead><tr><th>Oferente</th><th>Ítems</th><th>Arts.</th><th>Total calculado</th><th>Total informe</th><th>✓</th></tr></thead><tbody>';
+    ofs.forEach(function(o){
+      var items=(o.items||[]); var nums=items.map(function(it){return it.num;}).filter(Boolean).join(', ');
+      var arts=0; items.forEach(function(it){arts+=(it.articulos||[]).length;});
+      // total calculado con la misma fórmula del generador
+      var totalCalc=0;
+      items.forEach(function(it){
+        var sub=(it.articulos||[]).reduce(function(s,a){return s+(Number(a.cant)||0)*(Number(a.precio)||0);},0);
+        var pct = it.exento ? 0 : (it.pct==null?18:Number(it.pct));
+        totalCalc += sub + (it.exento?0:sub*(pct/100));
+      });
+      var totalEsp = (o.totalEsperado!=null) ? Number(o.totalEsperado) : null;
+      var cuadra = (totalEsp==null) ? null : (Math.abs(totalCalc-totalEsp) < Math.max(1, totalEsp*0.005)); // tolerancia 0.5% o RD$1
+      if(cuadra===false) hayDescuadre=true;
+      var marca = cuadra===null ? '—' : (cuadra ? '<span style="color:#1e7a3a;font-weight:bold;">✓</span>' : '<span style="color:#c0392b;font-weight:bold;">✗</span>');
+      var estilo = cuadra===false ? ' style="background:#fbe9e7;"' : '';
+      html+='<tr'+estilo+'><td>'+esc(o.nombre||'(sin nombre)')+'</td><td>'+esc(nums||'—')+'</td><td>'+arts+'</td><td>RD$'+totalCalc.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+'</td><td>'+(totalEsp==null?'—':('RD$'+totalEsp.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})))+'</td><td style="text-align:center;">'+marca+'</td></tr>';
+    });
+    html += '</tbody></table>';
+    if(hayDescuadre){
+      html += '<div class="ai-msg warn">⚠ Uno o más oferentes (marcados con ✗) NO cuadran con el total del informe. Suele significar que la IA repartió mal los ítems (le asignó a un oferente ítems que son de otro, o perdió alguno). <strong>Revisa el reparto en el informe antes de aplicar</strong>, o corrígelo a mano en el formulario tras aplicar.</div>';
+    }
+  }
+  if(des.length){
+    html += '<div class="ai-msg note" style="margin-top:8px">Desiertos:</div><table class="ai-table"><thead><tr><th>Ítem #</th><th>Descripción</th></tr></thead><tbody>';
+    des.forEach(function(d){ html+='<tr><td>'+esc(String(d.num||''))+'</td><td>'+esc((d.desc||'').slice(0,70))+'</td></tr>'; });
+    html += '</tbody></table>';
+  }
+  html += '<div class="ai-acts"><button type="button" class="btn-primary" id="ai-apply-informe" style="padding:8px 16px;font-size:13px;">Aplicar al formulario</button><button type="button" class="btn-secondary" id="ai-cancel-informe" style="padding:8px 16px;font-size:13px;">Descartar</button></div>';
+  html += '<div class="ai-disc">Datos extraídos por IA del informe. Revisa el formulario y los precios antes de generar el Word; la IA puede equivocarse, sobre todo en documentos escaneados.</div>';
+  iaMostrarResultado(html);
+  document.getElementById('ai-cancel-informe').addEventListener('click', function(){ iaMostrarResultado('<div class="ai-msg note">Precarga descartada. No se modificó nada.</div>'); });
+  document.getElementById('ai-apply-informe').addEventListener('click', function(){
+    var datosForm = {
+      oferentes: ofs.map(function(o){ return { nombre:o.nombre||'', items:(o.items||[]).map(function(it){ return { num:it.num||'', pct:(it.exento?0:(it.pct==null?18:Number(it.pct))), exento:!!it.exento, articulos:(it.articulos||[]).map(function(a){ return { desc:a.desc||'', cant:Number(a.cant)||0, precio:Number(a.precio)||0 }; }) }; }) }; }),
+      desiertos: des.map(function(d){ return { num:d.num||'', desc:d.desc||'' }; })
+    };
+    ['fReferencia','fObjeto','fActa','fFechaActa'].forEach(function(k){ if(data[k]!=null && String(data[k]).trim()!=='' && String(data[k]).toLowerCase()!=='null') datosForm[k]=data[k]; });
+    SIMPLE_FIELD_IDS.forEach(function(id){ if(datosForm[id]===undefined){ var el=document.getElementById(id); if(el) datosForm[id]=el.value; } });
+    datosForm.fItbisExento = document.getElementById('fItbisExento') ? document.getElementById('fItbisExento').checked : false;
+    aplicarDatosFormulario(datosForm);
+    iaMostrarResultado('<div class="ai-msg ok">✓ Formulario precargado ('+ofs.length+' oferente(s), '+nArt+' artículo(s), '+des.length+' desierto(s)). Revisa, ajusta lo que necesites y genera el Word.</div>');
+  });
+}
+
+function iaInitClave(){
+  var keyInput=document.getElementById('gemini-key'), keyStatus=document.getElementById('gemini-key-status'), modelSel=document.getElementById('gemini-model');
+  function refresh(){ var v=(keyInput.value||'').trim(); keyStatus.textContent=v?('configurada ('+v.slice(0,4)+'…'+v.slice(-4)+')'):'sin configurar'; }
+  if(CLAVE_API_FIJA && CLAVE_API_FIJA.trim()){
+    var field=keyInput.closest('.field');
+    if(field){ field.innerHTML='<div class="ia-config-ok"><span class="ia-config-dot"></span><div><strong>IA configurada</strong><div style="font-size:11px;color:var(--navy-2);margin-top:1px;">La clave ya está integrada en este archivo.</div></div></div>'; }
+  } else {
+    try{ var sk=localStorage.getItem('gna_gemini_key'); if(sk)keyInput.value=sk; var sm=localStorage.getItem('gna_gemini_model'); if(sm&&modelSel.querySelector('option[value="'+sm+'"]'))modelSel.value=sm; }catch(e){}
+    refresh();
+    document.getElementById('gemini-key-save').addEventListener('click', function(){ try{localStorage.setItem('gna_gemini_key',keyInput.value.trim());}catch(e){} refresh(); });
+    document.getElementById('gemini-key-clear').addEventListener('click', function(){ keyInput.value=''; try{localStorage.removeItem('gna_gemini_key');}catch(e){} refresh(); });
+    keyInput.addEventListener('input', refresh);
+  }
+  modelSel.addEventListener('change', function(){ try{localStorage.setItem('gna_gemini_model',modelSel.value);}catch(e){} });
+  var helpLink=document.getElementById('gemini-key-help'), helpBox=document.getElementById('gemini-help-box');
+  if(helpLink){ helpLink.addEventListener('click', function(e){ e.preventDefault();
+    if(helpBox.style.display==='none'){ helpBox.innerHTML='<strong>Cómo obtener tu clave de Google Gemini (gratis):</strong><br>1. Entra a <a href="https://aistudio.google.com/apikey" target="_blank" style="color:var(--navy-2);font-weight:bold;">aistudio.google.com/apikey</a> con tu cuenta de Google.<br>2. Pulsa "Crear clave de API".<br>3. Copia la clave (empieza con AIza…) y pégala arriba.<br>4. Pulsa "Guardar clave". Listo.'; helpBox.style.display='block'; }
+    else { helpBox.style.display='none'; }
+  }); }
+  var btn=document.getElementById('ai-informe-btn'), fileInput=document.getElementById('ai-informe-file'), tag=document.getElementById('ai-informe-tag');
+  btn.addEventListener('click', function(){ if(!getGeminiKey()){ iaMostrarResultado('<div class="ai-msg warn">Primero pega y guarda tu clave de API de Gemini.</div>'); return; } fileInput.click(); });
+  fileInput.addEventListener('change', function(e){ var files=[].slice.call(e.target.files||[]); e.target.value=''; if(!files.length) return; tag.textContent = files.map(function(f){return f.name;}).join(', '); iaPrecargarDesdeInforme(files); });
+}
+iaInitClave();
+
+/* ====================== Ejemplo de 1 clic (demo) ======================
+   Datos ficticios del INSEPI con la misma forma que "Importar datos" (también en ejemplos/). */
+const EJEMPLO_ADJUDICACION = {
+ "fComunicacion": "DCC-0179-2027",
+ "fReferencia": "INSEPI-CCC-LPN-2026-0001",
+ "fTipoProceso": "Licitación Pública Nacional",
+ "fObjeto": "adquisición de equipos informáticos para la Sede Central y las oficinas regionales del INSEPI",
+ "fEtiquetaRenglon": "Ítem",
+ "fActa": "007",
+ "fFechaActa": "2027-02-22",
+ "fTiempoEntrega": "Quince (15) días calendario contados a partir de la fecha de recepción de la orden de compra.",
+ "fLugarEntrega": "Almacén central del INSEPI, Sede Central.",
+ "fCondPago": "Crédito a treinta (30) días contra entrega, con la certificación de recepción conforme del área de Tecnología.",
+ "fItbis": "18",
+ "fPctGarantia": "1",
+ "fDiasGarantia": "5",
+ "fDiasDeposito": "5",
+ "fMontoExento": "10,000.00",
+ "fCiudad": "Santo Domingo de Guzmán, Distrito Nacional",
+ "fFechaNotif": "2027-02-23",
+ "fFirmante": "Ramiro Antonio Bisonó Herrera",
+ "fCargo": "Encargado de Compras y Contrataciones (ficticio).",
+ "fIniciales": "RB/ld.",
+ "fItbisExento": false,
+ "oferentes": [
+  {
+   "nombre": "Tecnologías Arrecife Azul, S.A.S.",
+   "items": [
+    {
+     "num": "1",
+     "pct": 18,
+     "exento": false,
+     "articulos": [
+      {
+       "desc": "Computadora portátil de 14 pulgadas, 16 GB RAM, 512 GB SSD",
+       "cant": 25,
+       "precio": 48500
+      }
+     ]
+    },
+    {
+     "num": "2",
+     "pct": 18,
+     "exento": false,
+     "articulos": [
+      {
+       "desc": "Monitor LED de 24 pulgadas, Full HD",
+       "cant": 30,
+       "precio": 9850
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "Suministros Brisa del Valle, S.R.L.",
+   "items": [
+    {
+     "num": "4",
+     "pct": 18,
+     "exento": false,
+     "articulos": [
+      {
+       "desc": "Impresora multifuncional láser monocromática",
+       "cant": 6,
+       "precio": 32400
+      },
+      {
+       "desc": "Tóner de alto rendimiento para impresora multifuncional",
+       "cant": 12,
+       "precio": 4150
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "desiertos": [
+  {
+   "num": "3",
+   "desc": "Escáner documental de alto volumen"
+  },
+  {
+   "num": "5",
+   "desc": "Sistema de alimentación ininterrumpida (UPS) de 3 kVA"
+  }
+ ]
+};
+document.getElementById('cc-ejemplo').addEventListener('click', function(){
+  aplicarDatosFormulario(EJEMPLO_ADJUDICACION);
+  document.getElementById('preview').scrollIntoView({behavior:'smooth', block:'start'});
+});
+
+renderPreview();
+</script>
+
+</body>
+</html>
