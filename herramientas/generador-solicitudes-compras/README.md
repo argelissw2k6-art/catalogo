@@ -1,0 +1,7 @@
+# Generador de Solicitudes de Compras
+
+Solicitud de compras lista para tramitar.
+
+Estado: pendiente de subir la versión demo.
+
+Aquí va `index.html` (la versión demo vigente) y, si aplica, la carpeta `ejemplos/` con los datos ficticios de prueba.

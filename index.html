@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Catálogo de herramientas de compras públicas (demo)</title>
+<style>
+  :root { --bg:#f6f7f9; --fg:#1d232b; --muted:#5b6573; --card:#fff; --line:#e2e6eb; --accent:#1f5fa8; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#14181d; --fg:#e7ebf0; --muted:#9aa5b3; --card:#1c2228; --line:#2c343d; --accent:#6ea8ef; } }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--fg); }
+  header, main, footer { max-width:1100px; margin:0 auto; padding:0 20px; }
+  header { padding-top:48px; padding-bottom:24px; }
+  h1 { font-size:2rem; margin:0 0 8px; }
+  header p { color:var(--muted); max-width:720px; margin:0; }
+  .notice { margin-top:16px; padding:10px 14px; border:1px solid var(--line); border-left:4px solid var(--accent); background:var(--card); border-radius:6px; font-size:.9rem; color:var(--muted); }
+  nav { display:flex; gap:8px; flex-wrap:wrap; margin-top:20px; }
+  nav a { color:var(--accent); text-decoration:none; border:1px solid var(--line); background:var(--card); padding:6px 12px; border-radius:999px; font-size:.9rem; }
+  section { margin:36px 0; }
+  h2 { margin:0; font-size:1.3rem; }
+  .sub { color:var(--muted); margin:4px 0 16px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:14px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:16px; display:flex; flex-direction:column; }
+  .card h3 { font-size:1rem; margin:0 0 6px; }
+  .card p { color:var(--muted); font-size:.9rem; margin:0 0 12px; flex:1; }
+  .badge { align-self:flex-start; font-size:.75rem; padding:2px 8px; border-radius:999px; border:1px solid var(--line); color:var(--muted); }
+  footer { padding-top:24px; padding-bottom:48px; color:var(--muted); font-size:.85rem; border-top:1px solid var(--line); }
+</style>
+</head>
+<body>
+  <header>
+    <h1>Catálogo de herramientas de compras públicas</h1>
+    <p>Herramientas para preparar, convertir y verificar la documentación de los procesos de compras. Cada una se abre en el navegador y se prueba con datos de ejemplo.</p>
+    <div class="notice">Entorno de demostración. Todos los datos son ficticios. Página provisional: las herramientas se irán habilitando una a una.</div>
+    <nav>
+      <a href="#generador">Generadores</a>
+      <a href="#convertidor">Convertidores</a>
+      <a href="#verificador">Verificadores</a>
+    </nav>
+  </header>
+  <main>
+    <section id="generador">
+      <h2>Generadores de documentos</h2>
+      <p class="sub">Producen documentos Word o Excel a partir de un formulario.</p>
+      <div class="grid">
+        <article class="card" data-cat="generador">
+          <h3>Generador de Actas del Comité</h3>
+          <p>Actas en Word para las distintas etapas del proceso (inicio, informes, adjudicación, enmiendas y más).</p>
+          <span class="badge">Próximamente</span>
+        </article>
+        <article class="card" data-cat="generador">
+          <h3>Generador de Declaratoria de Desierto</h3>
+          <p>Acta de desierto para compras menores, sin cuadro de firmas del Comité.</p>
+          <span class="badge">Próximamente</span>
+        </article>
+        <article class="card" data-cat="generador">
+          <h3>Generador de Agendas</h3>
+          <p>Orden del día en Word, con portada, tabla de etapas e hipervínculos.</p>
+          <span class="badge">Próximamente</span>
+        </article>
+        <article class="card" data-cat="generador">
+          <h3>Generador de Fichas Técnicas</h3>
+          <p>Ficha técnica o pliego de condiciones según la modalidad.</p>
+          <span class="badge">Próximamente</span>
+        </article>
+        <article class="card" data-cat="generador">
+          <h3>Generador de Fichas de Compra Menor</h3>
+          <p>Fichas de compra menor y de compras por debajo del umbral.</p>
+          <span class="badge">Próximamente</span>
+        </article>
+        <article class="card" data-cat="generador">
+          <h3>Generador de Formularios del Oferente</h3>
+          <p>Formularios de participación, presentación de oferta, información del oferente y declaración jurada.</p>
+          <span class="badge">Próximamente</span>
+        </article>
+        <article class="card" data-cat="generador">
+          <h3>Generador de Resumen Ejecutivo</h3>
+          <p>Resumen ejecutivo del proceso en Word, con asistente por etapas.</p>
+          <span class="badge">Próximamente</span>
+        </article>
+        <article class="card" data-cat="generador">
+          <h3>Generador de Notificación de Resultados</h3>
+          <p>Notificación de evaluación técnica y habilitación para apertura de ofertas económicas.</p>
+          <span class="badge">Próximamente</span>
+        </article>
+        <article class="card" data-cat="generador">
+          <h3>Generador de Notificación de Subsanación</h3>
+          <p>Notificación de errores u omisiones subsanables, en Word.</p>
+          <span class="badge">Próximamente</span>
+        </article>
+        <article class="card" data-cat="generador">
+          <h3>Generador de Evaluación de Credenciales</h3>
+          <p>Formulario de evaluación documental en Excel.</p>
+          <span class="badge">Próximamente</span>
+        </article>
+        <article class="card" data-cat="generador">
+          <h3>Planilla de Evaluación Técnica Consolidada</h3>
+          <p>Planilla consolidada en Excel, con veredicto según el tipo de evaluación.</p>
+          <span class="badge">Próximamente</span>
+        </article>
+        <article class="card" data-cat="generador">
+          <h3>Notificador de Adjudicación</h3>
+          <p>Notificación de adjudicación a los oferentes.</p>
+          <span class="badge">Próximamente</span>
+        </article>
+        <article class="card" data-cat="generador">
+          <h3>Generador de Solicitudes de Compras</h3>
+          <p>Solicitud de compras lista para tramitar.</p>
+          <span class="badge">Próximamente</span>
+        </article>
+        <article class="card" data-cat="generador">
+          <h3>Análisis y Estudios de Precios</h3>
+          <p>Análisis y estudio de precios de mercado.</p>
+          <span class="badge">Próximamente</span>
+        </article>
+      </div>
+    </section>
+    <section id="convertidor">
+      <h2>Convertidores y consolidadores</h2>
+      <p class="sub">Leen PDF, Word, Excel o capturas y los convierten en tablas listas para cargar.</p>
+      <div class="grid">
+        <article class="card" data-cat="convertidor">
+          <h3>Convertidor de Certificaciones</h3>
+          <p>PDF de certificaciones de fondos a Excel.</p>
+          <span class="badge">Próximamente</span>
+        </article>
+        <article class="card" data-cat="convertidor">
+          <h3>Convertidor de Requerimientos</h3>
+          <p>PDF de formularios de requerimiento a Excel.</p>
+          <span class="badge">Próximamente</span>
+        </article>
+        <article class="card" data-cat="convertidor">
+          <h3>Convertidor de Solicitudes</h3>
+          <p>Archivos Word y Excel antiguos a una tabla Excel uniforme.</p>
+          <span class="badge">Próximamente</span>
+        </article>
+        <article class="card" data-cat="convertidor">
+          <h3>Convertidor de Órdenes de Compra</h3>
+          <p>PDF escaneado a Excel, con reconocimiento de texto (OCR).</p>
+          <span class="badge">Próximamente</span>
+        </article>
+        <article class="card" data-cat="convertidor">
+          <h3>Convertidor de Facturas</h3>
+          <p>PDF nativo o escaneado a Excel, con OCR.</p>
+          <span class="badge">Próximamente</span>
+        </article>
+        <article class="card" data-cat="convertidor">
+          <h3>Convertidor de Cronogramas</h3>
+          <p>Word, texto del portal o captura de pantalla a Excel.</p>
+          <span class="badge">Próximamente</span>
+        </article>
+        <article class="card" data-cat="convertidor">
+          <h3>Pase de Versión del Plan de Compras</h3>
+          <p>Qué registrar al aprobarse una versión nueva del plan anual de compras.</p>
+          <span class="badge">Próximamente</span>
+        </article>
+        <article class="card" data-cat="convertidor">
+          <h3>Consolidador de Imputación del Plan de Compras</h3>
+          <p>Certificaciones y análisis económico a montos adjudicados, liberados y por cuenta.</p>
+          <span class="badge">Próximamente</span>
+        </article>
+      </div>
+    </section>
+    <section id="verificador">
+      <h2>Verificadores y analizadores</h2>
+      <p class="sub">Revisan, validan o depuran antes de que el documento salga.</p>
+      <div class="grid">
+        <article class="card" data-cat="verificador">
+          <h3>Verificador de Actas</h3>
+          <p>Revisa el acta contra sus soportes: ortografía, cronología y estructura.</p>
+          <span class="badge">Próximamente</span>
+        </article>
+        <article class="card" data-cat="verificador">
+          <h3>Verificador de Actas con Insumos</h3>
+          <p>Contrasta acta, insumos y pliego por tipo de acta, con reglas fijas e IA opcional.</p>
+          <span class="badge">Próximamente</span>
+        </article>
+        <article class="card" data-cat="verificador">
+          <h3>Verificador de Expedientes</h3>
+          <p>Revisa el expediente de entrada antes de redactar el acta.</p>
+          <span class="badge">Próximamente</span>
+        </article>
+        <article class="card" data-cat="verificador">
+          <h3>Detector de Fraccionamiento</h3>
+          <p>Evalúa una solicitud contra la base de solicitudes antes de registrarla.</p>
+          <span class="badge">Próximamente</span>
+        </article>
+        <article class="card" data-cat="verificador">
+          <h3>Analizador de Credenciales y Ofertas Técnicas</h3>
+          <p>Análisis de compras menores, con precarga y verificación por IA.</p>
+          <span class="badge">Próximamente</span>
+        </article>
+        <article class="card" data-cat="verificador">
+          <h3>Depurador de Ofertas</h3>
+          <p>Anonimiza datos protegidos en las ofertas técnicas.</p>
+          <span class="badge">Próximamente</span>
+        </article>
+        <article class="card" data-cat="verificador">
+          <h3>Generador de Códigos UNSPSC</h3>
+          <p>Asigna códigos del clasificador a los artículos, con IA.</p>
+          <span class="badge">Próximamente</span>
+        </article>
+      </div>
+    </section>
+  </main>
+  <footer>Versión de demostración. No contiene datos reales.</footer>
+</body>
+</html>
