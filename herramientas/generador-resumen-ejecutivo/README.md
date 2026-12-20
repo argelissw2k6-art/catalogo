@@ -1,7 +1,13 @@
 # Generador de Resumen Ejecutivo
 
-Resumen ejecutivo del proceso en Word, con asistente por etapas.
+Resumen ejecutivo del proceso en Word: datos, publicidad, evaluación técnica, análisis económico, solvencia y adjudicación.
 
-Estado: pendiente de subir la versión demo.
+Estado: versión demo publicada (`index.html`, V2). Datos 100 % ficticios del INSEPI.
 
-Aquí va `index.html` (la versión demo vigente) y, si aplica, la carpeta `ejemplos/` con los datos ficticios de prueba.
+## Probarla
+
+«Cargar ejemplo» llena la comparación de precios ficticia INSEPI-CCC-CP-2026-0004 (mobiliario de oficina) con tres oferentes: uno subsana credenciales, otro queda descalificado en lo técnico. Luego «Descargar Word».
+
+## IA y conexión
+
+No usa IA ni envía nada. El progreso se guarda solo en el navegador o en un .json que descargas.
