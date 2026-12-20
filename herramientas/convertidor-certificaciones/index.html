@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Convertidor de Certificaciones de Fondos · Compras en Claro</title>
+<script src="../../datos/institucion.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.0.4/tesseract.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#fff; --ink:#15181d; --quiet:#5b6471; --line:#dfe3e8;
+    --accent:#1a56db; --accent-soft:#eaf0fd; --ok:#0f7b3f; --ok-soft:#e8f5ed;
+    --bad:#b42318; --bad-soft:#fdeceb; --warn:#8a5a00; --warn-soft:#fdf4e3;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:14px/1.5 "Segoe UI",system-ui,-apple-system,sans-serif;padding:24px}
+  .wrap{max-width:1180px;margin:0 auto}
+  h1{font-size:20px;margin:0 0 4px}
+  .sub{color:var(--quiet);margin:0 0 20px;font-size:13px}
+  .zona{border:2px dashed var(--line);border-radius:12px;background:var(--card);
+        padding:32px;text-align:center;cursor:pointer;transition:.15s}
+  .zona:hover,.zona.hover{border-color:var(--accent);background:var(--accent-soft)}
+  .zona b{display:block;font-size:15px;margin-bottom:4px}
+  .zona span{color:var(--quiet);font-size:13px}
+  .barra{display:flex;gap:10px;align-items:center;margin:18px 0;flex-wrap:wrap}
+  button{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--card);
+         color:var(--ink);padding:8px 16px;border-radius:8px;cursor:pointer}
+  button:hover{border-color:var(--accent);color:var(--accent)}
+  button.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+  button.pri:hover{opacity:.9;color:#fff}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .cuenta-total{margin-left:auto;color:var(--quiet);font-size:13px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;
+        margin-bottom:16px;overflow:hidden}
+  .card header{display:flex;align-items:center;gap:10px;padding:14px 16px;
+               border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .card header .num{font-weight:700;font-size:15px}
+  .chip{font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:999px;
+        border:1px solid transparent}
+  .chip.ok{background:var(--ok-soft);color:var(--ok)}
+  .chip.bad{background:var(--bad-soft);color:var(--bad)}
+  .chip.warn{background:var(--warn-soft);color:var(--warn)}
+  .chip.info{background:var(--accent-soft);color:var(--accent)}
+  .quitar{margin-left:auto;border:none;background:none;color:var(--quiet);
+          font-size:18px;padding:0 6px;line-height:1}
+  .meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+        gap:10px 18px;padding:14px 16px}
+  .meta label{display:block;font-size:11px;text-transform:uppercase;
+              letter-spacing:.04em;color:var(--quiet);margin-bottom:3px}
+  .meta input{width:100%;font:inherit;border:1px solid var(--line);border-radius:6px;
+              padding:6px 8px;background:var(--bg)}
+  .meta input:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{background:var(--bg);text-align:left;font-weight:600;font-size:11.5px;
+     text-transform:uppercase;letter-spacing:.03em;color:var(--quiet);
+     padding:8px 12px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  td{padding:7px 12px;border-bottom:1px solid var(--line)}
+  td.n{text-align:right;font-variant-numeric:tabular-nums}
+  td[contenteditable]{cursor:text}
+  td[contenteditable]:focus{outline:2px solid var(--accent-soft);background:var(--accent-soft)}
+  tr.alerta td{background:var(--bad-soft)}
+  .pie{padding:10px 16px;font-size:12.5px;color:var(--quiet);
+       border-top:1px solid var(--line);background:var(--bg)}
+  .pie b{color:var(--ink)}
+  .msg{padding:14px 16px;border-radius:8px;margin-bottom:14px;font-size:13px}
+  .msg.bad{background:var(--bad-soft);color:var(--bad)}
+  .vacio{text-align:center;color:var(--quiet);padding:40px 0;font-size:13px}
+  progress{width:100%;height:4px;margin-top:14px}
+  /* --- modulo de IA --- */
+  .ia-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--card);
+          border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:16px}
+  .ia-lbl{font-weight:600;font-size:12.5px}
+  .ia-bar input{flex:1;min-width:200px;font:inherit;font-size:13px;padding:6px 9px;
+                border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+  .ia-help{font-size:12px;color:var(--accent);font-weight:600;text-decoration:none}
+  .ia-help:hover{text-decoration:underline}
+  .ia-st{font-size:12px;font-weight:600}
+  .ia-st.ok{color:var(--ok)} .ia-st.no{color:var(--bad)}
+  .ia-prog{font-size:12px;color:var(--quiet);flex-basis:100%}
+  .chip.ia{background:#efe9fb;color:#5b3fa0}
+  .btn-ia{font:inherit;font-size:11.5px;font-weight:600;padding:3px 10px;background:#5b3fa0;
+          color:#fff;border:1px solid #5b3fa0;border-radius:999px;cursor:pointer}
+  .btn-ia:hover{background:#4a3184;color:#fff;border-color:#4a3184}
+  .btn-ia:disabled{opacity:.5;cursor:not-allowed}
+</style>
+<style>
+  .cc-demo-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#0F5257;color:#fff;
+    padding:8px 18px;font:13px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;border-bottom:3px solid #D9A441;position:relative;z-index:20}
+  .cc-demo-bar a.cc-brand{color:#fff;font-weight:700;text-decoration:none;letter-spacing:.03em;text-transform:uppercase;font-size:12px;
+    border-left:3px solid #D9A441;padding-left:8px}
+  .cc-demo-bar a.cc-brand:hover{text-decoration:underline}
+  .cc-demo-bar .cc-txt{flex:1;min-width:220px;opacity:.92}
+  .cc-demo-bar button{font:inherit;font-weight:700;background:#D9A441;color:#1E2A2B;border:none;border-radius:6px;padding:7px 14px;cursor:pointer}
+  .cc-demo-bar button:hover{background:#E6B65C}
+  @media print{.cc-demo-bar{display:none!important}}
+</style>
+
+</head>
+<body>
+<div class="cc-demo-bar" role="note"><a class="cc-brand" href="../../" title="Volver al catálogo">← Compras en Claro</a><span class="cc-txt">Demostración con datos ficticios del <b>INSEPI</b>. El ejemplo carga la certificación de fondos de la compra de equipos informáticos (INSEPI-CCC-CP-2026-0002), lista para exportar a Excel.</span><button type="button" id="cc-ejemplo">Cargar ejemplo</button></div>
+<div class="wrap">
+  <h1>Convertidor de Certificaciones de Fondos</h1>
+  <p class="sub">Lee las certificaciones de existencia de fondos en PDF y genera el Excel para cargar la lista.
+     Una fila por certificación y cuenta presupuestaria.</p>
+
+  <div class="zona" id="zona">
+    <b>Suelta aquí las certificaciones en PDF</b>
+    <span>o haz clic para elegirlas &middot; acepta varias a la vez</span>
+    <input type="file" id="file" accept="application/pdf" multiple hidden>
+  </div>
+  <progress id="prog" hidden></progress>
+
+  <div class="ia-bar">
+    <span class="ia-lbl">&#128273; Clave de IA (Google Gemini) &mdash; para releer una certificaci&oacute;n que no se ley&oacute; bien:</span>
+    <input type="password" id="apikey" placeholder="Pega tu API key (AIza&hellip; o AQ.&hellip;)" autocomplete="off">
+    <button id="btnSaveKey">Guardar</button>
+    <a href="https://aistudio.google.com/apikey" target="_blank" class="ia-help">&iquest;C&oacute;mo obtenerla? &rarr;</a>
+    <span class="ia-st" id="apistate"></span>
+    <span class="ia-prog" id="ia-prog"></span>
+  </div>
+
+  <div class="barra">
+    <button id="limpiar">Limpiar todo</button>
+    <button class="pri" id="exportar" disabled>Exportar Excel</button>
+    <span class="cuenta-total" id="resumen"></span>
+  </div>
+
+  <div id="salida"><p class="vacio">Todavía no hay certificaciones cargadas.</p></div>
+</div>
+
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+/* ---------- Puente de cuentas ERP a subcuenta del clasificador ---------- */
+const PUENTE = {
+"2142":["5-1-04-02","5-1"],"2215":["5-2-01-05","5-2"],"2217":["5-2-01-07","5-2"],
+"2218":["5-2-01-08","5-2"],"2221":["5-2-02-01","5-2"],"2222":["5-2-02-02","5-2"],
+"2241":["5-2-04-01","5-2"],"2251":["5-2-05-01","5-2"],"2253":["5-2-05-03","5-2"],
+"2254":["5-2-05-04","5-2"],"2258":["5-2-05-08","5-2"],"2259":["5-2-05-09","5-2"],
+"2271":["5-2-07-01","5-2"],"2272":["5-2-07-02","5-2"],"2285":["5-2-08-05","5-2"],
+"2286":["5-2-08-06","5-2"],"2287":["5-2-08-07","5-2"],"2291":["5-2-09-01","5-2"],
+"2292":["5-2-09-02","5-2"],"2311":["5-3-01-01","5-3"],"2313":["5-3-01-03","5-3"],
+"2322":["5-3-02-02","5-3"],"2323":["5-3-02-03","5-3"],"2324":["5-3-02-04","5-3"],
+"2331":["5-3-03-01","5-3"],"2332":["5-3-03-02","5-3"],"2333":["5-3-03-03","5-3"],
+"2334":["5-3-03-04","5-3"],"2341":["5-3-04-01","5-3"],"2354":["5-3-05-04","5-3"],
+"2355":["5-3-05-05","5-3"],"2363":["5-3-06-03","5-3"],"2371":["5-3-07-01","5-3"],
+"2372":["5-3-07-02","5-3"],"2391":["5-3-09-01","5-3"],"2392":["5-3-09-02","5-3"],
+"2394":["5-3-09-04","5-3"],"2395":["5-3-09-05","5-3"],"2396":["5-3-09-06","5-3"],
+"2398":["5-3-09-08","5-3"],"2399":["5-3-09-09","5-3"],"2413":["5-4-01-03","5-4"],
+"2611":["5-6-01-01","5-6"],"2613":["5-6-01-03","5-6"],"2614":["5-6-01-04","5-6"],
+"2619":["5-6-01-09","5-6"],"2621":["5-6-02-01","5-6"],"2623":["5-6-02-03","5-6"],
+"2624":["5-6-02-04","5-6"],"2641":["5-6-04-01","5-6"],"2646":["5-6-04-06","5-6"],
+"2647":["5-6-04-07","5-6"],"2652":["5-6-05-02","5-6"],"2654":["5-6-05-04","5-6"],
+"2655":["5-6-05-05","5-6"],"2656":["5-6-05-06","5-6"],"2657":["5-6-05-07","5-6"],
+"2658":["5-6-05-08","5-6"],"2661":["5-6-06-02","5-6"],"2712":["5-7-01-02","5-7"]
+};
+
+const MESES = {enero:1,febrero:2,marzo:3,abril:4,mayo:5,junio:6,julio:7,
+               agosto:8,septiembre:9,setiembre:9,octubre:10,noviembre:11,diciembre:12};
+
+/* ---------- Utilidades ---------- */
+const limpia = s => (s||'').replace(/\s+/g,' ').trim();
+const sinTildes = s => (s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const aNum = s => { const v = parseFloat(String(s).replace(/[^\d.-]/g,'')); return isNaN(v)?0:v; };
+const fmt = n => n.toLocaleString('es-DO',{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc = s => String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function fechaISO(txt){
+  const m = sinTildes(txt).match(/(\d{1,2})\s+de\s+([a-z]+)\s+de\s+(\d{4})/);
+  if(!m) return '';
+  const mes = MESES[m[2]];
+  return mes ? `${m[3]}-${String(mes).padStart(2,'0')}-${String(+m[1]).padStart(2,'0')}` : '';
+}
+
+
+/* PDF reimpreso desde Chrome o Edge (productor "PDFium"): las letras con tilde
+   llegan leídas con otra tabla de caracteres ("CERTIFICACI”N", "DirecciÛn").
+   Si la página trae esas marcas, se traduce cada carácter a su letra real. */
+const MAC_A_WIN = {"Ä":"€","Å":"","Ç":"‚","É":"ƒ","Ñ":"„","Ö":"…","Ü":"†","á":"‡","à":"ˆ","â":"‰","ä":"Š","ã":"‹","å":"Œ","ç":"","é":"Ž","è":"","ê":"","ë":"‘","í":"’","ì":"“","î":"”","ï":"•","ñ":"–","ó":"—","ò":"˜","ô":"™","ö":"š","õ":"›","ú":"œ","ù":"","û":"ž","ü":"Ÿ","†":" ","°":"¡","§":"¤","•":"¥","¶":"¦","ß":"§","®":"¨","™":"ª","´":"«","¨":"¬","≠":"­","Æ":"®","Ø":"¯","∞":"°","≤":"²","≥":"³","¥":"´","∂":"¶","∑":"·","∏":"¸","π":"¹","∫":"º","ª":"»","º":"¼","Ω":"½","æ":"¾","ø":"¿","¿":"À","¡":"Á","¬":"Â","√":"Ã","ƒ":"Ä","≈":"Å","∆":"Æ","«":"Ç","»":"È","…":"É"," ":"Ê","À":"Ë","Ã":"Ì","Õ":"Í","Œ":"Î","œ":"Ï","–":"Ð","—":"Ñ","“":"Ò","”":"Ó","‘":"Ô","’":"Õ","÷":"Ö","◊":"×","ÿ":"Ø","Ÿ":"Ù","⁄":"Ú","€":"Û","‹":"Ü","›":"Ý","ﬁ":"Þ","ﬂ":"ß","‡":"à","·":"á","‚":"â","„":"ã","‰":"ä","Â":"å","Ê":"æ","Á":"ç","Ë":"è","È":"é","Í":"ê","Î":"ë","Ï":"ì","Ì":"í","Ó":"î","Ô":"ï","":"ð","Ò":"ñ","Ú":"ò","Û":"ó","Ù":"ô","ı":"õ","ˆ":"ö","˜":"÷","¯":"ø","˘":"ù","˙":"ú","˚":"û","¸":"ü","˝":"ý","˛":"þ","ˇ":"ÿ"};
+const MOJIBAKE = /[ÛÌ˙]|CI”N|ACI”N|Direcci.n/;
+const reparaTildes = s => String(s||'').replace(/[^\x00-\x7F]/g, c => MAC_A_WIN[c] || c);
+function repararPagina(items){
+  const todo = items.map(it=>it.str||'').join(' ');
+  if(!/[ÛÌ˙]/.test(todo) && !/CI”N/.test(todo)) return items;
+  return items.map(it=>({...it, str: reparaTildes(it.str)}));
+}
+
+/* ---------- Extracción de texto con reconstrucción de líneas ---------- */
+async function textoDePDF(buf){
+  const pdf = await pdfjsLib.getDocument({data:buf}).promise;
+  const paginas = [];
+  for(let p=1; p<=pdf.numPages; p++){
+    const page = await pdf.getPage(p);
+    const tc = await page.getTextContent();
+    const lineas = new Map();
+    for(const it of repararPagina(tc.items)){
+      if(!it.str.trim()) continue;
+      const y = Math.round(it.transform[5]);
+      let clave = y;
+      for(const k of lineas.keys()){ if(Math.abs(k-y) <= 2){ clave = k; break; } }
+      if(!lineas.has(clave)) lineas.set(clave, []);
+      lineas.get(clave).push({x: it.transform[4], w: it.width||0, s: it.str});
+    }
+    const ys = [...lineas.keys()].sort((a,b)=>b-a);
+    for(const y of ys){
+      // Une los fragmentos de la línea. PDF.js parte el texto en varios trozos:
+      // solo se inserta espacio cuando hay hueco real entre uno y el siguiente,
+      // para no romper tokens como INSEPI-001291 o DIF-2026-005.
+      const partes = lineas.get(y).sort((a,b)=>a.x-b.x);
+      let linea = '', fin = null;
+      for(const p of partes){
+        if(fin !== null && p.x - fin > 0.8) linea += ' ';
+        linea += p.s;
+        fin = p.x + p.w;
+      }
+      paginas.push(linea);
+    }
+  }
+  return paginas.join('\n');
+}
+
+async function textoPorOCR(buf, aviso){
+  if(typeof Tesseract === 'undefined')
+    throw new Error('el PDF no tiene texto y la librería de OCR no cargó (¿sin internet?)');
+  const pdf = await pdfjsLib.getDocument({data:buf}).promise;
+  let salida = '';
+  for(let p=1; p<=pdf.numPages; p++){
+    aviso(`Reconociendo página ${p} de ${pdf.numPages}…`);
+    const page = await pdf.getPage(p);
+    const vp = page.getViewport({scale:2.5});
+    const cv = document.createElement('canvas');
+    cv.width = vp.width; cv.height = vp.height;
+    await page.render({canvasContext: cv.getContext('2d'), viewport: vp}).promise;
+    const r = await Tesseract.recognize(cv, 'spa');
+    salida += r.data.text + '\n';
+  }
+  return salida;
+}
+
+/* ---------- Parseo ---------- */
+
+/* La descripción es el bloque de texto que va entre la línea de ACTIVIDAD
+   PRESUPUESTAL y el encabezado de la tabla de ítems. Puede ocupar varios
+   renglones y no siempre empieza igual: unas dicen "Disponibilidad Financiera
+   para…" y otras arrancan directo con "Contratación de servicios…". Por eso se
+   toma por posición y no por las palabras con que empieza. */
+function esEncabezadoTabla(linea){
+  const n = sinTildes(linea).trim();
+  if(!n) return false;
+  if(n === 'precio' || n === 'estimado' || n === 'monto') return true;
+  if(n.includes('codigo unico')) return true;
+  if(n.startsWith('presupuestaria')) return true;
+  if(n.startsWith('item') && (n.includes('proyecto') || n.includes('codigo'))) return true;
+  if(n.startsWith('total')) return true;
+  if(n.startsWith('presupuesto:')) return true;
+  /* una línea de datos de la tabla también cierra el bloque */
+  if(/^\s*\d{1,2}\s+(?:\d{8,10}\s+)?\d{6}\s+p\d+\s+\d{7}\b/.test(n)) return true;
+  return false;
+}
+
+function extraeDescripcion(txt){
+  const lineas = txt.split('\n');
+  let ini = -1;
+  for(let i=0;i<lineas.length;i++){
+    if(sinTildes(lineas[i]).includes('actividad presupuestal')){ ini = i+1; break; }
+  }
+  /* si no aparece el rótulo, se vuelve a la búsqueda de antes para no perder nada */
+  if(ini < 0){
+    const md = txt.match(/((?:Completivo de\s+)?Disponibilidad Financiera[\s\S]{0,320}?)(?=\n\s*\n|\n\s*Item|$)/i);
+    return md ? limpia(md[1]) : '';
+  }
+  const partes = [];
+  for(let i=ini; i<lineas.length && partes.length < 8; i++){
+    const v = limpia(lineas[i]);
+    if(!v) continue;
+    if(sinTildes(v).startsWith('impreso por')) continue;
+    if(esEncabezadoTabla(v)) break;
+    partes.push(v);
+  }
+  /* une los renglones; si uno termina en guion, la palabra venía partida
+     (p. ej. "STORAGE-" + "NAS)") y se pega sin espacio */
+  let out = '';
+  for(const p of partes){
+    if(!out) out = p;
+    else if(/-$/.test(out)) out += p;
+    else out += ' ' + p;
+  }
+  return limpia(out);
+}
+
+function campo(txt, etiqueta){
+  const m = txt.match(new RegExp('^[ \\t]*'+etiqueta+'[ \\t]*:[ \\t]*(.*)$','mi'));
+  return m ? limpia(m[1]) : '';
+}
+
+function bloqueRotulado(txt, rotulo){
+  const lineas = txt.split('\n');
+  const rot = sinTildes(rotulo);
+  const otros = ['no. expediente','no. documento','no. certificaci','impreso por','insepi'];
+  /* se busca por el comienzo del rótulo: así no depende de la tilde */
+  for(let i=0;i<lineas.length;i++){
+    if(sinTildes(lineas[i]).includes(rot)){
+      for(let j=i+1;j<Math.min(i+4,lineas.length);j++){
+        const v = limpia(lineas[j]);
+        if(v && !otros.some(o=>sinTildes(v).includes(o))) return v;
+      }
+    }
+  }
+  return '';
+}
+
+function parsear(txt, nombreArchivo){
+  const d = {};
+  d.certificacion = bloqueRotulado(txt,'No. CERTIFICACI');
+  d.cronologico   = bloqueRotulado(txt,'No. EXPEDIENTE');
+  const req = campo(txt,'REQUERIMIENTO'), ref = campo(txt,'REFERENCIA');
+  d.requerimiento = req; d.referencia = ref;
+  d.area          = req || ref;
+  d.fuenteFondo   = campo(txt,'FUENTE DE FONDO');
+  d.actividad     = campo(txt,'ACTIVIDAD PRESUPUESTAL');
+
+  const mf = txt.match(/[`'"‘’“”]?\s*(\d{1,2}\s+de\s+[A-Za-zÁÉÍÓÚáéíóú]+\s+de\s+\d{4})/);
+  d.fechaTexto = mf ? limpia(mf[1]) : '';
+  d.fecha      = fechaISO(d.fechaTexto);
+
+  d.descripcion = extraeDescripcion(txt);
+  d.completivo  = /completivo/i.test(txt);
+
+  const codigo = (nombreArchivo||'').match(/((?:CDU|CM|CP|LPN|LR|PE[A-Z]{0,2})-[A-Z0-9-]*\d{4})/i);
+  d.codigoTramite = codigo ? codigo[1].toUpperCase() : '';
+
+  const items = [], vistos = new Set();
+  for(const ln of txt.split('\n')){
+    /* el código del artículo puede venir con 8 o 10 dígitos */
+    const m = ln.match(/^\s*(\d{1,2})\s+(?:(\d{8,10})\s+)?(\d{6})\s+(P\d+)\s+(\d{7})\b/);
+    if(!m) continue;
+    const nums = ln.match(/[\d,]+\.\d{2}/g) || [];
+    const monto = nums.length ? aNum(nums[nums.length-1]) : 0;
+    const clave = m[1]+'|'+m[3]+'|'+monto;
+    if(vistos.has(clave)) continue;
+    vistos.add(clave);
+    items.push({item:+m[1], cuenta:m[3], proyecto:m[4], cur:m[5], monto});
+  }
+  d.items = items;
+
+  const mt = txt.match(/Total\s*:?\s*\$?\s*([\d,]+\.\d{2})/i);
+  d.totalImpreso = mt ? aNum(mt[1]) : null;
+
+  d.filas = agrupaPorCuenta(items);
+  return d;
+}
+
+/* Agrupa los ítems por cuenta ERP y les aplica el PUENTE para sacar la subcuenta
+   y el objeto de gasto. Lo usan tanto la lectura normal como la relectura con IA:
+   la subcuenta SIEMPRE sale de esta tabla, nunca de la IA. */
+function agrupaPorCuenta(items){
+  const porCuenta = new Map();
+  for(const it of items){
+    if(!porCuenta.has(it.cuenta)) porCuenta.set(it.cuenta,{cuenta:it.cuenta,cur:it.cur,items:0,monto:0});
+    const g = porCuenta.get(it.cuenta);
+    g.items++; g.monto += it.monto;
+    if(!g.cur) g.cur = it.cur;
+  }
+  return [...porCuenta.values()].map(g=>{
+    const p = PUENTE[String(g.cuenta).slice(0,4)];
+    return {...g, monto: Math.round(g.monto*100)/100,
+            subcuenta: p ? p[0] : '', objeto: p ? p[1] : ''};
+  }).sort((a,b)=>b.monto-a.monto);
+}
+
+/* ---------- Estado y render ---------- */
+const docs = [];
+const $ = s => document.querySelector(s);
+
+function totalCalculado(d){
+  return Math.round(d.filas.reduce((a,f)=>a+f.monto,0)*100)/100;
+}
+
+/* Cada exportación sale con nombre propio: fecha, hora y, si va una sola
+   certificación, su código. Dos corridas del mismo día ya no chocan de nombre
+   —el navegador las renombraría a (1), (2) y es fácil cargar la equivocada
+   o sobrescribir una en la carpeta de entrada del flujo. */
+function nombreSalida(lista){
+  const d = new Date(), p = n => String(n).padStart(2,'0');
+  const sello = `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`
+              + `_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
+  const uno = lista.length === 1
+    ? (lista[0].codigoTramite || lista[0].certificacion) : '';
+  const et = String(uno||'').replace(/[^A-Za-z0-9-]+/g,'-').replace(/^-+|-+$/g,'');
+  return et ? `${et}_${sello}` : sello;
+}
+
+function render(){
+  const out = $('#salida');
+  if(!docs.length){
+    out.innerHTML = '<p class="vacio">Todavía no hay certificaciones cargadas.</p>';
+    $('#exportar').disabled = true; $('#resumen').textContent = ''; return;
+  }
+  out.innerHTML = docs.map((d,i)=>{
+    const tc = totalCalculado(d);
+    const cuadra = d.totalImpreso !== null && Math.abs(d.totalImpreso-tc) < 0.02;
+    const chips = [];
+    if(d.error) chips.push(`<span class="chip bad">${esc(d.error)}</span>`);
+    chips.push(d.totalImpreso===null
+      ? '<span class="chip warn">sin total impreso</span>'
+      : `<span class="chip ${cuadra?'ok':'bad'}">${cuadra?'cuadra':'NO cuadra'}</span>`);
+    if(d.completivo) chips.push('<span class="chip info">completivo</span>');
+    if(d.porOCR)     chips.push('<span class="chip warn">leído por OCR</span>');
+    if(d.iaUsada)    chips.push('<span class="chip ia">leído con IA</span>');
+    if(d.filas.length>1) chips.push(`<span class="chip info">${d.filas.length} cuentas</span>`);
+
+    const filas = d.filas.map((f,j)=>{
+      const huerfana = !f.subcuenta;
+      return `<tr class="${huerfana?'alerta':''}">
+        <td>${esc(f.cuenta)}</td>
+        <td>${huerfana?'<b>fuera del puente</b>':esc(f.subcuenta)}</td>
+        <td>${esc(f.objeto)}</td>
+        <td contenteditable data-i="${i}" data-j="${j}" data-k="cur">${esc(f.cur)}</td>
+        <td class="n">${f.items}</td>
+        <td class="n" contenteditable data-i="${i}" data-j="${j}" data-k="monto">${fmt(f.monto)}</td>
+      </tr>`;
+    }).join('');
+
+    const campo = (k,et,val) =>
+      `<div><label>${et}</label><input data-i="${i}" data-k="${k}" value="${esc(val)}"></div>`;
+
+    return `<div class="card">
+      <header>
+        <span class="num">${esc(d.certificacion||'(sin número)')}</span>
+        ${chips.join('')}
+        ${botonIA(d,i)}
+        <button class="quitar" data-quitar="${i}" title="Quitar">&times;</button>
+      </header>
+      <div class="meta">
+        ${campo('certificacion','No. certificación',d.certificacion)}
+        ${campo('fecha','Fecha',d.fecha)}
+        ${campo('codigoTramite','Código del trámite',d.codigoTramite)}
+        ${campo('cronologico','Cronológico del solicitante',d.cronologico)}
+        ${campo('area','Área requirente',d.area)}
+        ${campo('fuenteFondo','Fuente de fondo',d.fuenteFondo)}
+      </div>
+      <table>
+        <thead><tr><th>Cuenta ERP</th><th>Subcuenta</th><th>Objeto</th>
+                   <th>CUR</th><th style="text-align:right">Ítems</th>
+                   <th style="text-align:right">Monto</th></tr></thead>
+        <tbody>${filas || '<tr><td colspan="6">No se detectaron ítems.</td></tr>'}</tbody>
+      </table>
+      <div class="pie">
+        Total calculado <b>${fmt(tc)}</b>
+        ${d.totalImpreso!==null ? ` &middot; impreso en el documento ${fmt(d.totalImpreso)}` : ''}
+        ${d.fecha ? ` &middot; período <b>${esc(d.fecha.slice(0,7))}</b>` : ''}
+        &middot; ${esc(d.archivo)}
+      </div>
+    </div>`;
+  }).join('');
+
+  const filas = docs.reduce((a,d)=>a+d.filas.length,0);
+  const monto = docs.reduce((a,d)=>a+totalCalculado(d),0);
+  $('#resumen').textContent =
+    `${docs.length} ${docs.length===1?'certificación':'certificaciones'} · ` +
+    `${filas} ${filas===1?'fila':'filas'} · ${fmt(monto)}`;
+  $('#exportar').disabled = false;
+}
+
+/* ---------- Edición en vivo ---------- */
+document.addEventListener('input', e=>{
+  const t = e.target;
+  if(t.tagName==='INPUT' && t.dataset.k){ docs[+t.dataset.i][t.dataset.k] = t.value; }
+});
+document.addEventListener('blur', e=>{
+  const t = e.target;
+  if(t.hasAttribute && t.hasAttribute('contenteditable') && t.dataset.k){
+    const f = docs[+t.dataset.i].filas[+t.dataset.j];
+    if(t.dataset.k==='monto'){ f.monto = aNum(t.textContent); } else { f[t.dataset.k] = limpia(t.textContent); }
+    render();
+  }
+}, true);
+document.addEventListener('click', e=>{
+  const q = e.target.dataset?.quitar;
+  if(q !== undefined){ docs.splice(+q,1); render(); }
+});
+
+/* ---------- Carga ---------- */
+async function cargar(files){
+  const prog = $('#prog');
+  prog.hidden = false; prog.max = files.length; prog.value = 0;
+  for(const file of files){
+    try{
+      // pdf.js se queda con el ArrayBuffer que recibe (lo transfiere al worker y lo
+      // deja inutilizable), así que se lee el archivo de nuevo para cada pasada.
+      let txt = await textoDePDF(await file.arrayBuffer()), porOCR = false;
+      if(txt.replace(/\s/g,'').length < 50){
+        porOCR = true;
+        txt = await textoPorOCR(await file.arrayBuffer(),
+                                m => { $('#resumen').textContent = `${file.name}: ${m}`; });
+      }
+      const d = parsear(txt, file.name);
+      d.archivo = file.name; d.porOCR = porOCR;
+      d.file = file;                      // se conserva para poder releerlo con IA
+      if(!d.certificacion) d.error = 'no se leyó el número';
+      if(docs.some(x=>x.certificacion && x.certificacion===d.certificacion))
+        d.error = 'certificación duplicada';
+      docs.push(d);
+    }catch(err){
+      docs.push({archivo:file.name, file:file, certificacion:'', filas:[], items:[],
+                 totalImpreso:null, error:'no se pudo leer: '+err.message});
+    }
+    prog.value++;
+    render();
+  }
+  prog.hidden = true;
+}
+
+/* ---------- Exportar ---------- */
+$('#exportar').onclick = async ()=>{
+  const wb = new ExcelJS.Workbook();
+  const ws = wb.addWorksheet('Certificaciones');
+  const cols = [
+    ['ID_Unico',24],['No_Certificacion',18],['Tipo',12],['Codigo_Tramite',22],
+    ['Cronologico',20],['Fecha',12],['Periodo',10],['Area_Requirente',40],['Cuenta_ERP',12],
+    ['Subcuenta',14],['Objeto_Gasto',12],['CUR',12],['Monto',16],['Items',8],
+    ['Fuente_Fondo',40],['Actividad_Presupuestal',40],['Descripcion',70],['Archivo',40]
+  ];
+  ws.columns = cols.map(([h,w])=>({header:h,key:h,width:w}));
+  const datos = [];
+  for(const d of docs){
+    for(const f of d.filas){
+      datos.push({
+        ID_Unico:`${d.certificacion}-${f.cuenta}`, No_Certificacion:d.certificacion,
+        Tipo: d.completivo?'Completivo':'Original', Codigo_Tramite:d.codigoTramite,
+        Cronologico:d.cronologico, Fecha:d.fecha,
+        Periodo:(d.fecha||'').slice(0,7), Area_Requirente:d.area,
+        Cuenta_ERP:f.cuenta, Subcuenta:f.subcuenta, Objeto_Gasto:f.objeto,
+        CUR:f.cur, Monto:f.monto, Items:f.items, Fuente_Fondo:d.fuenteFondo,
+        Actividad_Presupuestal:d.actividad, Descripcion:d.descripcion, Archivo:d.archivo
+      });
+    }
+  }
+  datos.forEach(r=>ws.addRow(r));
+  ws.addTable({
+    name:'tblCertificaciones', ref:'A1',
+    headerRow:true, style:{theme:'TableStyleMedium2', showRowStripes:true},
+    columns: cols.map(([h])=>({name:h, filterButton:true})),
+    rows: datos.map(r=>cols.map(([h])=>r[h]))
+  });
+  ws.getColumn('Monto').numFmt = '#,##0.00';
+  ws.getRow(1).font = {bold:true};
+  const buf = await wb.xlsx.writeBuffer();
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([buf],
+    {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+  a.download = `Certificaciones_${nombreSalida(docs.filter(d=>!d.error))}.xlsx`;
+  a.click(); URL.revokeObjectURL(a.href);
+};
+
+
+/* ================== MÓDULO IA (Google Gemini) ==================
+   Mismo patrón del Convertidor de Órdenes de Compra y del de Requerimientos:
+   la clave se guarda en localStorage, los modelos se descubren contra la API,
+   se recuerda el que funcionó y se salta al siguiente cuando uno falla.
+
+   Aquí la IA es el TERCER nivel de lectura: primero el texto del PDF, después
+   el OCR si no hay texto, y la IA solo cuando tú pulsas el botón. Relee la
+   certificación completa y reemplaza lo que había.
+
+   IMPORTANTE: la IA devuelve los ítems tal como están impresos (cuenta ERP,
+   proyecto, CUR, monto). La SUBCUENTA y el OBJETO DE GASTO no se le piden:
+   los calcula agrupaPorCuenta() con la tabla PUENTE, para que la IA no pueda
+   inventar códigos del clasificador que no existen. */
+
+var MAX_PAGINAS_IA = 6;
+
+function fetchTO(url,opts,ms){
+  var ctrl=new AbortController();
+  var id=setTimeout(function(){ctrl.abort();}, ms||60000);
+  return fetch(url,Object.assign({},opts,{signal:ctrl.signal})).then(
+    function(r){clearTimeout(id);return r;},
+    function(e){clearTimeout(id);throw e;});
+}
+function getKey(){
+  return (document.getElementById('apikey').value || localStorage.getItem('gemini_key') || '').trim();
+}
+var GEMINI_PREF=['gemini-2.5-flash','gemini-2.0-flash','gemini-2.0-flash-001','gemini-2.5-pro','gemini-2.5-flash-lite','gemini-1.5-flash'];
+var _modelosIA=null, _modeloOK=null;
+
+function descubrirModelos(key){
+  if(_modelosIA) return Promise.resolve(_modelosIA);
+  return fetchTO('https://generativelanguage.googleapis.com/v1beta/models?pageSize=100',
+                 {headers:{'x-goog-api-key':key}},15000)
+    .then(function(resp){
+      if(!resp.ok) return resp.json().then(function(e){
+        throw new Error((e.error&&e.error.message)||'no se pudo listar modelos ('+resp.status+')'); });
+      return resp.json();
+    })
+    .then(function(data){
+      var EX=/embedding|aqa|imagen|image-generation|vision-generation|tts|audio|speech|live|realtime|video|veo|dialog/i;
+      var todos=(data.models||[])
+        .filter(function(m){return (m.supportedGenerationMethods||[]).indexOf('generateContent')>=0;})
+        .map(function(m){return m.name.replace(/^models\//,'');})
+        .filter(function(n){return /^gemini/i.test(n)&&!EX.test(n);});
+      var estable=function(n){return !/preview|exp/i.test(n);};
+      var pref=GEMINI_PREF.filter(function(p){return todos.indexOf(p)>=0;});
+      var resto=todos.filter(function(n){return pref.indexOf(n)<0;}).sort(function(a,b){
+        var ea=estable(a)?0:1, eb=estable(b)?0:1;
+        if(ea!==eb) return ea-eb;
+        return (/flash/i.test(a)?0:1)-(/flash/i.test(b)?0:1);
+      });
+      _modelosIA=pref.concat(resto);
+      return _modelosIA;
+    });
+}
+
+function pdfAImagenes(file,maxPags,onStep){
+  return file.arrayBuffer().then(function(buf){
+    return pdfjsLib.getDocument({data:new Uint8Array(buf)}).promise;
+  }).then(function(doc){
+    var N=Math.min(doc.numPages, maxPags||MAX_PAGINAS_IA), imgs=[], p=1;
+    var escala  = N>=5 ? 1.8 : (N>=3 ? 2.0 : 2.2);
+    var calidad = N>=5 ? 0.82 : 0.9;
+    function paso(){
+      if(p>N) return Promise.resolve(imgs);
+      onStep && onStep('preparando imagen pág '+p+'/'+N+'…');
+      return doc.getPage(p).then(function(pg){
+        var vp=pg.getViewport({scale:escala});
+        var c=document.createElement('canvas'); c.width=vp.width; c.height=vp.height;
+        var cx=c.getContext('2d'); cx.fillStyle='#fff'; cx.fillRect(0,0,c.width,c.height);
+        return pg.render({canvasContext:cx,viewport:vp}).promise.then(function(){
+          /* sube el contraste: ayuda con las certificaciones escaneadas flojas */
+          try{
+            var im=cx.getImageData(0,0,c.width,c.height), dd=im.data,
+                f=(259*(1.3*255+255))/(255*(259-1.3*255));
+            for(var i=0;i<dd.length;i+=4){
+              for(var k=0;k<3;k++){ var v=f*(dd[i+k]-128)+128+6; dd[i+k]=v<0?0:v>255?255:v; }
+            }
+            cx.putImageData(im,0,0);
+          }catch(e){}
+          imgs.push(c.toDataURL('image/jpeg',calidad).split(',')[1]);
+          p++; return paso();
+        });
+      });
+    }
+    return paso();
+  });
+}
+
+var PROMPT_CERT =
+  'Eres un experto en leer CERTIFICACIONES DE EXISTENCIA DE FONDOS de una institución pública de '+
+  'la República Dominicana. Devuelve SOLO un JSON válido (sin markdown, sin texto extra) con esta forma exacta:\n'+
+  '{"cab":{"certificacion":"","cronologico":"","requerimiento":"","referencia":"","fuente_fondo":"",'+
+  '"actividad_presupuestal":"","fecha_texto":"","descripcion":"","completivo":false,"total_impreso":0},'+
+  '"items":[{"item":1,"cuenta":"","proyecto":"","cur":"","monto":0}]}\n'+
+  'REGLAS:\n'+
+  '- certificacion: el número que aparece bajo el rótulo "No. CERTIFICACIÓN".\n'+
+  '- cronologico: el número que aparece bajo el rótulo "No. EXPEDIENTE" (es el cronológico del área solicitante).\n'+
+  '- requerimiento y referencia: el contenido de los campos "REQUERIMIENTO:" y "REFERENCIA:". Si solo hay uno, deja el otro en "".\n'+
+  '- fuente_fondo: el campo "FUENTE DE FONDO:". actividad_presupuestal: el campo "ACTIVIDAD PRESUPUESTAL:".\n'+
+  '- fecha_texto: la fecha escrita en letras, tal cual aparece, por ejemplo "15 de septiembre de 2026". No la conviertas a números.\n'+
+  '- descripcion: el párrafo que empieza con "Disponibilidad Financiera" o con "Completivo de Disponibilidad Financiera", unido en una sola línea.\n'+
+  '- completivo: true solo si el documento dice que es un completivo; si no, false.\n'+
+  '- items: un objeto por cada renglón de la tabla de detalle. cuenta es la cuenta presupuestaria de 6 dígitos. '+
+  'proyecto es el código que empieza con P (por ejemplo P01). cur es el número de CUR de 7 dígitos. '+
+  'monto es el importe de ese renglón.\n'+
+  '- NO devuelvas subcuenta ni objeto de gasto: esos NO están en el documento y se calculan aparte. No los inventes.\n'+
+  '- NO inventes renglones: incluye solo los que veas en la tabla.\n'+
+  '- total_impreso: el importe que aparece impreso como "Total" al pie.\n'+
+  '- Usa punto decimal, sin separador de miles. Si un dato no aparece, usa "" o 0.\n'+
+  '- IMPORTANTE: recorre TODAS las páginas que te envío; la tabla de ítems puede continuar en la siguiente.';
+
+function leerCertificacionIA(imagenes,onStep){
+  var key=getKey();
+  if(!key) return Promise.reject(new Error('Falta la clave de IA (pégala arriba y pulsa Guardar)'));
+  return descubrirModelos(key).then(function(modelos){
+    if(!modelos.length) throw new Error('Tu clave no tiene modelos de IA con visión');
+    var parts=[{text:PROMPT_CERT}];
+    imagenes.forEach(function(b){ parts.push({inline_data:{mime_type:'image/jpeg',data:b}}); });
+    var body=JSON.stringify({contents:[{parts:parts}],
+      generationConfig:{temperature:0,maxOutputTokens:8000,responseMimeType:'application/json'}});
+    var lista=_modeloOK ? [_modeloOK].concat(modelos.filter(function(m){return m!==_modeloOK;})) : modelos.slice();
+    var i=0, t429=0, ultimo='', reintTimeout=0;
+    function intento(){
+      if(i>=lista.length) throw new Error(ultimo||'Ningún modelo de IA disponible');
+      var modelo=lista[i++];
+      onStep && onStep('consultando IA ('+modelo+')…');
+      return fetchTO('https://generativelanguage.googleapis.com/v1beta/models/'+modelo+':generateContent',
+        {method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:body},120000)
+      .then(function(resp){
+        if(resp.status===404){ ultimo='modelo '+modelo+' no disponible'; return intento(); }
+        if(resp.status===400){
+          return resp.json().then(function(e){
+            var m=(e.error&&e.error.message)||'';
+            if(/image input|modality|not enabled|not support/i.test(m)){
+              ultimo='modelo '+modelo+' no acepta imágenes'; return intento();
+            }
+            throw new Error('Error IA (400): '+(m||'clave inválida'));
+          });
+        }
+        if(resp.status===429){
+          if(t429<3){
+            t429++;
+            onStep && onStep('límite alcanzado, esperando '+(20*t429)+'s…');
+            return new Promise(function(r){setTimeout(r,20000*t429);}).then(function(){ i--; return intento(); });
+          }
+          throw new Error('Límite gratuito alcanzado. Espera un minuto y reintenta.');
+        }
+        if(!resp.ok){ ultimo='Error IA ('+resp.status+')'; return intento(); }
+        return resp.json().then(function(data){
+          var cand=(data.candidates||[])[0];
+          if(!cand){ ultimo='la IA no devolvió respuesta'; return intento(); }
+          var t=((cand.content||{}).parts||[]).map(function(p){return p.text||'';})
+                 .join('').replace(/```json|```/g,'').trim();
+          var j=null;
+          try{ j=JSON.parse(t); }
+          catch(e){
+            var a=t.indexOf('{'), b=t.lastIndexOf('}');
+            if(a>=0&&b>a){ try{ j=JSON.parse(t.slice(a,b+1)); }catch(e2){} }
+          }
+          if(!j){ ultimo='respuesta no legible de '+modelo; return intento(); }
+          _modeloOK=modelo;
+          return j;
+        });
+      })
+      .catch(function(err){
+        if(err && err.name==='AbortError'){
+          if(reintTimeout<1){
+            reintTimeout++; i--;
+            onStep && onStep('la IA tardó, reintentando ('+modelo+')…');
+            return intento();
+          }
+          throw new Error('La certificación es muy grande y la IA tardó demasiado. Vuelve a pulsar '+
+                          '"Releer con IA" (a veces responde al segundo intento).');
+        }
+        throw err;
+      });
+    }
+    return intento();
+  });
+}
+
+/* Pasa el JSON de la IA a la misma forma que produce parsear(), para que el
+   pintado, la edición en vivo y la exportación no noten la diferencia. */
+function desdeIA(j, previo){
+  const c = j.cab || {}, its = j.items || [];
+  const d = {};
+
+  d.archivo = previo.archivo;
+  d.file    = previo.file;
+  d.porOCR  = false;
+
+  d.certificacion = limpia(c.certificacion);
+  d.cronologico   = limpia(c.cronologico);
+  d.requerimiento = limpia(c.requerimiento);
+  d.referencia    = limpia(c.referencia);
+  d.area          = d.requerimiento || d.referencia;
+  d.fuenteFondo   = limpia(c.fuente_fondo);
+  d.actividad     = limpia(c.actividad_presupuestal);
+
+  d.fechaTexto = limpia(c.fecha_texto);
+  d.fecha      = fechaISO(d.fechaTexto);
+
+  d.descripcion = limpia(c.descripcion);
+  d.completivo  = !!c.completivo || /completivo/i.test(d.descripcion);
+
+  /* el código del trámite sale del NOMBRE DEL ARCHIVO, igual que en la lectura normal */
+  const codigo = String(previo.archivo||'').match(/((?:CDU|CM|CP|LPN|LR|PE[A-Z]{0,2})-[A-Z0-9-]*\d{4})/i);
+  d.codigoTramite = codigo ? codigo[1].toUpperCase() : '';
+
+  d.items = its.map((f,k)=>({
+    item:     parseInt(f.item,10) || (k+1),
+    cuenta:   String(f.cuenta==null?'':f.cuenta).replace(/\D/g,''),
+    proyecto: limpia(f.proyecto),
+    cur:      String(f.cur==null?'':f.cur).replace(/\D/g,''),
+    monto:    aNum(f.monto)
+  })).filter(f => f.cuenta);
+
+  /* la subcuenta y el objeto SIEMPRE salen del PUENTE, nunca de la IA */
+  d.filas = agrupaPorCuenta(d.items);
+
+  const ti = c.total_impreso;
+  d.totalImpreso = (ti===null || ti===undefined || ti==='') ? null : aNum(ti);
+
+  if(!d.certificacion) d.error = 'no se leyó el número';
+  if(!d.items.length)  d.error = 'la IA no leyó ningún renglón de la tabla';
+  return d;
+}
+
+function botonIA(d,i){
+  var et = d.iaProc ? 'Consultando IA…' : (d.iaUsada ? '✓ Releído con IA' : 'Releer con IA');
+  return '<button class="btn-ia" data-ia="'+i+'"'+(d.iaProc?' disabled':'')+'>'+et+'</button>';
+}
+
+function avisoIA(m){ document.getElementById('ia-prog').textContent = m || ''; }
+
+/* guardar / cargar la clave */
+(function initKey(){
+  var inp=document.getElementById('apikey'), st=document.getElementById('apistate');
+  var s=localStorage.getItem('gemini_key');
+  if(s){ inp.value=s; st.textContent='✔ guardada'; st.className='ia-st ok'; }
+  document.getElementById('btnSaveKey').addEventListener('click',function(){
+    var v=inp.value.trim();
+    if(v){ localStorage.setItem('gemini_key',v); st.textContent='✔ guardada'; st.className='ia-st ok'; }
+    else { localStorage.removeItem('gemini_key'); st.textContent='✖ sin clave'; st.className='ia-st no'; }
+  });
+})();
+
+/* el botón de cada certificación */
+document.addEventListener('click', function(e){
+  var t = e.target;
+  if(!t.classList || !t.classList.contains('btn-ia')) return;
+  var i = parseInt(t.getAttribute('data-ia'),10);
+  var d = docs[i];
+  if(!d) return;
+  if(!d.file){ avisoIA('No se conserva el PDF de esta certificación: vuelve a cargarla.'); return; }
+  if(!getKey()){
+    avisoIA('Falta la clave de IA: pégala arriba y pulsa Guardar.');
+    document.getElementById('apikey').focus();
+    return;
+  }
+  d.iaProc = true; render();
+  avisoIA(d.archivo+' — preparando…');
+  pdfAImagenes(d.file, MAX_PAGINAS_IA, function(m){ avisoIA(d.archivo+' — '+m); })
+    .then(function(imgs){
+      return leerCertificacionIA(imgs, function(m){ avisoIA(d.archivo+' — '+m); });
+    })
+    .then(function(j){
+      var nuevo = desdeIA(j, d);
+      nuevo.iaUsada = true; nuevo.iaProc = false;
+      /* se mantiene el control de duplicados que hace la carga normal */
+      if(nuevo.certificacion && docs.some(function(x,k){
+           return k!==i && x.certificacion && x.certificacion===nuevo.certificacion; }))
+        nuevo.error = 'certificación duplicada';
+      docs[i] = nuevo;
+      render();
+      avisoIA('"'+d.archivo+'" releída con IA. Revisa los datos antes de exportar.');
+    })
+    .catch(function(err){
+      d.iaProc = false; render();
+      avisoIA('La IA no pudo releer "'+d.archivo+'": '+(err.message||err));
+    });
+});
+
+/* ---------- Zona de arrastre ---------- */
+const zona = $('#zona'), input = $('#file');
+zona.onclick = ()=>input.click();
+input.onchange = ()=>{ cargar([...input.files]); input.value=''; };
+['dragenter','dragover'].forEach(ev=>zona.addEventListener(ev,e=>{
+  e.preventDefault(); zona.classList.add('hover'); }));
+['dragleave','drop'].forEach(ev=>zona.addEventListener(ev,e=>{
+  e.preventDefault(); zona.classList.remove('hover'); }));
+zona.addEventListener('drop', e=>{
+  cargar([...e.dataTransfer.files].filter(f=>f.type==='application/pdf'));
+});
+$('#limpiar').onclick = ()=>{ docs.length = 0; render(); };
+render();
+</script>
+<script>
+document.getElementById('cc-ejemplo').addEventListener('click', function(){
+  docs.length = 0;
+  var items = [{item:1, cuenta:'261301', proyecto:'P01', cur:'2600113', monto:1101000},
+               {item:2, cuenta:'239201', proyecto:'P01', cur:'2600114', monto:160000}];
+  var d = {archivo:'Certificacion INSEPI-CCC-CP-2026-0002.pdf', porOCR:false,
+    certificacion:'CF-2026-0047', cronologico:'DPD-2026-014', requerimiento:'Dirección de Planificación y Desarrollo', referencia:'',
+    area:'Dirección de Planificación y Desarrollo', fuenteFondo:'100 - Fondo General', actividad:'0001 - Gestión administrativa',
+    fechaTexto:'5 de marzo de 2026', fecha:fechaISO('5 de marzo de 2026'),
+    descripcion:'Disponibilidad Financiera para la adquisición de equipos informáticos para las oficinas regionales del INSEPI.',
+    completivo:false, codigoTramite:'INSEPI-CCC-CP-2026-0002', items:items, totalImpreso:1261000};
+  d.filas = agrupaPorCuenta(items);
+  docs.push(d); render();
+});
+</script>
+<script>
+/* Recorrido: ?ejemplo=1 carga el ejemplo al abrir; ?recorrido=N agrega el enlace de vuelta al paso N. */
+(function(){
+  var q = new URLSearchParams(location.search), paso = q.get('recorrido');
+  if (paso && /^\d{1,2}$/.test(paso)) {
+    var bar = document.querySelector('.cc-demo-bar');
+    if (bar) {
+      var a = document.createElement('a');
+      a.className = 'cc-brand'; a.href = '../../recorrido/#paso-' + paso;
+      a.textContent = '↩ Volver al recorrido (paso ' + paso + ')';
+      a.style.marginLeft = '10px';
+      var ref = bar.querySelector('.cc-brand');
+      bar.insertBefore(a, ref ? ref.nextSibling : bar.firstChild);
+    }
+  }
+  if (q.get('ejemplo') === '1') {
+    window.addEventListener('load', function(){
+      setTimeout(function(){ var b = document.getElementById('cc-ejemplo'); if (b) b.click(); }, 400);
+    });
+  }
+})();
+</script>
+</body>
+</html>
