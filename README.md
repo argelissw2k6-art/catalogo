@@ -1,12 +1,13 @@
-# Catálogo de herramientas de compras públicas (demo)
+# Compras en Claro: catálogo de herramientas de compras públicas (demo)
 
-Versiones de demostración publicadas con GitHub Pages. Nombre del catálogo provisional.
+Versiones de demostración publicadas con GitHub Pages. Institución ficticia de todos los ejemplos: Instituto Nacional de Servicios Públicos Integrados (INSEPI). Sus datos están en `datos/institucion.json` (y `datos/institucion.js` para cargarlos desde un HTML).
 
 ## Estructura
 
 - `index.html`: página de inicio del catálogo (provisional).
 - `herramientas/<herramienta>/index.html`: versión demo vigente de cada herramienta.
 - `herramientas/<herramienta>/ejemplos/`: datos ficticios para probarla.
+- `datos/institucion.json` y `datos/institucion.js`: nombre, siglas, firmantes, códigos y colores del INSEPI. Toda herramienta demo debe tomar estos valores en lugar de escribirlos a mano.
 
 Cada herramienta queda en `https://<usuario>.github.io/catalogo/herramientas/<herramienta>/`.
 

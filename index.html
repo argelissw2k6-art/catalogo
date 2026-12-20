@@ -4,14 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Catálogo de herramientas de compras públicas (demo)</title>
+<title>Compras en Claro · Catálogo de herramientas de compras públicas (demo)</title>
 <style>
-  :root { --bg:#f6f7f9; --fg:#1d232b; --muted:#5b6573; --card:#fff; --line:#e2e6eb; --accent:#1f5fa8; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#14181d; --fg:#e7ebf0; --muted:#9aa5b3; --card:#1c2228; --line:#2c343d; --accent:#6ea8ef; } }
+  :root { --bg:#F4F1EA; --fg:#1E2A2B; --muted:#55625F; --card:#fff; --line:#E2DCCF; --accent:#0F5257; --accent2:#D9A441; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#121B1C; --fg:#E8ECEA; --muted:#9DAAA7; --card:#1A2526; --line:#2A3738; --accent:#5FB3B0; --accent2:#D9A441; } }
   * { box-sizing:border-box; }
   body { margin:0; font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--fg); }
   header, main, footer { max-width:1100px; margin:0 auto; padding:0 20px; }
   header { padding-top:48px; padding-bottom:24px; }
+  .brand { margin:0 0 6px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; font-size:.85rem; color:var(--accent); border-left:4px solid var(--accent2); padding-left:8px; }
   h1 { font-size:2rem; margin:0 0 8px; }
   header p { color:var(--muted); max-width:720px; margin:0; }
   .notice { margin-top:16px; padding:10px 14px; border:1px solid var(--line); border-left:4px solid var(--accent); background:var(--card); border-radius:6px; font-size:.9rem; color:var(--muted); }
@@ -30,9 +31,10 @@
 </head>
 <body>
   <header>
+    <p class="brand">Compras en Claro</p>
     <h1>Catálogo de herramientas de compras públicas</h1>
     <p>Herramientas para preparar, convertir y verificar la documentación de los procesos de compras. Cada una se abre en el navegador y se prueba con datos de ejemplo.</p>
-    <div class="notice">Entorno de demostración. Todos los datos son ficticios. Página provisional: las herramientas se irán habilitando una a una.</div>
+    <div class="notice">Entorno de demostración. Todos los datos son ficticios y corresponden a una institución inventada, el Instituto Nacional de Servicios Públicos Integrados (INSEPI). Las herramientas se irán habilitando una a una.</div>
     <nav>
       <a href="#generador">Generadores</a>
       <a href="#convertidor">Convertidores</a>
@@ -204,6 +206,6 @@
       </div>
     </section>
   </main>
-  <footer>Versión de demostración. No contiene datos reales.</footer>
+  <footer>Compras en Claro · Versión de demostración. El INSEPI es una institución ficticia; no contiene datos reales.</footer>
 </body>
 </html>
