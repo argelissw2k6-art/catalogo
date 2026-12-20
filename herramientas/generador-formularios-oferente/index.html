@@ -1,0 +1,1571 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generador de Formularios del Oferente · Compras en Claro</title>
+<script src="../../datos/institucion.js"></script>
+<style>
+  :root{
+    --azul:#1452a3; --azul-osc:#0e3b77; --rojo:#c8102e; --tinta:#1b2330;
+    --gris:#5b6675; --linea:#dde3ea; --fondo:#eef1f5; --panel:#ffffff;
+    --ok:#157a4a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--fondo);color:var(--tinta);
+       font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;font-size:14px}
+  header.app{background:var(--azul-osc);color:#fff;padding:14px 22px;display:flex;align-items:center;gap:14px;
+             box-shadow:0 1px 4px rgba(0,0,0,.2)}
+  header.app h1{font-size:17px;margin:0;font-weight:600;letter-spacing:.2px}
+  header.app .sub{font-size:12px;opacity:.85;margin-left:auto;text-align:right;line-height:1.35}
+  .wrap{display:grid;grid-template-columns:400px 1fr;gap:18px;padding:18px;align-items:start}
+  @media (max-width:1100px){.wrap{grid-template-columns:1fr}}
+  .panel{background:var(--panel);border:1px solid var(--linea);border-radius:8px}
+  .panel h2{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--azul-osc);
+            margin:0;padding:12px 16px;border-bottom:1px solid var(--linea);background:#f7f9fc;
+            border-radius:8px 8px 0 0}
+  .form{padding:16px;display:flex;flex-direction:column;gap:14px}
+  label.campo{display:flex;flex-direction:column;gap:5px;font-weight:600;font-size:12.5px;color:#36414f}
+  label.campo .ayuda{font-weight:400;color:var(--gris);font-size:11.5px}
+  input[type=text],input[type=date],select,textarea{
+    font:inherit;padding:8px 10px;border:1px solid #c6cfda;border-radius:5px;background:#fff;color:var(--tinta)}
+  input:focus,select:focus,textarea:focus{outline:2px solid #9dbbe4;outline-offset:-1px;border-color:var(--azul)}
+  textarea{resize:vertical;min-height:70px;line-height:1.45}
+  .fila{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  fieldset{border:1px solid var(--linea);border-radius:6px;padding:10px 12px;margin:0}
+  legend{font-size:11.5px;font-weight:700;color:var(--azul-osc);text-transform:uppercase;letter-spacing:.5px;padding:0 5px}
+  .opc{display:flex;align-items:flex-start;gap:8px;font-size:13px;padding:3px 0;color:#36414f}
+  .opc input{margin-top:2px}
+  .acciones{padding:14px 16px;border-top:1px solid var(--linea);display:flex;flex-direction:column;gap:9px;background:#f7f9fc;border-radius:0 0 8px 8px}
+  button{font:inherit;font-weight:600;border-radius:5px;cursor:pointer;border:1px solid transparent;padding:9px 12px}
+  button.primario{background:var(--azul);color:#fff}
+  button.primario:hover{background:var(--azul-osc)}
+  button.sec{background:#fff;border-color:#c6cfda;color:#36414f}
+  button.sec:hover{border-color:var(--azul);color:var(--azul)}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  .aviso{font-size:12px;color:var(--rojo);min-height:16px;padding:0 16px 10px}
+  .tabs{display:flex;gap:2px;padding:10px 14px 0;flex-wrap:wrap;border-bottom:1px solid var(--linea);background:#f7f9fc;border-radius:8px 8px 0 0}
+  .tabs button{background:transparent;border:1px solid transparent;border-bottom:none;color:var(--gris);
+               border-radius:6px 6px 0 0;padding:8px 13px;font-size:12.5px}
+  .tabs button.on{background:#fff;border-color:var(--linea);color:var(--azul-osc)}
+  .barra-prev{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--linea);flex-wrap:wrap}
+  .barra-prev .nombre{font-size:12px;color:var(--gris);font-family:Consolas,monospace;word-break:break-all}
+  .lienzo{padding:20px;background:#dfe4ea;border-radius:0 0 8px 8px;max-height:calc(100vh - 190px);overflow:auto}
+  /* ---- hoja simulada ---- */
+  .hoja{width:720px;max-width:100%;margin:0 auto;background:#fff;padding:52px 62px 70px;
+        box-shadow:0 2px 10px rgba(0,0,0,.18);font-family:"Times New Roman",Times,serif;font-size:15px;line-height:1.5}
+  .hoja .enc{display:flex;align-items:flex-start;gap:14px;margin-bottom:6px}
+  .hoja .enc img{width:215px;height:auto}
+  .hoja .enc .caja{margin-left:auto;width:165px;text-align:center;border:1px solid #000}
+  .hoja .enc .caja .t{background:#000;color:#fff;font-family:Arial,sans-serif;font-size:11px;font-weight:700;padding:3px 0}
+  .hoja .enc .caja .n{font-family:Arial,sans-serif;font-size:12px;font-weight:700;padding:4px 2px}
+  .hoja .enc-sub{text-align:right;font-family:Arial,sans-serif;font-size:11.5px;color:#333;line-height:1.5}
+  .hoja hr.enc-sep{border:none;border-top:1px solid #ccc;margin:8px 0 18px}
+  .hoja p{margin:0 0 2px}
+  .hoja p.vacio{height:.95em}
+  .hoja .c{text-align:center}.hoja .r{text-align:right}.hoja .j{text-align:justify}
+  .hoja .rojo{color:#c00000}
+  .hoja ol{margin:4px 0 4px 6px;padding-left:22px}
+  .hoja ol li{margin-bottom:3px;text-align:justify}
+  .hoja ol.alfa{list-style:lower-alpha}
+  .hoja table.f{width:100%;border-collapse:collapse;margin-top:4px}
+  .hoja table.f td{border:1px solid #000;padding:5px 7px;vertical-align:top}
+  .pie-nota{font-size:11px;color:var(--gris);padding:10px 16px 16px;line-height:1.5}
+  .barra-editor{display:flex;align-items:center;gap:10px;padding:9px 16px;background:#f7f9fc;border-bottom:1px solid var(--linea);flex-wrap:wrap}
+  .barra-editor strong{font-size:12.5px;color:var(--azul-osc)}
+  button.chico{padding:5px 9px;font-size:12px}
+  .tabla-editor{max-height:230px;overflow:auto;border-bottom:1px solid var(--linea)}
+  .tabla-editor table{width:100%;border-collapse:collapse;font-size:12.5px}
+  .tabla-editor th{position:sticky;top:0;background:#eef2f7;text-align:left;font-size:11px;
+                   text-transform:uppercase;letter-spacing:.4px;color:var(--gris);padding:6px 8px;border-bottom:1px solid var(--linea)}
+  .tabla-editor td{padding:3px 6px;border-bottom:1px solid #eef1f5;vertical-align:middle}
+  .tabla-editor input{width:100%;border:1px solid transparent;background:transparent;padding:4px 5px;border-radius:4px;font:inherit}
+  .tabla-editor input:hover{border-color:#dde3ea}
+  .tabla-editor input:focus{border-color:var(--azul);background:#fff}
+  .tabla-editor .quitar{color:var(--rojo);border:none;background:transparent;cursor:pointer;font-size:15px;line-height:1;padding:2px 6px}
+  .tabla-editor .vacia td{color:var(--gris);padding:14px;text-align:center}
+  .chk-list{display:flex;flex-direction:column;gap:2px}
+</style>
+<style>
+  .cc-demo-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#0F5257;color:#fff;
+    padding:8px 18px;font:13px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;border-bottom:3px solid #D9A441;position:relative;z-index:20}
+  .cc-demo-bar a.cc-brand{color:#fff;font-weight:700;text-decoration:none;letter-spacing:.03em;text-transform:uppercase;font-size:12px;
+    border-left:3px solid #D9A441;padding-left:8px}
+  .cc-demo-bar a.cc-brand:hover{text-decoration:underline}
+  .cc-demo-bar .cc-txt{flex:1;min-width:220px;opacity:.92}
+  .cc-demo-bar button{font:inherit;font-weight:700;background:#D9A441;color:#1E2A2B;border:none;border-radius:6px;padding:7px 14px;cursor:pointer}
+  .cc-demo-bar button:hover{background:#E6B65C}
+  @media print{.cc-demo-bar{display:none!important}}
+</style>
+
+</head>
+<body>
+<div class="cc-demo-bar" role="note"><a class="cc-brand" href="../../" title="Volver al catálogo">← Compras en Claro</a><span class="cc-txt">Demostración con datos ficticios del <b>INSEPI</b>. El ejemplo llena los cinco formularios del oferente para la compra de equipos informáticos, listos para descargar en Word y Excel.</span><button type="button" id="cc-ejemplo">Cargar ejemplo</button></div>
+
+<header class="app">
+  <h1>Generador de Formularios del Oferente</h1>
+  <div class="sub">INSEPI (institución ficticia)<br>Comité de Compras y Contrataciones</div>
+</header>
+
+<div class="wrap">
+
+  <!-- ====================== PANEL DE DATOS ====================== -->
+  <section class="panel">
+    <h2>Datos del proceso</h2>
+    <div class="form">
+
+      <label class="campo">No. de expediente
+        <input type="text" id="exp" placeholder="INSEPI-CCC-CP-2026-0002" autocomplete="off">
+      </label>
+
+      <label class="campo">Modalidad
+        <select id="modalidad">
+          <option value="cp">Comparación de Precios</option>
+          <option value="lpn">Licitación Pública Nacional</option>
+          <option value="exc">Compras por Excepción</option>
+        </select>
+      </label>
+
+      <label class="campo">Documento base del proceso
+        <span class="ayuda">Define si los formularios dicen “ficha técnica” o “pliego de condiciones”.</span>
+        <select id="docbase">
+          <option value="ficha">Ficha Técnica</option>
+          <option value="pliego">Pliego de Condiciones</option>
+        </select>
+      </label>
+
+      <label class="campo">Objeto del proceso
+        <span class="ayuda">Escríbalo iniciando con el artículo, tal como debe leerse dentro de la oración: “la adquisición de…”, “la contratación de…”.</span>
+        <textarea id="objeto" placeholder="la adquisición de Materiales de Red para Requerimientos de las Oficinas Regionales del INSEPI"></textarea>
+      </label>
+
+      <fieldset>
+        <legend>Estructura del proceso</legend>
+        <label class="opc"><input type="radio" name="estruct" value="items" checked> Por ítems</label>
+        <label class="opc"><input type="radio" name="estruct" value="lotes"> Por lotes</label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Opciones</legend>
+        <label class="opc"><input type="checkbox" id="mipyme"> Proceso dirigido a MIPYMES <span class="ayuda">(se agrega al objeto)</span></label>
+        <label class="opc"><input type="checkbox" id="alternativas"> Admite ofertas alternativas</label>
+      </fieldset>
+
+      <div class="fila">
+        <label class="campo">Fecha del documento
+          <span class="ayuda">Opcional.</span>
+          <input type="date" id="fecha">
+        </label>
+        <label class="campo">Ciudad
+          <span class="ayuda">Declaración jurada.</span>
+          <input type="text" id="ciudad" placeholder="Santo Domingo de Guzmán">
+        </label>
+      </div>
+
+      <fieldset>
+        <legend>Solicitud de compra</legend>
+        <span class="ayuda" style="display:block;margin-bottom:7px">Cargue el archivo <b>Items_….json</b> que exporta el Generador de Solicitud de Compra.</span>
+        <input type="file" id="archivoSolicitud" accept="application/json,.json" style="font-size:12px">
+        <label class="campo" style="margin-top:10px">Detalle de la oferta
+          <select id="agrupacion">
+            <option value="auto">Según la solicitud</option>
+            <option value="renglon">Una línea por renglón (lote)</option>
+            <option value="articulo">Una línea por artículo</option>
+          </select>
+        </label>
+        <div id="estadoSolicitud" class="ayuda" style="margin-top:6px"></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Formularios a generar</legend>
+        <div class="chk-list">
+          <label class="opc"><input type="checkbox" class="chk-form" value="participacion" checked> Formulario de Participación</label>
+          <label class="opc"><input type="checkbox" class="chk-form" value="presentacion" checked> Presentación de Oferta</label>
+          <label class="opc"><input type="checkbox" class="chk-form" value="informacion" checked> Información sobre el Oferente</label>
+          <label class="opc"><input type="checkbox" class="chk-form" value="declaracion" checked> Declaración Jurada</label>
+          <label class="opc"><input type="checkbox" class="chk-form" value="oferta" checked> Oferta Económica</label>
+        </div>
+      </fieldset>
+
+
+    </div>
+    <div class="acciones">
+      <button class="primario" id="btnTodos">Descargar los formularios seleccionados</button>
+      <button class="sec" id="btnLimpiar">Limpiar formulario</button>
+    </div>
+    <div class="aviso" id="aviso"></div>
+  </section>
+
+  <!-- ====================== VISTA PREVIA ====================== -->
+  <section class="panel">
+    <div class="tabs" id="tabs"></div>
+    <div class="barra-prev">
+      <button class="primario" id="btnUno">Descargar este formulario</button>
+      <button class="sec" id="btnExcel" style="display:none">Descargar en Excel</button>
+      <span class="nombre" id="nombreArchivo"></span>
+    </div>
+
+    <div id="editorLineas" style="display:none">
+      <div class="barra-editor">
+        <strong>Detalle de la oferta</strong>
+        <span class="ayuda" id="conteoLineas"></span>
+        <button class="sec chico" id="btnAgregarLinea">Agregar línea</button>
+        <button class="sec chico" id="btnVaciarLineas">Vaciar</button>
+      </div>
+      <div class="tabla-editor"><table id="tablaLineas"></table></div>
+    </div>
+    <div class="lienzo"><div class="hoja" id="hoja"></div></div>
+    <div class="pie-nota" id="pieNota"></div>
+  </section>
+
+</div>
+
+<script>
+"use strict";
+
+/* ============================================================
+   1. LOGO INSTITUCIONAL (PNG incrustado)
+   ============================================================ */
+const LOGO_B64 = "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";
+const LOGO_PX  = {w:397, h:114};
+const LOGO_CX  = 2286000;                                   // 2.5 pulgadas en EMU
+const LOGO_CY  = Math.round(LOGO_CX * LOGO_PX.h / LOGO_PX.w);
+
+/* ============================================================
+   2. UTILIDADES GENERALES
+   ============================================================ */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+
+const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const UNID  = ["","uno","dos","tres","cuatro","cinco","seis","siete","ocho","nueve","diez","once","doce","trece","catorce","quince","dieciséis","diecisiete","dieciocho","diecinueve"];
+const DECE  = ["","","veinte","treinta","cuarenta","cincuenta","sesenta","setenta","ochenta","noventa"];
+
+function decenaEnLetras(n){
+  if(n === 0) return "";
+  if(n < 20) return UNID[n];
+  if(n % 10 === 0) return DECE[Math.floor(n/10)];
+  if(n < 30) return "veinti" + UNID[n%10].replace("dos","dós").replace("tres","trés").replace("seis","séis");
+  return DECE[Math.floor(n/10)] + " y " + UNID[n%10];
+}
+function anioEnLetras(anio){
+  const n = Number(anio);
+  if(!n || n < 2000 || n > 2099) return "";
+  const resto = n - 2000;
+  return resto === 0 ? "dos mil" : "dos mil " + decenaEnLetras(resto);
+}
+function fechaLarga(iso){
+  if(!iso) return "";
+  const p = iso.split("-");
+  if(p.length !== 3) return "";
+  return Number(p[2]) + " de " + MESES[Number(p[1])-1] + " de " + p[0];
+}
+function anioDesdeExpediente(exp){
+  const m = String(exp).match(/(20\d{2})\s*$/);
+  return m ? m[1] : "";
+}
+function sello(){
+  const d = new Date(), z = n => String(n).padStart(2,"0");
+  return "" + d.getFullYear() + z(d.getMonth()+1) + z(d.getDate()) + "-" + z(d.getHours()) + z(d.getMinutes()) + z(d.getSeconds());
+}
+function limpiarNombre(s){
+  return String(s).replace(/[\\/:*?"<>|]/g,"-").replace(/\s+/g," ").trim();
+}
+
+/* ============================================================
+   3. EMPAQUETADOR ZIP (sin compresión) Y CRC32
+   ============================================================ */
+const TABLA_CRC = (function(){
+  const t = new Uint32Array(256);
+  for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c = (c & 1) ? (0xEDB88320 ^ (c>>>1)) : (c>>>1); t[n]=c>>>0; }
+  return t;
+})();
+function crc32(buf){
+  let c = 0xFFFFFFFF;
+  for(let i=0;i<buf.length;i++) c = TABLA_CRC[(c ^ buf[i]) & 0xFF] ^ (c>>>8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+const textoABytes = s => new TextEncoder().encode(s);
+function base64ABytes(b64){
+  const bin = atob(b64), out = new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+function crearZip(archivos){
+  const enc = new TextEncoder(), locales = [], centrales = [];
+  const ahora = new Date();
+  const hora = ((ahora.getHours()<<11) | (ahora.getMinutes()<<5) | (ahora.getSeconds()>>1)) & 0xFFFF;
+  const dia  = (((ahora.getFullYear()-1980)<<9) | ((ahora.getMonth()+1)<<5) | ahora.getDate()) & 0xFFFF;
+  let desplazamiento = 0;
+
+  archivos.forEach(function(a){
+    const nombre = enc.encode(a.name), datos = a.data, crc = crc32(datos);
+    const lh = new Uint8Array(30 + nombre.length), dv = new DataView(lh.buffer);
+    dv.setUint32(0, 0x04034b50, true);
+    dv.setUint16(4, 20, true); dv.setUint16(6, 0x0800, true); dv.setUint16(8, 0, true);
+    dv.setUint16(10, hora, true); dv.setUint16(12, dia, true);
+    dv.setUint32(14, crc, true); dv.setUint32(18, datos.length, true); dv.setUint32(22, datos.length, true);
+    dv.setUint16(26, nombre.length, true); dv.setUint16(28, 0, true);
+    lh.set(nombre, 30);
+    locales.push(lh, datos);
+
+    const ch = new Uint8Array(46 + nombre.length), cv = new DataView(ch.buffer);
+    cv.setUint32(0, 0x02014b50, true);
+    cv.setUint16(4, 20, true); cv.setUint16(6, 20, true); cv.setUint16(8, 0x0800, true); cv.setUint16(10, 0, true);
+    cv.setUint16(12, hora, true); cv.setUint16(14, dia, true);
+    cv.setUint32(16, crc, true); cv.setUint32(20, datos.length, true); cv.setUint32(24, datos.length, true);
+    cv.setUint16(28, nombre.length, true);
+    cv.setUint32(42, desplazamiento, true);
+    ch.set(nombre, 46);
+    centrales.push(ch);
+
+    desplazamiento += lh.length + datos.length;
+  });
+
+  const tamCentral = centrales.reduce((s,c) => s + c.length, 0);
+  const fin = new Uint8Array(22), fv = new DataView(fin.buffer);
+  fv.setUint32(0, 0x06054b50, true);
+  fv.setUint16(8, archivos.length, true); fv.setUint16(10, archivos.length, true);
+  fv.setUint32(12, tamCentral, true); fv.setUint32(16, desplazamiento, true);
+
+  const total = desplazamiento + tamCentral + 22, salida = new Uint8Array(total);
+  let p = 0;
+  locales.forEach(b => { salida.set(b, p); p += b.length; });
+  centrales.forEach(b => { salida.set(b, p); p += b.length; });
+  salida.set(fin, p);
+  return salida;
+}
+
+/* ============================================================
+   4. CONSTRUCCIÓN DE WORDPROCESSINGML
+   ============================================================ */
+const NS_W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
+const NS_DOC = NS_W + ' xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"' +
+  ' xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"' +
+  ' xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"' +
+  ' xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"';
+
+function xRun(t, o){
+  o = o || {};
+  let pr = "";
+  if(o.b) pr += "<w:b/><w:bCs/>";
+  if(o.i) pr += "<w:i/><w:iCs/>";
+  if(o.u) pr += '<w:u w:val="single"/>';
+  if(o.font) pr += '<w:rFonts w:ascii="'+o.font+'" w:hAnsi="'+o.font+'" w:cs="'+o.font+'"/>';
+  if(o.c) pr += '<w:color w:val="'+o.c+'"/>';
+  if(o.sz) pr += '<w:sz w:val="'+o.sz+'"/><w:szCs w:val="'+o.sz+'"/>';
+  pr = pr ? "<w:rPr>"+pr+"</w:rPr>" : "";
+  const partes = String(t).split("\n");
+  let cuerpo = "";
+  partes.forEach(function(seg, i){
+    if(i > 0) cuerpo += "<w:br/>";
+    cuerpo += '<w:t xml:space="preserve">' + esc(seg) + "</w:t>";
+  });
+  return "<w:r>" + pr + cuerpo + "</w:r>";
+}
+function xPara(runs, o){
+  o = o || {};
+  let pr = "";
+  if(o.num) pr += '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="'+o.num+'"/></w:numPr>';
+  if(o.spacing) pr += '<w:spacing w:before="'+(o.spacing.before||0)+'" w:after="'+(o.spacing.after||0)+'"/>';
+  if(o.ind) pr += '<w:ind w:left="'+(o.ind.left||0)+'"' + (o.ind.hanging ? ' w:hanging="'+o.ind.hanging+'"' : "") + "/>";
+  if(o.align) pr += '<w:jc w:val="'+o.align+'"/>';
+  if(o.borde) pr += '<w:pBdr><w:bottom w:val="single" w:sz="6" w:space="1" w:color="000000"/></w:pBdr>';
+  pr = pr ? "<w:pPr>"+pr+"</w:pPr>" : "";
+  const cuerpo = (runs||[]).map(function(r){ return xRun(r.x, r); }).join("");
+  return "<w:p>" + pr + cuerpo + "</w:p>";
+}
+
+/* --- bloques -> XML --- */
+function bloquesAXml(bloques){
+  return bloques.map(function(b){
+    if(b.t === "vacio")  return xPara([{x:""}], {});
+    if(b.t === "p")      return xPara(b.runs, b);
+    if(b.t === "tabla")  return tablaAXml(b);
+    return "";
+  }).join("");
+}
+function tablaAXml(b){
+  const cols = b.cols || [b.ancho || 8504];
+  const ancho = cols.reduce(function(s,w){ return s+w; }, 0);
+  let xml = "<w:tbl><w:tblPr><w:tblW w:w='"+ancho+"' w:type='dxa'/><w:tblLayout w:type='fixed'/>" +
+    "<w:tblBorders>" +
+      "<w:top w:val='single' w:sz='6' w:space='0' w:color='000000'/>" +
+      "<w:left w:val='single' w:sz='6' w:space='0' w:color='000000'/>" +
+      "<w:bottom w:val='single' w:sz='6' w:space='0' w:color='000000'/>" +
+      "<w:right w:val='single' w:sz='6' w:space='0' w:color='000000'/>" +
+      "<w:insideH w:val='single' w:sz='6' w:space='0' w:color='000000'/>" +
+      "<w:insideV w:val='single' w:sz='6' w:space='0' w:color='000000'/>" +
+    "</w:tblBorders>" +
+    "<w:tblCellMar><w:top w:w='40' w:type='dxa'/><w:left w:w='80' w:type='dxa'/>" +
+    "<w:bottom w:w='40' w:type='dxa'/><w:right w:w='80' w:type='dxa'/></w:tblCellMar>" +
+    "</w:tblPr><w:tblGrid>" + cols.map(function(w){ return "<w:gridCol w:w='"+w+"'/>"; }).join("") + "</w:tblGrid>";
+
+  b.filas.forEach(function(fila){
+    const encabezado = fila.encabezado ? "<w:trPr><w:tblHeader/></w:trPr>" : "";
+    const celdas = fila.celdas || fila;
+    let i = 0, xmlFila = "";
+    celdas.forEach(function(celda){
+      const span = celda.span || 1;
+      let w = 0;
+      for(let k=0;k<span;k++) w += (cols[i+k] || 0);
+      i += span;
+      let pr = "<w:tcW w:w='"+w+"' w:type='dxa'/>";
+      if(span > 1) pr += "<w:gridSpan w:val='"+span+"'/>";
+      if(celda.shd) pr += "<w:shd w:val='clear' w:color='auto' w:fill='"+celda.shd+"'/>";
+      pr += "<w:vAlign w:val='"+(celda.vAlign || "center")+"'/>";
+      const contenido = celda.bloques ? celda.bloques : (Array.isArray(celda) ? celda : [celda]);
+      xmlFila += "<w:tc><w:tcPr>" + pr + "</w:tcPr>" + bloquesAXml(contenido) + "</w:tc>";
+    });
+    xml += "<w:tr>" + encabezado + xmlFila + "</w:tr>";
+  });
+  return xml.replace(/'/g, '"') + "</w:tbl>";
+}
+
+/* --- bloques -> HTML de vista previa --- */
+function bloquesAHtml(bloques){
+  let html = "", lista = null, tipoLista = "";
+  function cerrarLista(){ if(lista){ html += "</ol>"; lista = null; tipoLista = ""; } }
+
+  bloques.forEach(function(b){
+    if(b.t === "vacio"){ cerrarLista(); html += '<p class="vacio"></p>'; return; }
+    if(b.t === "tabla"){
+      cerrarLista();
+      const cols = b.cols || [b.ancho || 8504];
+      const total = cols.reduce(function(s,w){ return s+w; }, 0);
+      html += '<table class="f"><colgroup>' +
+        cols.map(function(w){ return '<col style="width:' + (w*100/total).toFixed(2) + '%">'; }).join("") +
+        "</colgroup>";
+      b.filas.forEach(function(fila){
+        const celdas = fila.celdas || fila;
+        html += "<tr>";
+        celdas.forEach(function(celda){
+          const span = celda.span || 1;
+          const contenido = celda.bloques ? celda.bloques : (Array.isArray(celda) ? celda : [celda]);
+          const estilo = celda.shd ? ' style="background:#' + celda.shd + '"' : "";
+          html += "<td" + (span > 1 ? ' colspan="' + span + '"' : "") + estilo + ">" +
+                  bloquesAHtml(contenido) + "</td>";
+        });
+        html += "</tr>";
+      });
+      html += "</table>";
+      return;
+    }
+    const texto = (b.runs||[]).map(function(r){
+      let t = esc(r.x).replace(/\n/g,"<br>");
+      if(r.b) t = "<b>" + t + "</b>";
+      if(r.i) t = "<i>" + t + "</i>";
+      if(r.u) t = "<u>" + t + "</u>";
+      if(r.c) t = '<span style="color:#' + r.c + '">' + t + "</span>";
+      if(r.sz) t = '<span style="font-size:' + (r.sz/2) + 'pt">' + t + "</span>";
+      return t;
+    }).join("");
+
+    if(b.num){
+      const clase = b.num === 2 ? "alfa" : "";
+      if(!lista || tipoLista !== clase){ cerrarLista(); html += '<ol class="' + clase + '">'; lista = true; tipoLista = clase; }
+      html += "<li>" + texto + "</li>";
+      return;
+    }
+    cerrarLista();
+    const al = b.align === "center" ? "c" : b.align === "right" ? "r" : b.align === "both" ? "j" : "";
+    html += '<p class="' + al + '">' + (texto || "&nbsp;") + "</p>";
+  });
+  cerrarLista();
+  return html;
+}
+
+/* ============================================================
+   5. PARTES FIJAS DEL PAQUETE .DOCX
+   ============================================================ */
+function parteTipos(){
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+  '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+  '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+  '<Default Extension="xml" ContentType="application/xml"/>' +
+  '<Default Extension="png" ContentType="image/png"/>' +
+  '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>' +
+  '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>' +
+  '<Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/>' +
+  '<Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/>' +
+  '<Override PartName="/word/header1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/>' +
+  '<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>' +
+  '<Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/>' +
+  '</Types>';
+}
+function parteRelsRaiz(){
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+  '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+  '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>' +
+  '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/>' +
+  '<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/>' +
+  '</Relationships>';
+}
+function parteRelsDocumento(){
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+  '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+  '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
+  '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/>' +
+  '<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml"/>' +
+  '<Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/>' +
+  '</Relationships>';
+}
+function parteRelsEncabezado(){
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+  '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+  '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image1.png"/>' +
+  '</Relationships>';
+}
+function parteEstilos(){
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+  '<w:styles ' + NS_W + '>' +
+  '<w:docDefaults><w:rPrDefault><w:rPr>' +
+  '<w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/>' +
+  '<w:sz w:val="24"/><w:szCs w:val="24"/><w:lang w:val="es-DO" w:eastAsia="es-DO"/>' +
+  '</w:rPr></w:rPrDefault>' +
+  '<w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault>' +
+  '</w:docDefaults>' +
+  '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>' +
+  '<w:style w:type="paragraph" w:styleId="Encabezado"><w:name w:val="header"/><w:basedOn w:val="Normal"/>' +
+  '<w:pPr><w:tabs><w:tab w:val="center" w:pos="4252"/><w:tab w:val="right" w:pos="8504"/></w:tabs></w:pPr></w:style>' +
+  '<w:style w:type="table" w:default="1" w:styleId="TableNormal"><w:name w:val="Normal Table"/>' +
+  '<w:tblPr><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="108" w:type="dxa"/>' +
+  '<w:bottom w:w="0" w:type="dxa"/><w:right w:w="108" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style>' +
+  '<w:style w:type="numbering" w:default="1" w:styleId="SinLista"><w:name w:val="No List"/></w:style>' +
+  '</w:styles>';
+}
+function parteNumeracion(){
+  function nivel(formato, texto, izq){
+    return '<w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="'+formato+'"/>' +
+      '<w:lvlText w:val="'+texto+'"/><w:lvlJc w:val="left"/>' +
+      '<w:pPr><w:ind w:left="'+izq+'" w:hanging="360"/></w:pPr></w:lvl>';
+  }
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+  '<w:numbering ' + NS_W + '>' +
+  '<w:abstractNum w:abstractNumId="0"><w:multiLevelType w:val="singleLevel"/>' + nivel("decimal","%1.",720) + '</w:abstractNum>' +
+  '<w:abstractNum w:abstractNumId="1"><w:multiLevelType w:val="singleLevel"/>' + nivel("lowerLetter","%1.",720) + '</w:abstractNum>' +
+  '<w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num>' +
+  '<w:num w:numId="2"><w:abstractNumId w:val="1"/></w:num>' +
+  '</w:numbering>';
+}
+function parteAjustes(){
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+  '<w:settings ' + NS_W + '>' +
+  '<w:zoom w:percent="100"/><w:defaultTabStop w:val="708"/>' +
+  '<w:characterSpacingControl w:val="doNotCompress"/>' +
+  '<w:compat><w:compatSetting w:name="compatibilityMode" ' +
+  'w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat>' +
+  '</w:settings>';
+}
+function parteCore(titulo){
+  const ahora = new Date().toISOString().replace(/\.\d+Z$/,"Z");
+  const autor = "Comité de Compras y Contrataciones";
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+  '<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" ' +
+  'xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" ' +
+  'xmlns:dcmitype="http://purl.org/dc/dcmitype/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">' +
+  "<dc:title>" + esc(titulo) + "</dc:title>" +
+  "<dc:subject></dc:subject>" +
+  "<dc:creator>" + esc(autor) + "</dc:creator>" +
+  "<cp:keywords></cp:keywords><dc:description></dc:description>" +
+  "<cp:lastModifiedBy>" + esc(autor) + "</cp:lastModifiedBy>" +
+  "<cp:revision>1</cp:revision>" +
+  '<dcterms:created xsi:type="dcterms:W3CDTF">' + ahora + "</dcterms:created>" +
+  '<dcterms:modified xsi:type="dcterms:W3CDTF">' + ahora + "</dcterms:modified>" +
+  "</cp:coreProperties>";
+}
+function parteApp(){
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+  '<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties" ' +
+  'xmlns:vt="http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes">' +
+  "<Application>Microsoft Office Word</Application><AppVersion>16.0000</AppVersion>" +
+  "<DocSecurity>0</DocSecurity><ScaleCrop>false</ScaleCrop><LinksUpToDate>false</LinksUpToDate>" +
+  "<SharedDoc>false</SharedDoc><HyperlinksChanged>false</HyperlinksChanged>" +
+  "<Company></Company>" +
+  "</Properties>";
+}
+
+/* --- encabezado con logo, recuadro de expediente, fecha y paginación --- */
+function parteEncabezado(exp, fechaTexto){
+  const logo =
+    '<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0">' +
+    '<wp:extent cx="'+LOGO_CX+'" cy="'+LOGO_CY+'"/><wp:effectExtent l="0" t="0" r="0" b="0"/>' +
+    '<wp:docPr id="1" name="Escudo"/><wp:cNvGraphicFramePr>' +
+    '<a:graphicFrameLocks noChangeAspect="1"/></wp:cNvGraphicFramePr>' +
+    '<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">' +
+    '<pic:pic><pic:nvPicPr><pic:cNvPr id="1" name="escudo.png"/><pic:cNvPicPr/></pic:nvPicPr>' +
+    '<pic:blipFill><a:blip r:embed="rId1"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>' +
+    '<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+LOGO_CX+'" cy="'+LOGO_CY+'"/></a:xfrm>' +
+    '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>' +
+    "</pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>";
+
+  const bordeCelda = '<w:tcBorders><w:top w:val="single" w:sz="8" w:space="0" w:color="000000"/>' +
+    '<w:left w:val="single" w:sz="8" w:space="0" w:color="000000"/>' +
+    '<w:bottom w:val="single" w:sz="8" w:space="0" w:color="000000"/>' +
+    '<w:right w:val="single" w:sz="8" w:space="0" w:color="000000"/></w:tcBorders>';
+
+  const cajaExp =
+    '<w:tbl><w:tblPr><w:tblW w:w="2600" w:type="dxa"/><w:jc w:val="right"/>' +
+    '<w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid><w:gridCol w:w="2600"/></w:tblGrid>' +
+    '<w:tr><w:trPr><w:jc w:val="right"/></w:trPr><w:tc><w:tcPr><w:tcW w:w="2600" w:type="dxa"/>' +
+    bordeCelda + '<w:shd w:val="clear" w:color="auto" w:fill="000000"/></w:tcPr>' +
+    xPara([{x:"No. EXPEDIENTE", b:true, c:"FFFFFF", sz:18, font:"Arial"}], {align:"center"}) +
+    '</w:tc></w:tr>' +
+    '<w:tr><w:trPr><w:jc w:val="right"/></w:trPr><w:tc><w:tcPr><w:tcW w:w="2600" w:type="dxa"/>' +
+    bordeCelda + "</w:tcPr>" +
+    xPara([{x: exp || " ", b:true, sz:20, font:"Arial"}], {align:"center"}) +
+    "</w:tc></w:tr></w:tbl>";
+
+  const marco =
+    '<w:tbl><w:tblPr><w:tblW w:w="8504" w:type="dxa"/>' +
+    '<w:tblBorders><w:top w:val="none" w:sz="0" w:space="0" w:color="auto"/>' +
+    '<w:left w:val="none" w:sz="0" w:space="0" w:color="auto"/>' +
+    '<w:bottom w:val="none" w:sz="0" w:space="0" w:color="auto"/>' +
+    '<w:right w:val="none" w:sz="0" w:space="0" w:color="auto"/>' +
+    '<w:insideH w:val="none" w:sz="0" w:space="0" w:color="auto"/>' +
+    '<w:insideV w:val="none" w:sz="0" w:space="0" w:color="auto"/></w:tblBorders>' +
+    '<w:tblCellMar><w:left w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar>' +
+    "</w:tblPr><w:tblGrid><w:gridCol w:w='5100'/><w:gridCol w:w='3404'/></w:tblGrid>" +
+    "<w:tr><w:tc><w:tcPr><w:tcW w:w='5100' w:type='dxa'/><w:vAlign w:val='top'/></w:tcPr>" +
+    "<w:p>" + logo + "</w:p></w:tc>" +
+    "<w:tc><w:tcPr><w:tcW w:w='3404' w:type='dxa'/><w:vAlign w:val='top'/></w:tcPr>" +
+    cajaExp + xPara([{x:""}], {}) + "</w:tc></w:tr></w:tbl>";
+
+  const campoPagina =
+    '<w:r><w:fldChar w:fldCharType="begin"/></w:r>' +
+    '<w:r><w:instrText xml:space="preserve"> PAGE </w:instrText></w:r>' +
+    '<w:r><w:fldChar w:fldCharType="separate"/></w:r>' +
+    '<w:r><w:t>1</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r>';
+  const campoTotal =
+    '<w:r><w:fldChar w:fldCharType="begin"/></w:r>' +
+    '<w:r><w:instrText xml:space="preserve"> NUMPAGES </w:instrText></w:r>' +
+    '<w:r><w:fldChar w:fldCharType="separate"/></w:r>' +
+    '<w:r><w:t>1</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r>';
+
+  const lineaFecha = xPara([{x: fechaTexto || "Seleccione la fecha", sz:20, font:"Arial"}], {align:"right"});
+  const lineaPag =
+    '<w:p><w:pPr><w:jc w:val="right"/><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/>' +
+    '<w:sz w:val="20"/><w:szCs w:val="20"/></w:rPr></w:pPr>' +
+    '<w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/><w:sz w:val="20"/><w:szCs w:val="20"/></w:rPr>' +
+    '<w:t xml:space="preserve">Página </w:t></w:r>' + campoPagina +
+    '<w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/><w:sz w:val="20"/><w:szCs w:val="20"/></w:rPr>' +
+    '<w:t xml:space="preserve"> de </w:t></w:r>' + campoTotal + "</w:p>";
+
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    "<w:hdr " + NS_DOC + ">" +
+    marco.replace(/'/g, '"') + lineaFecha + lineaPag +
+    xPara([{x:""}], {}) +
+    "</w:hdr>";
+}
+
+function parteDocumento(bloques){
+  const seccion =
+    '<w:sectPr><w:headerReference w:type="default" r:id="rId4"/>' +
+    '<w:pgSz w:w="11906" w:h="16838"/>' +
+    '<w:pgMar w:top="1985" w:right="1701" w:bottom="1417" w:left="1701" w:header="709" w:footer="709" w:gutter="0"/>' +
+    '<w:cols w:space="708"/><w:docGrid w:linePitch="360"/></w:sectPr>';
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    "<w:document " + NS_DOC + "><w:body>" + bloquesAXml(bloques) + seccion + "</w:body></w:document>";
+}
+
+/* ============================================================
+   6. CONTENIDO DE LOS FORMULARIOS
+   ============================================================ */
+const ROJO = "C00000";
+
+function datosActuales(){
+  const exp = $("exp").value.trim();
+  const modalidad = $("modalidad").value;
+  const base = $("docbase").value;
+  const objeto = $("objeto").value.trim().replace(/\s+/g," ").replace(/\.$/,"");
+  const mipyme = $("mipyme").checked;
+  const estruct = document.querySelector('input[name="estruct"]:checked').value;
+  const anio = anioDesdeExpediente(exp) || ($("fecha").value ? $("fecha").value.slice(0,4) : String(new Date().getFullYear()));
+
+  return {
+    exp: exp,
+    modalidad: modalidad,
+    modalidadTexto: {cp:"comparación de precios", lpn:"licitación pública nacional", exc:"compras por excepción"}[modalidad],
+    convocatoria: {cp:"comparación de precios", lpn:"proceso de licitación pública nacional", exc:"proceso de compras por excepción"}[modalidad],
+    baseA:      base === "pliego" ? "al pliego de condiciones" : "a la ficha técnica",
+    baseConLa:  base === "pliego" ? "el Pliego de Condiciones" : "la Ficha Técnica",
+    baseMinArt: base === "pliego" ? "el pliego de condiciones" : "la ficha técnica",
+    objeto: objeto + (mipyme ? " (Dirigido a MIPYMES)" : ""),
+    objetoTitulo: (function(t){
+      const sin = t.replace(/^(la|el|los|las)\s+/i, "");
+      return sin ? sin.charAt(0).toUpperCase() + sin.slice(1) : "";
+    })(objeto + (mipyme ? " (Dirigido a MIPYMES)" : "")),
+    lotes: estruct === "lotes",
+    alternativas: $("alternativas").checked,
+    fechaTexto: fechaLarga($("fecha").value),
+    ciudad: $("ciudad").value.trim(),
+    anio: anio,
+    anioLetras: anioEnLetras(anio)
+  };
+}
+
+function bloqueFirma(){
+  return [
+    {t:"vacio"},
+    {t:"p", align:"both", runs:[
+      {x:"(Nombre y apellido)", c:ROJO},
+      {x:" ______________________________________________ en calidad de ____________________________________ debidamente autorizado para actuar en nombre y representación de "},
+      {x:"(poner aquí nombre del Oferente)", c:ROJO},
+      {x:"."}
+    ]},
+    {t:"vacio"},
+    {t:"p", runs:[{x:"Firma ____________________________________"}]},
+    {t:"vacio"},
+    {t:"p", runs:[{x:"Sello"}]},
+    {t:"vacio"},
+    {t:"p", align:"center", runs:[{x:"(Persona o personas autorizadas a firmar en nombre del Oferente)", c:ROJO}]}
+  ];
+}
+
+function formParticipacion(d){
+  return [].concat([
+    {t:"p", align:"center", runs:[{x:"FORMULARIO DE PARTICIPACIÓN", b:true}]},
+    {t:"vacio"},
+    {t:"p", runs:[{x:"Señores"}]},
+    {t:"p", runs:[{x:"INSTITUTO NACIONAL DE SERVICIOS PÚBLICOS INTEGRADOS (INSEPI)", b:true}]},
+    {t:"vacio"},
+    {t:"p", align:"both", runs:[
+      {x:"Nosotros, los suscritos, declaramos que para el proceso de referencia estamos participando por "},
+      {x: d.lotes ? "el/los siguiente(s) Lote(s):" : "los siguientes Ítems:", b:true, c:ROJO}
+    ]},
+    {t:"vacio"},
+    {t:"vacio"},
+    {t:"p", align:"center", runs:[
+      {x: d.lotes ? "Describir el/los lote(s) por el/los cual(es) participa(n)"
+                  : "Describir el/los ítem(s) por el/los cual(es) participa(n)", c:ROJO, sz:32}
+    ]},
+    {t:"vacio"},{t:"vacio"},{t:"vacio"},{t:"vacio"},{t:"vacio"},{t:"vacio"}
+  ], bloqueFirma());
+}
+
+function formPresentacion(d){
+  const objeto = d.objeto || "[indicar el objeto del proceso]";
+  const incisos = [
+    [{x:"Hemos examinado y no tenemos reservas "},{x:d.baseA},{x:" para el proceso de "},{x:d.modalidadTexto},
+     {x:", para "},{x:objeto, b:true},
+     {x:", incluyendo las adendas realizadas a los mismos: ______________________________________________"}],
+    [{x:"De conformidad con "},{x:d.baseConLa},{x:" y el Cronograma de Ejecución, nos comprometemos a cumplir con "},
+     {x:objeto, b:true},
+     d.lotes ? {x:", en el (los) lote(s) "} : {x:""},
+     d.lotes ? {x:"[indicar en cuál(es) lote(s) participa]", c:ROJO} : {x:""},
+     {x:"."}],
+    [{x:"Para este procedimiento no somos partícipes en calidad de oferentes en más de una oferta"},
+     {x: d.alternativas ? ", excepto en el caso de ofertas alternativas" : ""},
+     {x:", de conformidad con "},{x:d.baseMinArt},{x:" del proceso de "},{x:d.modalidadTexto},{x:"."}],
+    [{x:"Nuestra firma, sus afiliadas o subsidiarias, incluyendo cualquier subcontratista o proveedor de cualquier parte del contrato, no han sido declarados inelegibles por el comprador para presentar ofertas."}],
+    [{x:"Entendemos que esta oferta, junto con su aceptación por escrito que se encuentra incluida en la notificación de adjudicación, constituirán una obligación contractual, hasta la preparación y ejecución del contrato formal."}],
+    [{x:"Entendemos que el comprador no está obligado a aceptar la oferta evaluada como la más baja ni ninguna otra de las ofertas que reciba."}]
+  ];
+  return [].concat([
+    {t:"p", align:"center", runs:[{x:"PRESENTACIÓN DE OFERTA", b:true}]},
+    {t:"vacio"},
+    {t:"p", runs:[{x:"Señores,"}]},
+    {t:"p", runs:[{x:"INSTITUTO NACIONAL DE SERVICIOS PÚBLICOS INTEGRADOS (INSEPI)", b:true}]},
+    {t:"vacio"},
+    {t:"p", runs:[{x:"Nosotros, los suscritos, declaramos que:"}]},
+    {t:"vacio"}
+  ],
+  incisos.map(function(r){
+    return {t:"p", align:"both", num:2, ind:{left:720, hanging:360},
+            spacing:{after:120}, runs:r.filter(function(x){ return x.x !== ""; })};
+  }),
+  [{t:"vacio"}],
+  bloqueFirma());
+}
+
+function formInformacion(){
+  const rojoI = {c:ROJO, i:true};
+  function fila(bloques){ return [{bloques:bloques, vAlign:"top"}]; }
+  return [
+    {t:"p", align:"center", runs:[{x:"FORMULARIO DE INFORMACIÓN SOBRE EL OFERENTE", b:true}]},
+    {t:"vacio"},
+    {t:"p", align:"both", runs:[{x:"[El Oferente deberá completar este formulario de acuerdo con las instrucciones siguientes. No se aceptará ninguna alteración a este formulario ni se aceptarán sustitutos.]", c:ROJO, i:true}]},
+    {t:"vacio"},
+    {t:"p", align:"center", runs:[{x:"Fecha: _______________________________"}]},
+    {t:"vacio"},
+    {t:"tabla", cols:[8504], filas:[
+      fila([{t:"p", runs:[{x:"1.  Nombre/ Razón Social del Oferente: "},
+                          Object.assign({x:"[indicar el nombre jurídico del Oferente]"}, rojoI)]}]),
+      fila([{t:"p", runs:[{x:"2.  Si se trata de una asociación temporal o Consorcio, nombre jurídico de cada miembro:"}]},
+            {t:"p", ind:{left:360}, runs:[Object.assign({x:"[indicar el nombre jurídico de cada miembro del Consorcio]"}, rojoI)]}]),
+      fila([{t:"p", runs:[{x:"3.  RNC/ Cédula/ Pasaporte del Oferente:"}]}]),
+      fila([{t:"p", runs:[{x:"4.  RPE del Oferente: "},
+                          Object.assign({x:"[indicar el número del Registro de Proveedores del Estado]"}, rojoI)]}]),
+      fila([{t:"p", runs:[{x:"5.  Domicilio legal del Oferente:"}]}]),
+      fila([{t:"p", runs:[{x:"6.  Información del Representante autorizado del Oferente:"}]},
+            {t:"vacio"},
+            {t:"p", ind:{left:360}, runs:[{x:"Nombre: "}, Object.assign({x:"[indicar el nombre del representante autorizado]"}, rojoI)]},
+            {t:"vacio"},
+            {t:"p", ind:{left:360}, runs:[{x:"Dirección: "}, Object.assign({x:"[indicar la dirección del representante autorizado]"}, rojoI)]},
+            {t:"vacio"},
+            {t:"p", ind:{left:360}, runs:[{x:"Números de teléfono y fax: "}, Object.assign({x:"[indicar los números de teléfono y fax del representante autorizado]"}, rojoI)]},
+            {t:"vacio"},
+            {t:"p", ind:{left:360}, runs:[{x:"Dirección de correo electrónico: "}, Object.assign({x:"[indicar la dirección de correo electrónico del representante autorizado]"}, rojoI)]}])
+    ]}
+  ];
+}
+
+function formDeclaracion(d){
+  const declaraciones = [
+    "No nos encontramos en ninguna de las situaciones de prohibiciones de contratar establecidas en la Ley núm. 47-25 de Contrataciones Públicas y su reglamento de aplicación.",
+    "Que ningún funcionario o empleado del INSEPI tiene interés pecuniario en la oferta.",
+    "Que no hay ningún acuerdo de parte de (nombre de la empresa) con persona particular, sociedad, corporación o firma para someter varias ofertas bajo nombres distintos.",
+    "Que ni nosotros ni nuestro personal directivo ha sido sometido ni condenado por un delito relativo a su conducta profesional o por declaración falsa o fraudulenta acerca de su idoneidad para firmar un contrato adjudicado.",
+    "Que no tenemos juicios pendientes con el Estado Dominicano.",
+    "Que no estamos sometidos a un proceso de quiebra ni liquidación.",
+    "Que estamos al día en el pago de nuestras obligaciones Fiscales, de la Seguridad Social y Tributarias, conforme a la legislación vigente.",
+    "Que no estamos embargados; nuestros negocios no han sido puestos bajo administración judicial, y nuestras actividades comerciales no han sido suspendidas ni se ha iniciado procedimiento judicial en nuestra contra por cualquiera de los motivos precedentes."
+  ];
+  const ciudad = d.ciudad || "_________________";
+  const anioLetras = d.anioLetras || "____________________";
+
+  return [].concat([
+    {t:"p", align:"center", runs:[{x:"DECLARACIÓN JURADA", b:true}]},
+    {t:"vacio"},
+    {t:"p", align:"both", spacing:{after:120}, runs:[
+      {x:"Quien suscribe, "},
+      {x:"___ (nombre) ______________, (generales) ____", c:ROJO},
+      {x:", en calidad de "},
+      {x:"__ (cargo que desempeña) _______", c:ROJO},
+      {x:", actuando en nombre y representación de "},
+      {x:"_ (nombre de la persona física o jurídica) __________________, _________ (generales y domicilio de la sociedad)", c:ROJO},
+      {x:", conforme a los poderes que me fueran otorgados, en virtud de mis facultades estatutarias, por medio del presente documento, y en respuesta a los requerimientos de la convocatoria de "},
+      {x: d.convocatoria},
+      {x:" núm. "},
+      {x: d.exp || "____________________", b:true},
+      {x:", del INSEPI para "},
+      {x: d.objeto || "[indicar el objeto del proceso]", b:true},
+      {x:", declaro BAJO LA MÁS SOLEMNE FE DEL JURAMENTO, lo siguiente:"}
+    ]},
+    {t:"vacio"}
+  ],
+  declaraciones.map(function(t){
+    return {t:"p", align:"both", num:1, ind:{left:720, hanging:360}, spacing:{after:80}, runs:[{x:t}]};
+  }),
+  [
+    {t:"vacio"},
+    {t:"p", align:"both", runs:[
+      {x:"La presente DECLARACIÓN JURADA ha sido realizada en la ciudad de "},
+      {x: ciudad},
+      {x:", República Dominicana, a los "},
+      {x:"________________ (XX)", c:ROJO},
+      {x:" días del mes de ____________________ del año "},
+      {x: anioLetras + " (" + d.anio + ")."}
+    ]},
+    {t:"vacio"},{t:"vacio"},{t:"vacio"},
+    {t:"p", align:"center", runs:[{x:"_________________________________"}]},
+    {t:"p", align:"center", runs:[{x:"(Firma y sello del declarante)", c:ROJO}]}
+  ]);
+}
+
+/* ---------- Oferta económica: detalle de líneas ---------- */
+let lineas = [];   // {n, descripcion, ud, cantidad}
+
+function etiquetaLinea(d){ return d.lotes ? "Lotes" : "Ítems"; }
+
+function lineasOEjemplo(){
+  return lineas.length ? lineas : [{n:1, descripcion:"", ud:"", cantidad:""}];
+}
+
+function formOfertaEconomica(d){
+  const gris = "D9D9D9";
+  const chico = 18;
+  function cel(texto, o){
+    o = o || {};
+    return {span:o.span, shd:o.shd, vAlign:o.vAlign || "center", bloques:[
+      {t:"p", align:o.align || "left", runs:[{x:texto, b:o.b, sz:o.sz || chico}]}
+    ]};
+  }
+
+  const datos = {t:"tabla", cols:[1750, 2850, 1500, 2404], filas:[
+    [cel("Título del Proceso:", {b:true}), cel(d.objetoTitulo || ""), cel("No. Expediente:", {b:true}), cel(d.exp || "")],
+    [cel("Nombre del Oferente:", {b:true}), cel(""), cel("RNC/Cédula:", {b:true}), cel("")],
+    [cel("Fecha:", {b:true}), cel(""), cel("RPE:", {b:true}), cel("")]
+  ]};
+
+  const cols = [700, 2750, 900, 900, 1100, 1050, 1104];
+  const encabezados = [etiquetaLinea(d), "Descripción del Bien, Servicio u Obra", "Unidad de Medida",
+                       "Cantidad", "Precio Unitario", "ITBIS", "Precio Total"];
+  const filas = [{encabezado:true, celdas: encabezados.map(function(t){
+    return cel(t, {b:true, align:"center", shd:gris});
+  })}];
+
+  lineasOEjemplo().forEach(function(l){
+    filas.push([
+      cel(String(l.n || ""), {align:"center"}),
+      cel(l.descripcion || ""),
+      cel(l.ud || "", {align:"center"}),
+      cel(l.cantidad === "" || l.cantidad == null ? "" : String(l.cantidad), {align:"center"}),
+      cel(""), cel(""), cel("")
+    ]);
+  });
+
+  [["SUBTOTAL (RD$)"], ["TOTAL ITBIS (RD$)"], ["VALOR TOTAL DE LA OFERTA (RD$)"]].forEach(function(t){
+    filas.push([cel(t[0], {b:true, align:"right", span:6, shd:gris}), cel("")]);
+  });
+
+  return [
+    {t:"p", align:"center", runs:[{x:"OFERTA ECONÓMICA", b:true}]},
+    {t:"vacio"},
+    datos,
+    {t:"vacio"},
+    {t:"tabla", cols:cols, filas:filas},
+    {t:"vacio"},
+    {t:"p", runs:[{x:"Valor total de la oferta en letras (debe contener los impuestos incluidos): ", sz:chico},
+                                {x:"_________________________________________________________________________________", sz:chico}]},
+    {t:"vacio"},
+    {t:"vacio"},
+    {t:"p", align:"both", runs:[
+      {x:"__________________ "},{x:"(nombre y apellido)", c:ROJO},
+      {x:" __________________________ en calidad de ______________________________, debidamente autorizado para actuar en nombre y representación de "},
+      {x:"(poner aquí nombre del Oferente y sello de la compañía, si procede)", c:ROJO}
+    ]},
+    {t:"vacio"},
+    {t:"p", runs:[{x:"Firma _________________________                  ……../……../……….… fecha"}]}
+  ];
+}
+
+/* ============================================================
+   6b. EXPORTACIÓN DEL CUADRO DE OFERTA ECONÓMICA EN EXCEL
+   ============================================================ */
+function letraCol(n){            // 1 -> A
+  let s = "";
+  while(n > 0){ const r = (n-1) % 26; s = String.fromCharCode(65+r) + s; n = Math.floor((n-1)/26); }
+  return s;
+}
+function celdaXlsx(ref, estilo, valor, tipo){
+  if(tipo === "f") return '<c r="'+ref+'" s="'+estilo+'"><f>'+esc(valor)+"</f></c>";
+  if(tipo === "n") return '<c r="'+ref+'" s="'+estilo+'"><v>'+valor+"</v></c>";
+  if(valor === "" || valor == null) return '<c r="'+ref+'" s="'+estilo+'"/>';
+  return '<c r="'+ref+'" s="'+estilo+'" t="inlineStr"><is><t xml:space="preserve">'+esc(valor)+"</t></is></c>";
+}
+function estilosXlsx(){
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+  '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+  '<numFmts count="1"><numFmt numFmtId="164" formatCode="&quot;RD$&quot;\\ #,##0.00"/></numFmts>' +
+  '<fonts count="4">' +
+    '<font><sz val="11"/><name val="Calibri"/></font>' +
+    '<font><b/><sz val="11"/><name val="Calibri"/></font>' +
+    '<font><b/><sz val="16"/><name val="Calibri"/></font>' +
+    '<font><b/><sz val="10"/><name val="Calibri"/></font>' +
+  "</fonts>" +
+  '<fills count="3"><fill><patternFill patternType="none"/></fill>' +
+    '<fill><patternFill patternType="gray125"/></fill>' +
+    '<fill><patternFill patternType="solid"><fgColor rgb="FFD9D9D9"/><bgColor indexed="64"/></patternFill></fill>' +
+  "</fills>" +
+  '<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>' +
+    '<border><left style="thin"><color rgb="FF000000"/></left><right style="thin"><color rgb="FF000000"/></right>' +
+    '<top style="thin"><color rgb="FF000000"/></top><bottom style="thin"><color rgb="FF000000"/></bottom><diagonal/></border>' +
+  "</borders>" +
+  '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+  '<cellXfs count="11">' +
+    '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +                                                            /* 0 normal */
+    '<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' + /* 1 título */
+    '<xf numFmtId="0" fontId="1" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>' + /* 2 etiqueta */
+    '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>' + /* 3 valor */
+    '<xf numFmtId="0" fontId="3" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>' + /* 4 encabezado */
+    '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' + /* 5 centrado */
+    '<xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>' + /* 6 moneda */
+    '<xf numFmtId="9" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' + /* 7 porcentaje */
+    '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center" wrapText="1"/></xf>' + /* 8 rótulo total */
+    '<xf numFmtId="164" fontId="1" fillId="2" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>' + /* 9 total */
+    '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="top" wrapText="1"/></xf>' + /* 10 texto largo */
+  "</cellXfs>" +
+  '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>' +
+  "</styleSheet>";
+}
+function construirXlsx(d){
+  const datos = lineasOEjemplo();
+  const fila0 = 14;                                   // primera fila de detalle
+  const filaFin = fila0 + datos.length - 1;
+  const fSub = filaFin + 1, fItbis = fSub + 1, fLetras = fItbis + 1, fFirma = fLetras + 1;
+  const merges = [];
+  let filas = "";
+
+  function fila(n, celdas, alto){
+    filas += '<row r="'+n+'"' + (alto ? ' ht="'+alto+'" customHeight="1"' : "") + ">" + celdas.join("") + "</row>";
+  }
+
+  fila(7, [celdaXlsx("A7", 1, "FORMULARIO OFERTA ECONÓMICA")], 21);
+  merges.push("A7:J8");
+
+  fila(10, [celdaXlsx("A10",2,"Título del Proceso:"), celdaXlsx("B10",3,d.objetoTitulo || ""),
+            celdaXlsx("F10",2,"No. Expediente:"), celdaXlsx("I10",3,d.exp || "")], 34);
+  merges.push("B10:E10","F10:H10","I10:J10");
+  fila(11, [celdaXlsx("A11",2,"Nombre del Oferente:"), celdaXlsx("B11",3,""),
+            celdaXlsx("F11",2,"RNC/Cédula:"), celdaXlsx("I11",3,"")], 24);
+  merges.push("B11:E11","F11:H11","I11:J11");
+  fila(12, [celdaXlsx("A12",2,"Fecha:"), celdaXlsx("B12",3,""),
+            celdaXlsx("F12",2,"RPE:"), celdaXlsx("I12",3,"")], 24);
+  merges.push("B12:E12","F12:H12","I12:J12");
+
+  const enc = [etiquetaLinea(d), "Descripción del Bien, Servicio u Obra", "Unidad de Medida", "Cantidad",
+               "Precio unitario", "ITBIS %\n(indicar el porcentaje del ITBIS) si aplica",
+               "ITBIS RD$\n(unitario)", "ITBIS RD$\n(total de la línea)", "Monto sin ITBIS", "Precio Total"];
+  fila(13, enc.map(function(t,i){ return celdaXlsx(letraCol(i+1)+"13", 4, t); }), 58);
+
+  datos.forEach(function(l, i){
+    const r = fila0 + i;
+    const cant = (l.cantidad === "" || l.cantidad == null || isNaN(Number(l.cantidad))) ? null : Number(l.cantidad);
+    const num = (l.n === "" || l.n == null || isNaN(Number(l.n))) ? null : Number(l.n);
+    fila(r, [
+      num === null ? celdaXlsx("A"+r, 5, l.n == null ? "" : String(l.n)) : celdaXlsx("A"+r, 5, num, "n"),
+      celdaXlsx("B"+r, 10, l.descripcion || ""),
+      celdaXlsx("C"+r, 5, l.ud || ""),
+      cant === null ? celdaXlsx("D"+r, 5, "") : celdaXlsx("D"+r, 5, cant, "n"),
+      celdaXlsx("E"+r, 6, ""),
+      celdaXlsx("F"+r, 7, ""),
+      celdaXlsx("G"+r, 6, "E"+r+"*F"+r, "f"),
+      celdaXlsx("H"+r, 6, "D"+r+"*G"+r, "f"),
+      celdaXlsx("I"+r, 6, "D"+r+"*E"+r, "f"),
+      celdaXlsx("J"+r, 6, "H"+r+"+I"+r, "f")
+    ]);
+  });
+
+  fila(fSub, [celdaXlsx("A"+fSub, 8, "SUBTOTAL"), celdaXlsx("I"+fSub, 9, "SUM(I"+fila0+":I"+filaFin+")", "f")], 20);
+  merges.push("A"+fSub+":H"+fSub, "I"+fSub+":J"+fSub);
+  fila(fItbis, [celdaXlsx("A"+fItbis, 8, "TOTAL ITBIS"), celdaXlsx("I"+fItbis, 9, "SUM(H"+fila0+":H"+filaFin+")", "f")], 20);
+  merges.push("A"+fItbis+":H"+fItbis, "I"+fItbis+":J"+fItbis);
+
+  fila(fLetras, [celdaXlsx("A"+fLetras, 8, "VALOR DE LA OFERTA EN LETRAS\n(DEBE CONTENER LOS IMPUESTOS INCLUIDOS)"),
+                 celdaXlsx("C"+fLetras, 3, ""),
+                 celdaXlsx("F"+fLetras, 8, "VALOR DE LA OFERTA EN NÚMEROS EN RD$"),
+                 celdaXlsx("I"+fLetras, 9, "I"+fSub+"+I"+fItbis, "f")], 42);
+  merges.push("A"+fLetras+":B"+fLetras, "C"+fLetras+":E"+fLetras, "F"+fLetras+":H"+fLetras, "I"+fLetras+":J"+fLetras);
+
+  fila(fFirma, [celdaXlsx("A"+fFirma, 3, "Nombre del representante legal y fecha"),
+                celdaXlsx("F"+fFirma, 3, "Firma y sello")], 48);
+  merges.push("A"+fFirma+":E"+fFirma, "F"+fFirma+":J"+fFirma);
+
+  const anchos = [22, 46, 14, 11, 16, 14, 16, 16, 18, 18];
+  const colsXml = "<cols>" + anchos.map(function(w,i){
+    return '<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>';
+  }).join("") + "</cols>";
+
+  const hoja = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" ' +
+    'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+    '<dimension ref="A1:J'+fFirma+'"/>' +
+    '<sheetViews><sheetView showGridLines="0" tabSelected="1" workbookViewId="0"/></sheetViews>' +
+    '<sheetFormatPr defaultRowHeight="15"/>' + colsXml +
+    "<sheetData>" + filas + "</sheetData>" +
+    '<mergeCells count="'+merges.length+'">' + merges.map(function(m){ return '<mergeCell ref="'+m+'"/>'; }).join("") + "</mergeCells>" +
+    '<pageMargins left="0.3" right="0.3" top="0.5" bottom="0.5" header="0.3" footer="0.3"/>' +
+    '<pageSetup paperSize="9" scale="55" orientation="landscape"/>' +
+    '<drawing r:id="rId1"/></worksheet>';
+
+  const tipos = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+    '<Default Extension="xml" ContentType="application/xml"/>' +
+    '<Default Extension="png" ContentType="image/png"/>' +
+    '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+    '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
+    '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+    '<Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>' +
+    '<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>' +
+    '<Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/>' +
+    "</Types>";
+
+  const relsRaiz = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>' +
+    '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/>' +
+    '<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/>' +
+    "</Relationships>";
+
+  const libro = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" ' +
+    'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+    '<sheets><sheet name="Formulario Oferta Económica" sheetId="1" r:id="rId1"/></sheets></workbook>';
+
+  const relsLibro = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>' +
+    '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
+    "</Relationships>";
+
+  const relsHoja = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing1.xml"/>' +
+    "</Relationships>";
+
+  const dibujo = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" ' +
+    'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" ' +
+    'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+    '<xdr:oneCellAnchor><xdr:from><xdr:col>0</xdr:col><xdr:colOff>76200</xdr:colOff>' +
+    '<xdr:row>0</xdr:row><xdr:rowOff>76200</xdr:rowOff></xdr:from>' +
+    '<xdr:ext cx="'+LOGO_CX+'" cy="'+LOGO_CY+'"/>' +
+    '<xdr:pic><xdr:nvPicPr><xdr:cNvPr id="2" name="Escudo"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr>' +
+    '<xdr:blipFill><a:blip r:embed="rId1"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill>' +
+    '<xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+LOGO_CX+'" cy="'+LOGO_CY+'"/></a:xfrm>' +
+    '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic>' +
+    "<xdr:clientData/></xdr:oneCellAnchor></xdr:wsDr>";
+
+  const relsDibujo = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/image1.png"/>' +
+    "</Relationships>";
+
+  return crearZip([
+    {name:"[Content_Types].xml",             data:textoABytes(tipos)},
+    {name:"_rels/.rels",                     data:textoABytes(relsRaiz)},
+    {name:"xl/workbook.xml",                 data:textoABytes(libro)},
+    {name:"xl/_rels/workbook.xml.rels",      data:textoABytes(relsLibro)},
+    {name:"xl/worksheets/sheet1.xml",        data:textoABytes(hoja)},
+    {name:"xl/worksheets/_rels/sheet1.xml.rels", data:textoABytes(relsHoja)},
+    {name:"xl/styles.xml",                   data:textoABytes(estilosXlsx())},
+    {name:"xl/drawings/drawing1.xml",        data:textoABytes(dibujo)},
+    {name:"xl/drawings/_rels/drawing1.xml.rels", data:textoABytes(relsDibujo)},
+    {name:"xl/media/image1.png",             data:base64ABytes(LOGO_B64)},
+    {name:"docProps/core.xml",               data:textoABytes(parteCore("Formulario Oferta Económica" + (d.exp ? " - " + d.exp : "")))},
+    {name:"docProps/app.xml",                data:textoABytes(parteApp().replace("Microsoft Office Word","Microsoft Excel"))}
+  ]);
+}
+
+/* ============================================================
+   6c. LECTURA DEL JSON DE LA SOLICITUD DE COMPRA
+   ------------------------------------------------------------
+   Formato que exporta el Generador de Solicitud de Compra:
+   { origen, numero, expediente, fecha, objeto, tipoRenglon,
+     renglones:[{num, articulos:[{codigoItem,cuenta,descripcion,unidad,cantidad}]}],
+     items:[{codigoItem,cuenta,descripcion,unidad,cantidad}] }
+   ============================================================ */
+function campo(obj, nombres){
+  if(!obj || typeof obj !== "object") return undefined;
+  const claves = Object.keys(obj);
+  for(let i=0;i<nombres.length;i++){
+    for(let k=0;k<claves.length;k++){
+      if(claves[k].toLowerCase().replace(/[\s._-]/g,"") === nombres[i]) return obj[claves[k]];
+    }
+  }
+  return undefined;
+}
+function textoLimpio(v){ return String(v == null ? "" : v).replace(/\s+/g," ").trim(); }
+
+function interpretarSolicitud(texto){
+  const crudo = JSON.parse(texto);
+  const raiz = Array.isArray(crudo) ? {items:crudo} : crudo;
+
+  const etiqueta = textoLimpio(campo(raiz, ["tiporenglon","tipoderenglon","tipo"]) || "");
+  const porLotes = /lote/i.test(etiqueta);
+
+  let renglones = campo(raiz, ["renglones","lotes","grupos"]);
+  let planos = campo(raiz, ["items","lineas","detalle","articulos","productos"]);
+  if(!Array.isArray(renglones)) renglones = null;
+  if(!Array.isArray(planos)) planos = null;
+  if(!renglones && !planos) throw new Error("no trae renglones ni items");
+
+  function articulo(a){
+    return {
+      descripcion: textoLimpio(campo(a, ["descripcion","descripcionarticulo","articulo","detalle","nombre"])),
+      ud: textoLimpio(campo(a, ["unidad","ud","um","unidadmedida","unidaddemedida"])),
+      cantidad: textoLimpio(campo(a, ["cantidad","cantidadsolicitada","cant","qty"]))
+    };
+  }
+
+  /* si solo vino el formato plano, se arma un renglón por artículo */
+  const grupos = renglones
+    ? renglones.map(function(r, i){
+        const lista = campo(r, ["articulos","items","lineas","detalle"]);
+        return {
+          num: campo(r, ["num","numero","no","lote","item","orden"]) || (i+1),
+          articulos: (Array.isArray(lista) ? lista : [r]).map(articulo).filter(function(a){ return a.descripcion; })
+        };
+      }).filter(function(g){ return g.articulos.length; })
+    : planos.map(articulo).filter(function(a){ return a.descripcion; })
+            .map(function(a, i){ return {num:i+1, articulos:[a]}; });
+
+  /* una línea por renglón: descripciones del renglón unidas */
+  const porRenglon = grupos.map(function(g){
+    const unico = (g.articulos.length === 1) && !porLotes;
+    return {
+      n: g.num,
+      descripcion: g.articulos.map(function(a){ return a.descripcion; }).join("; "),
+      ud: unico ? g.articulos[0].ud : "",
+      cantidad: unico ? g.articulos[0].cantidad : ""
+    };
+  });
+
+  /* una línea por artículo, numeradas de corrido */
+  const porArticulo = [];
+  grupos.forEach(function(g){
+    g.articulos.forEach(function(a){
+      porArticulo.push({n:porArticulo.length + 1, descripcion:a.descripcion, ud:a.ud, cantidad:a.cantidad});
+    });
+  });
+
+  return {
+    expediente: textoLimpio(campo(raiz, ["expediente","noexpediente","numeroexpediente"])),
+    objeto:     textoLimpio(campo(raiz, ["objeto","objetocompra","objetodelacompra","objetodelproceso"])),
+    solicitud:  textoLimpio(campo(raiz, ["numero","nosolicitud","numerosolicitud","id"])),
+    fecha:      textoLimpio(campo(raiz, ["fecha"])),
+    porLotes: porLotes,
+    renglones: grupos,
+    totalArticulos: porArticulo.length,
+    porRenglon: porRenglon,
+    porArticulo: porArticulo
+  };
+}
+
+/* Convierte "Adquisición de equipos..." en "la adquisición de equipos..." */
+function objetoEnOracion(texto){
+  const t = String(texto || "").trim().replace(/[,;.]\s*$/,"");
+  if(!t) return "";
+  const primera = t.split(/\s+/)[0].toLowerCase();
+  const femenino = /(ción|sión|a|dad|tud)$/.test(primera);
+  return (femenino ? "la " : "el ") + t.charAt(0).toLowerCase() + t.slice(1);
+}
+
+const FORMULARIOS = {
+  participacion:{ etiqueta:"Participación",            titulo:"Formulario de Participación",                 construir:formParticipacion },
+  presentacion: { etiqueta:"Presentación de Oferta",   titulo:"Formulario de Presentación de Oferta",        construir:formPresentacion },
+  informacion:  { etiqueta:"Información del Oferente", titulo:"Formulario de Información sobre el Oferente", construir:formInformacion },
+  declaracion:  { etiqueta:"Declaración Jurada",       titulo:"Formulario de Declaración Jurada",            construir:formDeclaracion },
+  oferta:       { etiqueta:"Oferta Económica",         titulo:"Formulario de Oferta Económica",              construir:formOfertaEconomica }
+};
+
+/* ============================================================
+   7. ARMADO Y DESCARGA DEL .DOCX
+   ============================================================ */
+function construirDocx(clave, d){
+  const def = FORMULARIOS[clave];
+  const bloques = def.construir(d);
+  const archivos = [
+    {name:"[Content_Types].xml",            data:textoABytes(parteTipos())},
+    {name:"_rels/.rels",                    data:textoABytes(parteRelsRaiz())},
+    {name:"word/document.xml",              data:textoABytes(parteDocumento(bloques))},
+    {name:"word/_rels/document.xml.rels",   data:textoABytes(parteRelsDocumento())},
+    {name:"word/styles.xml",                data:textoABytes(parteEstilos())},
+    {name:"word/numbering.xml",             data:textoABytes(parteNumeracion())},
+    {name:"word/settings.xml",              data:textoABytes(parteAjustes())},
+    {name:"word/header1.xml",               data:textoABytes(parteEncabezado(d.exp, d.fechaTexto))},
+    {name:"word/_rels/header1.xml.rels",    data:textoABytes(parteRelsEncabezado())},
+    {name:"word/media/image1.png",          data:base64ABytes(LOGO_B64)},
+    {name:"docProps/core.xml",              data:textoABytes(parteCore(def.titulo + (d.exp ? " - " + d.exp : "")))},
+    {name:"docProps/app.xml",               data:textoABytes(parteApp())}
+  ];
+  return crearZip(archivos);
+}
+function nombreArchivo(clave, d, marca){
+  const def = FORMULARIOS[clave];
+  return limpiarNombre(def.titulo + (d.exp ? " - " + d.exp : "") + " (" + marca + ")") + ".docx";
+}
+function descargar(bytes, nombre){
+  const blob = new Blob([bytes], {type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = nombre; a.rel = "noopener"; a.style.display = "none";
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(url); if(a.parentNode) a.parentNode.removeChild(a); }, 4000);
+}
+
+/* ============================================================
+   8. INTERFAZ
+   ============================================================ */
+let activo = "participacion";
+
+function validar(d){
+  if(!d.exp) return "Indique el número de expediente.";
+  if(!d.objeto && activo !== "informacion") return "Indique el objeto del proceso.";
+  return "";
+}
+
+function pintarPestanas(){
+  const cont = $("tabs");
+  cont.innerHTML = "";
+  Object.keys(FORMULARIOS).forEach(function(k){
+    const b = document.createElement("button");
+    b.textContent = FORMULARIOS[k].etiqueta;
+    b.className = (k === activo ? "on" : "");
+    b.onclick = function(){ activo = k; pintarPestanas(); refrescar(); };
+    cont.appendChild(b);
+  });
+}
+
+function encabezadoPrevio(d){
+  return '<div class="enc">' +
+    '<img src="data:image/png;base64,' + LOGO_B64 + '" alt="">' +
+    '<div class="caja"><div class="t">No. EXPEDIENTE</div><div class="n">' + (esc(d.exp) || "&nbsp;") + "</div></div>" +
+    "</div>" +
+    '<div class="enc-sub">' + (esc(d.fechaTexto) || "Seleccione la fecha") + "<br>Página 1 de 1</div>" +
+    '<hr class="enc-sep">';
+}
+
+function pintarLineas(){
+  const t = $("tablaLineas");
+  const d = datosActuales();
+  let html = "<thead><tr><th style='width:70px'>" + esc(etiquetaLinea(d)) + "</th><th>Descripción</th>" +
+             "<th style='width:110px'>Unidad</th><th style='width:100px'>Cantidad</th><th style='width:36px'></th></tr></thead><tbody>";
+  if(!lineas.length){
+    html += "<tr class='vacia'><td colspan='5'>Sin líneas. Cargue la solicitud de compra o agregue una línea.</td></tr>";
+  } else {
+    lineas.forEach(function(l, i){
+      html += "<tr>" +
+        "<td><input data-i='"+i+"' data-c='n' value='"+esc(l.n == null ? "" : l.n)+"'></td>" +
+        "<td><input data-i='"+i+"' data-c='descripcion' value='"+esc(l.descripcion || "")+"'></td>" +
+        "<td><input data-i='"+i+"' data-c='ud' value='"+esc(l.ud || "")+"'></td>" +
+        "<td><input data-i='"+i+"' data-c='cantidad' value='"+esc(l.cantidad == null ? "" : l.cantidad)+"'></td>" +
+        "<td><button class='quitar' data-q='"+i+"' title='Quitar línea'>&times;</button></td></tr>";
+    });
+  }
+  t.innerHTML = html + "</tbody>";
+  $("conteoLineas").textContent = lineas.length ? lineas.length + (lineas.length === 1 ? " línea" : " líneas") : "";
+
+  Array.prototype.forEach.call(t.querySelectorAll("input"), function(inp){
+    inp.addEventListener("input", function(){
+      const i = Number(inp.dataset.i), c = inp.dataset.c;
+      lineas[i][c] = inp.value;
+      dibujarHoja();
+      guardar();
+    });
+  });
+  Array.prototype.forEach.call(t.querySelectorAll(".quitar"), function(b){
+    b.addEventListener("click", function(){
+      lineas.splice(Number(b.dataset.q), 1);
+      pintarLineas(); dibujarHoja(); guardar();
+    });
+  });
+}
+
+function dibujarHoja(){
+  const d = datosActuales();
+  const bloques = FORMULARIOS[activo].construir(d);
+  $("hoja").innerHTML = encabezadoPrevio(d) + bloquesAHtml(bloques);
+  $("nombreArchivo").textContent = nombreArchivo(activo, d, "aaaammdd-hhmmss");
+}
+
+function refrescar(){
+  const esOferta = (activo === "oferta");
+  $("editorLineas").style.display = esOferta ? "" : "none";
+  $("btnUno").style.display = esOferta ? "none" : "";
+  $("btnExcel").style.display = esOferta ? "" : "none";
+  $("pieNota").textContent = esOferta
+    ? "La vista previa es una aproximación del contenido. La oferta económica se descarga en Excel (.xlsx), con el logo, las fórmulas de ITBIS por línea y los totales calculados."
+    : "La vista previa es una aproximación. El archivo que se descarga es un documento de Word (.docx) en tamaño A4, con el encabezado institucional, el recuadro de número de expediente y la numeración de páginas.";
+  if(esOferta) pintarLineas();
+  dibujarHoja();
+  $("aviso").textContent = "";
+  guardar();
+}
+
+function clavesSeleccionadas(){
+  return Array.prototype.slice.call(document.querySelectorAll(".chk-form:checked")).map(function(c){ return c.value; });
+}
+
+function nombreExcel(d, marca){
+  return limpiarNombre("Formulario de Oferta Económica" + (d.exp ? " - " + d.exp : "") + " (" + marca + ")") + ".xlsx";
+}
+function descargarExcel(d, marca){
+  const blob = new Blob([construirXlsx(d)], {type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = nombreExcel(d, marca); a.style.display = "none";
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(url); if(a.parentNode) a.parentNode.removeChild(a); }, 4000);
+}
+
+$("btnUno").onclick = function(){
+  const d = datosActuales(), err = validar(d);
+  if(err){ $("aviso").textContent = err; return; }
+  const marca = sello();
+  descargar(construirDocx(activo, d), nombreArchivo(activo, d, marca));
+};
+
+$("btnExcel").onclick = function(){
+  const d = datosActuales(), err = validar(d);
+  if(err){ $("aviso").textContent = err; return; }
+  descargarExcel(d, sello());
+};
+
+$("btnTodos").onclick = function(){
+  const d = datosActuales(), err = validar(d);
+  if(err){ $("aviso").textContent = err; return; }
+  const claves = clavesSeleccionadas();
+  if(!claves.length){ $("aviso").textContent = "Seleccione al menos un formulario."; return; }
+  const marca = sello();
+  const tareas = [];
+  claves.forEach(function(k){
+    if(k === "oferta") tareas.push(function(){ descargarExcel(d, marca); });
+    else tareas.push(function(){ descargar(construirDocx(k, d), nombreArchivo(k, d, marca)); });
+  });
+  tareas.forEach(function(f, i){ setTimeout(f, i * 400); });
+};
+
+/* ---- carga del JSON de la solicitud ---- */
+let solicitudCargada = null;
+
+function aplicarAgrupacion(){
+  if(!solicitudCargada) return;
+  const modo = $("agrupacion").value;
+  const porRenglon = (modo === "renglon") || (modo === "auto" && solicitudCargada.porLotes);
+  lineas = porRenglon ? solicitudCargada.porRenglon.slice() : solicitudCargada.porArticulo.slice();
+  if(activo === "oferta") pintarLineas();
+  dibujarHoja();
+  guardar();
+}
+
+$("archivoSolicitud").onchange = function(e){
+  const archivo = e.target.files[0];
+  if(!archivo) return;
+  const estado = $("estadoSolicitud");
+  estado.style.color = "";
+  estado.textContent = "Leyendo la solicitud…";
+
+  const lector = new FileReader();
+  lector.onerror = function(){
+    estado.style.color = "#c8102e";
+    estado.textContent = "No se pudo abrir el archivo.";
+  };
+  lector.onload = function(){
+    try{
+      const r = interpretarSolicitud(String(lector.result));
+      solicitudCargada = r;
+
+      if(r.expediente){
+        $("exp").value = r.expediente;
+        const pref = r.expediente.toUpperCase();
+        if(/^LPN/.test(pref)){ $("modalidad").value = "lpn"; $("docbase").value = "pliego"; }
+        else if(/^CP/.test(pref)){ $("modalidad").value = "cp"; $("docbase").value = "ficha"; }
+      }
+      if(r.objeto) $("objeto").value = objetoEnOracion(r.objeto);
+      document.querySelector('input[name="estruct"][value="' + (r.porLotes ? "lotes" : "items") + '"]').checked = true;
+
+      activo = "oferta";
+      pintarPestanas();
+      aplicarAgrupacion();
+      refrescar();
+
+      if(!lineas.length){
+        estado.style.color = "#c8102e";
+        estado.textContent = "El archivo no trae renglones con descripción.";
+        return;
+      }
+      estado.style.color = "#157a4a";
+      estado.textContent = "Solicitud " + (r.solicitud ? "No. " + r.solicitud + " " : "") + "cargada: " +
+        lineas.length + (lineas.length === 1 ? " línea" : " líneas") +
+        " · " + r.renglones.length + (r.renglones.length === 1 ? " renglón" : " renglones") +
+        " · " + r.totalArticulos + (r.totalArticulos === 1 ? " artículo" : " artículos") +
+        (r.expediente ? " · " + r.expediente : "") + ".";
+    }catch(err){
+      solicitudCargada = null;
+      estado.style.color = "#c8102e";
+      estado.textContent = "No se pudo leer el JSON: " + err.message;
+    }
+  };
+  lector.readAsText(archivo, "utf-8");
+};
+
+$("agrupacion").onchange = aplicarAgrupacion;
+
+$("btnAgregarLinea").onclick = function(){
+  lineas.push({n: lineas.length + 1, descripcion:"", ud:"Ud", cantidad:""});
+  pintarLineas(); dibujarHoja(); guardar();
+};
+$("btnVaciarLineas").onclick = function(){
+  if(!lineas.length || !confirm("¿Vaciar el detalle de la oferta económica?")) return;
+  lineas = [];
+  pintarLineas(); dibujarHoja(); guardar();
+};
+
+$("btnLimpiar").onclick = function(){
+  if(!confirm("¿Limpiar todos los datos del formulario?")) return;
+  $("exp").value = ""; $("objeto").value = ""; $("fecha").value = ""; $("ciudad").value = "Santo Domingo de Guzmán";
+  $("modalidad").value = "cp"; $("docbase").value = "ficha";
+  $("mipyme").checked = false; $("alternativas").checked = false;
+  document.querySelector('input[name="estruct"][value="items"]').checked = true;
+  lineas = []; solicitudCargada = null;
+  $("archivoSolicitud").value = "";
+  $("estadoSolicitud").textContent = "";
+  refrescar();
+};
+
+/* la modalidad sugiere el documento base, pero el usuario puede cambiarlo */
+$("modalidad").onchange = function(){
+  $("docbase").value = (this.value === "lpn") ? "pliego" : "ficha";
+  refrescar();
+};
+
+/* ---- persistencia local de los últimos datos ---- */
+const CLAVE = "generador-formularios-oferente";
+function guardar(){
+  try{
+    localStorage.setItem(CLAVE, JSON.stringify({
+      exp:$("exp").value, modalidad:$("modalidad").value, docbase:$("docbase").value,
+      objeto:$("objeto").value, mipyme:$("mipyme").checked, alternativas:$("alternativas").checked,
+      estruct:document.querySelector('input[name="estruct"]:checked').value,
+      fecha:$("fecha").value, ciudad:$("ciudad").value,
+      lineas:lineas
+    }));
+  }catch(e){ /* sin almacenamiento disponible */ }
+}
+function restaurar(){
+  try{
+    const s = JSON.parse(localStorage.getItem(CLAVE) || "null");
+    if(!s) return;
+    $("exp").value = s.exp || ""; $("modalidad").value = s.modalidad || "cp";
+    $("docbase").value = s.docbase || "ficha"; $("objeto").value = s.objeto || "";
+    $("mipyme").checked = !!s.mipyme; $("alternativas").checked = !!s.alternativas;
+    const r = document.querySelector('input[name="estruct"][value="' + (s.estruct || "items") + '"]');
+    if(r) r.checked = true;
+    $("fecha").value = s.fecha || ""; $("ciudad").value = s.ciudad || "Santo Domingo de Guzmán";
+    lineas = Array.isArray(s.lineas) ? s.lineas : [];
+  }catch(e){ /* sin almacenamiento disponible */ }
+}
+
+["exp","objeto","fecha","ciudad","docbase","mipyme","alternativas"].forEach(function(id){
+  $(id).addEventListener("input", refrescar);
+  $(id).addEventListener("change", refrescar);
+});
+Array.prototype.forEach.call(document.querySelectorAll('input[name="estruct"]'), function(r){
+  r.addEventListener("change", refrescar);
+});
+
+$("ciudad").value = "Santo Domingo de Guzmán";
+restaurar();
+pintarPestanas();
+refrescar();
+</script>
+<script>
+document.getElementById('cc-ejemplo').addEventListener('click', function(){
+  $('exp').value = 'INSEPI-CCC-CP-2026-0002';
+  $('modalidad').value = 'cp'; $('docbase').value = 'ficha';
+  $('objeto').value = 'la adquisición de equipos informáticos para las oficinas regionales del INSEPI';
+  document.querySelector('input[name="estruct"][value="lotes"]').checked = true;
+  $('fecha').value = '2026-03-16'; $('ciudad').value = 'Santo Domingo de Guzmán';
+  lineas = [
+    {n:1, descripcion:'Lote 1: Laptops y monitores (20 laptops de 14" y 10 monitores LED de 24")', ud:'Lote', cantidad:'1'},
+    {n:2, descripcion:'Lote 2: Impresoras y UPS (2 impresoras láser y 20 UPS de 1,000 VA)', ud:'Lote', cantidad:'1'}];
+  pintarLineas(); refrescar();
+});
+</script>
+<script>
+/* Recorrido: ?ejemplo=1 carga el ejemplo al abrir; ?recorrido=N agrega el enlace de vuelta al paso N. */
+(function(){
+  var q = new URLSearchParams(location.search), paso = q.get('recorrido');
+  if (paso && /^\d{1,2}$/.test(paso)) {
+    var bar = document.querySelector('.cc-demo-bar');
+    if (bar) {
+      var a = document.createElement('a');
+      a.className = 'cc-brand'; a.href = '../../recorrido/#paso-' + paso;
+      a.textContent = '↩ Volver al recorrido (paso ' + paso + ')';
+      a.style.marginLeft = '10px';
+      var ref = bar.querySelector('.cc-brand');
+      bar.insertBefore(a, ref ? ref.nextSibling : bar.firstChild);
+    }
+  }
+  if (q.get('ejemplo') === '1') {
+    window.addEventListener('load', function(){
+      setTimeout(function(){ var b = document.getElementById('cc-ejemplo'); if (b) b.click(); }, 400);
+    });
+  }
+})();
+</script>
+</body>
+</html>
