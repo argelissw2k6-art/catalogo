@@ -1,7 +1,6 @@
-# Generador de Agendas
+# Generador de Agendas (demo)
 
-Orden del día en Word, con portada, tabla de etapas e hipervínculos.
+Arma el orden del día de las sesiones del Comité de Compras y Contrataciones (etapas, puntos por proceso y enlaces a los informes) y lo descarga en Word. Funciona sin internet.
 
-Estado: pendiente de subir la versión demo.
-
-Aquí va `index.html` (la versión demo vigente) y, si aplica, la carpeta `ejemplos/` con los datos ficticios de prueba.
+- Botón "Cargar ejemplo" o `?ejemplo=1`: sesión núm. 12 con tres puntos de procesos ficticios del INSEPI.
+- Las referencias normativas de las etapas se dejaron genéricas ("Manual de Compras del INSEPI").
