@@ -831,5 +831,27 @@ window.DEMO_INSTITUCION = window.DEMO_INSTITUCION || {"catalogo": {"nombre": "Co
 
 })();
 </script>
+<script>
+/* Recorrido: ?ejemplo=1 carga el ejemplo al abrir; ?recorrido=N agrega el enlace de vuelta al paso N. */
+(function(){
+  var q = new URLSearchParams(location.search), paso = q.get('recorrido');
+  if (paso && /^\d{1,2}$/.test(paso)) {
+    var bar = document.querySelector('.cc-demo-bar');
+    if (bar) {
+      var a = document.createElement('a');
+      a.className = 'cc-brand'; a.href = '../../recorrido/#paso-' + paso;
+      a.textContent = '↩ Volver al recorrido (paso ' + paso + ')';
+      a.style.marginLeft = '10px';
+      var ref = bar.querySelector('.cc-brand');
+      bar.insertBefore(a, ref ? ref.nextSibling : bar.firstChild);
+    }
+  }
+  if (q.get('ejemplo') === '1') {
+    window.addEventListener('load', function(){
+      setTimeout(function(){ var b = document.getElementById('cc-ejemplo'); if (b) b.click(); }, 400);
+    });
+  }
+})();
+</script>
 </body>
 </html>

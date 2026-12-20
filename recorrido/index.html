@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Recorrido de un proceso completo · Compras en Claro (demo)</title>
+<style>
+  :root { --bg:#F4F1EA; --fg:#1E2A2B; --muted:#55625F; --card:#fff; --line:#E2DCCF; --accent:#0F5257; --accent2:#D9A441; --soft:#E6EFEE; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#121B1C; --fg:#E8ECEA; --muted:#9DAAA7; --card:#1A2526; --line:#2A3738; --accent:#5FB3B0; --accent2:#D9A441; --soft:#1F3031; } }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; scroll-padding-top:70px; }
+  body { margin:0; font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--fg); }
+  .wrap { max-width:960px; margin:0 auto; padding:0 20px; }
+  header { padding:40px 0 20px; }
+  .volver { color:var(--accent); text-decoration:none; font-size:.9rem; font-weight:600; }
+  .brand { margin:22px 0 6px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; font-size:.85rem; color:var(--accent); border-left:4px solid var(--accent2); padding-left:8px; }
+  h1 { font-size:2rem; line-height:1.2; margin:0 0 10px; }
+  .lead { color:var(--muted); max-width:720px; margin:0; font-size:1.05rem; }
+  .caso-card { margin:24px 0 8px; background:var(--card); border:1px solid var(--line); border-top:4px solid var(--accent); border-radius:8px; padding:18px 20px; }
+  .caso-card h2 { font-size:1.1rem; margin:0 0 12px; }
+  .datos { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px 20px; margin:0; }
+  .datos div { margin:0; }
+  .datos dt { font-size:.75rem; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
+  .datos dd { margin:2px 0 0; font-weight:600; }
+  .items { margin:14px 0 0; padding:0; list-style:none; display:flex; flex-wrap:wrap; gap:8px; }
+  .items li { background:var(--soft); border-radius:999px; padding:4px 12px; font-size:.9rem; }
+  .aviso { font-size:.85rem; color:var(--muted); margin:12px 0 0; }
+  .fases { position:sticky; top:0; z-index:5; background:var(--bg); border-bottom:1px solid var(--line); }
+  .fases .wrap { display:flex; gap:6px; overflow-x:auto; padding-top:10px; padding-bottom:10px; }
+  .fases a { flex:none; color:var(--fg); text-decoration:none; font-size:.85rem; padding:5px 12px 5px 6px; border:1px solid var(--line); border-radius:999px; background:var(--card); display:flex; align-items:center; gap:6px; }
+  .fases a span { display:inline-grid; place-items:center; width:20px; height:20px; border-radius:50%; background:var(--accent); color:#fff; font-size:.72rem; font-weight:700; }
+  @media (prefers-color-scheme: dark) { .fases a span { color:#0E1516; } }
+  .progreso { display:flex; align-items:center; gap:12px; margin:22px 0 4px; font-size:.9rem; color:var(--muted); }
+  .barra { flex:1; height:6px; border-radius:3px; background:var(--line); overflow:hidden; }
+  .barra i { display:block; height:100%; width:0; background:var(--accent2); transition:width .3s; }
+  .progreso button { font:inherit; font-size:.8rem; color:var(--muted); background:none; border:1px solid var(--line); border-radius:6px; padding:3px 10px; cursor:pointer; }
+  ol.linea { list-style:none; margin:10px 0 40px; padding:0; position:relative; }
+  ol.linea::before { content:""; position:absolute; left:19px; top:10px; bottom:10px; width:2px; background:var(--line); }
+  li.fase { position:relative; margin:30px 0 12px 52px; font-size:1.25rem; font-weight:700; }
+  li.fase span { display:block; font-size:.75rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--accent); }
+  li.paso { position:relative; display:flex; gap:12px; margin:0 0 16px; }
+  .num { flex:none; width:40px; height:40px; border-radius:50%; background:var(--card); border:2px solid var(--accent); color:var(--accent); display:grid; place-items:center; font-weight:700; z-index:1; }
+  li.paso.hecho .num { background:var(--accent); color:#fff; }
+  @media (prefers-color-scheme: dark) { li.paso.hecho .num { color:#0E1516; } }
+  li.paso article { flex:1; min-width:0; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:16px 18px; }
+  li.paso:target article { border-color:var(--accent2); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent2) 30%, transparent); }
+  .eyebrow { margin:0; font-size:.75rem; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
+  li.paso h3 { margin:2px 0 4px; font-size:1.15rem; }
+  .herr { margin:0 0 10px; color:var(--accent); font-size:.95rem; }
+  li.paso dl { margin:0; display:grid; grid-template-columns:170px 1fr; gap:6px 14px; font-size:.93rem; }
+  li.paso dt { color:var(--muted); font-weight:600; }
+  li.paso dd { margin:0; }
+  dd.caso { background:var(--soft); border-left:3px solid var(--accent2); padding:4px 10px; border-radius:0 4px 4px 0; }
+  .demo { margin:12px 0 0; font-size:.85rem; color:var(--muted); }
+  .acciones { margin-top:12px; display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+  .btn { background:var(--accent); color:#fff; text-decoration:none; font-weight:600; font-size:.85rem; padding:7px 13px; border-radius:6px; }
+  @media (prefers-color-scheme: dark) { .btn { color:#0E1516; } }
+  .btn.sec { background:transparent; color:var(--accent); border:1px solid var(--line); }
+  .btn:hover { opacity:.9; }
+  .visto { display:none; font-size:.8rem; color:var(--accent); font-weight:600; }
+  li.paso.hecho .visto { display:inline; }
+  .cierre { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:18px 20px; margin:0 0 30px; }
+  .cierre h2 { margin:0 0 8px; font-size:1.15rem; }
+  .cierre ul { margin:0; padding-left:20px; }
+  footer { padding:20px 0 48px; color:var(--muted); font-size:.85rem; border-top:1px solid var(--line); }
+  @media (max-width:640px) {
+    h1 { font-size:1.6rem; }
+    li.paso dl { grid-template-columns:1fr; gap:2px; }
+    li.paso dd { margin-bottom:8px; }
+    ol.linea::before { left:15px; }
+    .num { width:32px; height:32px; font-size:.9rem; }
+    li.fase { margin-left:44px; }
+  }
+</style>
+</head>
+<body>
+<header class="wrap">
+  <a class="volver" href="../">← Volver al catálogo</a>
+  <p class="brand">Compras en Claro · Recorrido</p>
+  <h1>Un proceso de compra completo, de la solicitud al expediente cerrado</h1>
+  <p class="lead">Trece herramientas encadenadas en el orden en que se usan en un proceso real. Se sigue un mismo caso de principio a fin; en cada paso puedes abrir la herramienta con su ejemplo cargado y volver aquí para seguir.</p>
+  <section class="caso-card" aria-labelledby="caso-t">
+    <h2 id="caso-t">El caso</h2>
+    <dl class="datos">
+      <div><dt>Institución</dt><dd>INSEPI (ficticia)</dd></div>
+      <div><dt>Expediente</dt><dd>INSEPI-CCC-CP-2026-0002</dd></div>
+      <div><dt>Modalidad</dt><dd>Comparación de Precios</dd></div>
+      <div><dt>Área solicitante</dt><dd>Dirección de Planificación y Desarrollo</dd></div>
+      <div><dt>Objeto</dt><dd>Adquisición de equipos informáticos</dd></div>
+      <div><dt>Monto estimado</dt><dd>RD$ 1,261,000.00</dd></div>
+    </dl>
+    <ul class="items" aria-label="Ítems">
+      <li>20 computadoras de escritorio</li>
+      <li>20 monitores LED de 24"</li>
+      <li>4 impresoras multifuncionales</li>
+    </ul>
+    <p class="aviso">Todo es ficticio: la institución, las personas, los proveedores y los montos. El caso es una historia ilustrativa; cada herramienta trae su propio ejemplo de un clic, que se indica en «En la demo».</p>
+  </section>
+</header>
+<nav class="fases" aria-label="Fases del proceso"><div class="wrap"><a href="#fase-planificar"><span>1</span>Planificar</a><a href="#fase-preparar"><span>2</span>Preparar</a><a href="#fase-convocar"><span>3</span>Convocar</a><a href="#fase-evaluar"><span>4</span>Evaluar</a><a href="#fase-adjudicar"><span>5</span>Adjudicar</a><a href="#fase-ejecutar"><span>6</span>Ejecutar</a><a href="#fase-cerrar"><span>7</span>Cerrar</a></div></nav>
+<main class="wrap">
+  <div class="progreso"><span id="prog-t">0 de 13 herramientas abiertas</span><div class="barra" aria-hidden="true"><i id="prog-b"></i></div><button type="button" id="reiniciar">Reiniciar</button></div>
+  <ol class="linea">
+<li class="fase" id="fase-planificar"><span>Fase 1</span>Planificar</li>
+<li class="paso" id="paso-1" data-paso="1">
+  <div class="num" aria-hidden="true">1</div>
+  <article>
+    <p class="eyebrow">Planificar · Paso 1 de 13</p>
+    <h3>Clasificar lo que se va a comprar</h3>
+    <p class="herr">Herramienta: <b>Generador de Códigos UNSPSC</b></p>
+    <dl>
+      <dt>En el proceso</dt><dd>La Dirección de Planificación y Desarrollo pide 20 computadoras, 20 monitores y 4 impresoras. Antes de registrar la solicitud, cada artículo necesita su código del clasificador de bienes y servicios.</dd>
+      <dt>Qué hace la herramienta</dt><dd>Sugiere el código de 8 dígitos de cada artículo, uno a uno o por lote desde una lista o un Excel. Funciona sin IA; con una clave propia de IA afina la sugerencia, pero solo elige entre códigos reales del catálogo.</dd>
+      <dt>En el caso</dt><dd class="caso">Quedan clasificados los tres artículos: 43211507 (computadora de escritorio), 43211902 (monitor LED) y 43212105 (impresora multifuncional).</dd>
+      <dt>Qué sale</dt><dd>Excel con el código y la descripción de cada artículo.</dd>
+    </dl>
+    <p class="demo"><b>En la demo:</b> El ejemplo consulta sin IA una lista de 8 artículos de oficina y un artículo suelto.</p>
+    <div class="acciones"><a class="btn" href="../herramientas/generador-codigos-unspsc/?ejemplo=1&amp;recorrido=1" data-visto="1">Abrir con el ejemplo</a> <a class="btn sec" href="../herramientas/generador-codigos-unspsc/?recorrido=1" data-visto="1">Abrir vacía</a><span class="visto" aria-label="Abierta">✓ Abierta</span></div>
+  </article>
+</li>
+<li class="paso" id="paso-2" data-paso="2">
+  <div class="num" aria-hidden="true">2</div>
+  <article>
+    <p class="eyebrow">Planificar · Paso 2 de 13</p>
+    <h3>Descartar el fraccionamiento</h3>
+    <p class="herr">Herramienta: <b>Detector de Fraccionamiento</b></p>
+    <dl>
+      <dt>En el proceso</dt><dd>Con los códigos listos, hay que comprobar que la compra no se esté partiendo en pedazos: se suma lo ya solicitado del mismo rubro en los últimos tres meses.</dd>
+      <dt>Qué hace la herramienta</dt><dd>Acumula los montos por clase del clasificador en una ventana de 3 meses, los compara con los umbrales de cada modalidad y dice si la solicitud es regular o si exige una modalidad mayor.</dd>
+      <dt>En el caso</dt><dd class="caso">La suma de equipos informáticos del trimestre confirma que esta compra va por Comparación de Precios y no por compra menor.</dd>
+      <dt>Qué sale</dt><dd>Dictamen en pantalla y auditoría de toda la base de solicitudes.</dd>
+    </dl>
+    <p class="demo"><b>En la demo:</b> El ejemplo evalúa una solicitud de compra menor que, sumada a dos compras previas del mismo rubro, sale «Grave».</p>
+    <div class="acciones"><a class="btn" href="../herramientas/detector-fraccionamiento/?ejemplo=1&amp;recorrido=2" data-visto="2">Abrir con el ejemplo</a> <a class="btn sec" href="../herramientas/detector-fraccionamiento/?recorrido=2" data-visto="2">Abrir vacía</a><span class="visto" aria-label="Abierta">✓ Abierta</span></div>
+  </article>
+</li>
+<li class="fase" id="fase-preparar"><span>Fase 2</span>Preparar</li>
+<li class="paso" id="paso-3" data-paso="3">
+  <div class="num" aria-hidden="true">3</div>
+  <article>
+    <p class="eyebrow">Preparar · Paso 3 de 13</p>
+    <h3>Redactar el pliego</h3>
+    <p class="herr">Herramienta: <b>Generador de Fichas Técnicas (V4)</b></p>
+    <dl>
+      <dt>En el proceso</dt><dd>La solicitud de compra, el certificado de apropiación de fondos y el pliego tienen que decir lo mismo: objeto, ítems, cantidades y monto.</dd>
+      <dt>Qué hace la herramienta</dt><dd>Lee los tres insumos, señala dónde no coinciden y arma en Word el pliego de condiciones o las especificaciones técnicas.</dd>
+      <dt>En el caso</dt><dd class="caso">El pliego de la Comparación de Precios sale con los tres ítems, sus especificaciones y el monto certificado.</dd>
+      <dt>Qué sale</dt><dd>Pliego de condiciones en Word.</dd>
+    </dl>
+    <p class="demo"><b>En la demo:</b> El ejemplo usa la contratación menor INSEPI-DAF-CM-2026-0042 (tóneres y cartuchos) y muestra la revisión de congruencia antes de generar.</p>
+    <div class="acciones"><a class="btn" href="../herramientas/generador-fichas-tecnicas/?ejemplo=1&amp;recorrido=3" data-visto="3">Abrir con el ejemplo</a> <a class="btn sec" href="../herramientas/generador-fichas-tecnicas/?recorrido=3" data-visto="3">Abrir vacía</a><span class="visto" aria-label="Abierta">✓ Abierta</span></div>
+  </article>
+</li>
+<li class="paso" id="paso-4" data-paso="4">
+  <div class="num" aria-hidden="true">4</div>
+  <article>
+    <p class="eyebrow">Preparar · Paso 4 de 13</p>
+    <h3>Aprobar el inicio en el Comité</h3>
+    <p class="herr">Herramienta: <b>Generador de Actas del Comité</b></p>
+    <dl>
+      <dt>En el proceso</dt><dd>El Comité de Compras y Contrataciones aprueba el inicio del proceso y el pliego, y designa a los peritos que evaluarán.</dd>
+      <dt>Qué hace la herramienta</dt><dd>Redacta el acta en Word con los miembros del Comité, los considerandos y las resoluciones. La misma herramienta sirve después para los informes y la adjudicación.</dd>
+      <dt>En el caso</dt><dd class="caso">Acta de inicio del expediente INSEPI-CCC-CP-2026-0002, firmada por los cinco miembros con voto.</dd>
+      <dt>Qué sale</dt><dd>Acta en Word.</dd>
+    </dl>
+    <p class="demo"><b>En la demo:</b> El ejemplo llena un acta de inicio del expediente ficticio INSEPI-CCC-CP-2026-0004.</p>
+    <div class="acciones"><a class="btn" href="../herramientas/generador-actas/?ejemplo=1&amp;recorrido=4" data-visto="4">Abrir con el ejemplo</a> <a class="btn sec" href="../herramientas/generador-actas/?recorrido=4" data-visto="4">Abrir vacía</a><span class="visto" aria-label="Abierta">✓ Abierta</span></div>
+  </article>
+</li>
+<li class="fase" id="fase-convocar"><span>Fase 3</span>Convocar</li>
+<li class="paso" id="paso-5" data-paso="5">
+  <div class="num" aria-hidden="true">5</div>
+  <article>
+    <p class="eyebrow">Convocar · Paso 5 de 13</p>
+    <h3>Publicar y seguir el cronograma</h3>
+    <p class="herr">Herramienta: <b>Convertidor de Cronogramas</b></p>
+    <dl>
+      <dt>En el proceso</dt><dd>El proceso se publica en el portal de compras con su cronograma. Cada fecha límite (consultas, recepción de ofertas, apertura, adjudicación) tiene que estar a la vista del equipo.</dd>
+      <dt>Qué hace la herramienta</dt><dd>Convierte el cronograma copiado del portal, un Word o una captura de pantalla en un Excel con alertas por actividad.</dd>
+      <dt>En el caso</dt><dd class="caso">El equipo tiene en un Excel las 12 actividades del proceso y sabe qué vence esta semana.</dd>
+      <dt>Qué sale</dt><dd>Excel del cronograma con alertas.</dd>
+    </dl>
+    <p class="demo"><b>En la demo:</b> El ejemplo pega un cronograma ficticio de 12 actividades y genera el Excel.</p>
+    <div class="acciones"><a class="btn" href="../herramientas/convertidor-cronogramas/?ejemplo=1&amp;recorrido=5" data-visto="5">Abrir con el ejemplo</a> <a class="btn sec" href="../herramientas/convertidor-cronogramas/?recorrido=5" data-visto="5">Abrir vacía</a><span class="visto" aria-label="Abierta">✓ Abierta</span></div>
+  </article>
+</li>
+<li class="fase" id="fase-evaluar"><span>Fase 4</span>Evaluar</li>
+<li class="paso" id="paso-6" data-paso="6">
+  <div class="num" aria-hidden="true">6</div>
+  <article>
+    <p class="eyebrow">Evaluar · Paso 6 de 13</p>
+    <h3>Revisar credenciales y ofertas técnicas</h3>
+    <p class="herr">Herramienta: <b>Analizador de Credenciales y Ofertas Técnicas</b></p>
+    <dl>
+      <dt>En el proceso</dt><dd>Llegan tres ofertas: Tecnologías Arrecife Azul, Papelería y Equipos Mar de Coral y Suministros Brisa del Valle. Hay que revisar las credenciales de cada oferente y si cada ítem cumple lo técnico.</dd>
+      <dt>Qué hace la herramienta</dt><dd>Valida las credenciales por oferente, cruza el cumplimiento técnico con el precio de cada ítem y sugiere la adjudicación. Con IA opcional, extrae y verifica los datos directamente de los PDF de las ofertas.</dd>
+      <dt>En el caso</dt><dd class="caso">Aparece que un oferente tiene vencida su certificación de la seguridad social y que un ítem de otro no cumple lo técnico.</dd>
+      <dt>Qué sale</dt><dd>Excel con registro de participantes, análisis de precios, ficha de adjudicación y lugares ocupados.</dd>
+    </dl>
+    <p class="demo"><b>En la demo:</b> El ejemplo es la compra menor INSEPI-DAF-CM-2026-0003, con tres oferentes y cuatro ítems: uno no cumple técnico y otro tiene la certificación vencida.</p>
+    <div class="acciones"><a class="btn" href="../herramientas/analizador-credenciales-ofertas/?ejemplo=1&amp;recorrido=6" data-visto="6">Abrir con el ejemplo</a> <a class="btn sec" href="../herramientas/analizador-credenciales-ofertas/?recorrido=6" data-visto="6">Abrir vacía</a><span class="visto" aria-label="Abierta">✓ Abierta</span></div>
+  </article>
+</li>
+<li class="paso" id="paso-7" data-paso="7">
+  <div class="num" aria-hidden="true">7</div>
+  <article>
+    <p class="eyebrow">Evaluar · Paso 7 de 13</p>
+    <h3>Pedir lo que se puede subsanar</h3>
+    <p class="herr">Herramienta: <b>Generador de Notificación de Subsanación</b></p>
+    <dl>
+      <dt>En el proceso</dt><dd>Un documento vencido no descalifica de entrada: se notifica al oferente para que lo corrija dentro del plazo.</dd>
+      <dt>Qué hace la herramienta</dt><dd>Redacta en Word la notificación de errores u omisiones subsanables, oferente por oferente.</dd>
+      <dt>En el caso</dt><dd class="caso">Se notifica al oferente con la certificación vencida, con el plazo para entregarla al día.</dd>
+      <dt>Qué sale</dt><dd>Notificación en Word.</dd>
+    </dl>
+    <p class="demo"><b>En la demo:</b> El ejemplo llena una notificación con dos oferentes del expediente ficticio INSEPI-CCC-CP-2026-0005.</p>
+    <div class="acciones"><a class="btn" href="../herramientas/generador-notificacion-subsanacion/?ejemplo=1&amp;recorrido=7" data-visto="7">Abrir con el ejemplo</a> <a class="btn sec" href="../herramientas/generador-notificacion-subsanacion/?recorrido=7" data-visto="7">Abrir vacía</a><span class="visto" aria-label="Abierta">✓ Abierta</span></div>
+  </article>
+</li>
+<li class="paso" id="paso-8" data-paso="8">
+  <div class="num" aria-hidden="true">8</div>
+  <article>
+    <p class="eyebrow">Evaluar · Paso 8 de 13</p>
+    <h3>Comunicar el resultado técnico</h3>
+    <p class="herr">Herramienta: <b>Generador de Notificación de Resultados</b></p>
+    <dl>
+      <dt>En el proceso</dt><dd>Terminada la evaluación técnica, se comunica a cada oferente si quedó habilitado para la apertura de su oferta económica.</dd>
+      <dt>Qué hace la herramienta</dt><dd>Redacta en Word la notificación de resultados de la evaluación técnica y de habilitación, con el detalle por ítem.</dd>
+      <dt>En el caso</dt><dd class="caso">Los oferentes habilitados reciben la convocatoria a la apertura de las ofertas económicas.</dd>
+      <dt>Qué sale</dt><dd>Notificación en Word.</dd>
+    </dl>
+    <p class="demo"><b>En la demo:</b> El ejemplo llena una notificación de licitación con tres oferentes y resultados por ítem.</p>
+    <div class="acciones"><a class="btn" href="../herramientas/generador-notificacion-resultados/?ejemplo=1&amp;recorrido=8" data-visto="8">Abrir con el ejemplo</a> <a class="btn sec" href="../herramientas/generador-notificacion-resultados/?recorrido=8" data-visto="8">Abrir vacía</a><span class="visto" aria-label="Abierta">✓ Abierta</span></div>
+  </article>
+</li>
+<li class="paso" id="paso-9" data-paso="9">
+  <div class="num" aria-hidden="true">9</div>
+  <article>
+    <p class="eyebrow">Evaluar · Paso 9 de 13</p>
+    <h3>Comparar los precios</h3>
+    <p class="herr">Herramienta: <b>Análisis y Estudios de Precios</b></p>
+    <dl>
+      <dt>En el proceso</dt><dd>Antes de adjudicar se compara lo ofertado con el precio histórico y con el de mercado, ítem por ítem.</dd>
+      <dt>Qué hace la herramienta</dt><dd>Calcula la variación de cada precio, el monto a adjudicar y marca lo que hay que justificar. Exporta el estudio a Excel con el encabezado de la institución.</dd>
+      <dt>En el caso</dt><dd class="caso">La computadora se ofertó a RD$ 46,900, por debajo de su histórico de RD$ 48,500. La impresora supera el histórico y queda marcada para justificarla con el precio de mercado.</dd>
+      <dt>Qué sale</dt><dd>Estudio de precios en Excel.</dd>
+    </dl>
+    <p class="demo"><b>En la demo:</b> El ejemplo es este mismo expediente, INSEPI-CCC-CP-2026-0002, con sus tres equipos y dos ítems de material gastable.</p>
+    <div class="acciones"><a class="btn" href="../herramientas/analisis-estudios-precios/?ejemplo=1&amp;recorrido=9" data-visto="9">Abrir con el ejemplo</a> <a class="btn sec" href="../herramientas/analisis-estudios-precios/?recorrido=9" data-visto="9">Abrir vacía</a><span class="visto" aria-label="Abierta">✓ Abierta</span></div>
+  </article>
+</li>
+<li class="fase" id="fase-adjudicar"><span>Fase 5</span>Adjudicar</li>
+<li class="paso" id="paso-10" data-paso="10">
+  <div class="num" aria-hidden="true">10</div>
+  <article>
+    <p class="eyebrow">Adjudicar · Paso 10 de 13</p>
+    <h3>Adjudicar y notificar</h3>
+    <p class="herr">Herramienta: <b>Notificador de Adjudicación</b></p>
+    <dl>
+      <dt>En el proceso</dt><dd>El Comité aprueba la adjudicación en un acta y se notifica el resultado a todos los oferentes, adjudicados o no.</dd>
+      <dt>Qué hace la herramienta</dt><dd>Redacta en Word la notificación de adjudicación por ítems, con los adjudicatarios, los montos y los ítems desiertos.</dd>
+      <dt>En el caso</dt><dd class="caso">Tecnologías Arrecife Azul resulta adjudicataria de las computadoras y los monitores; Mar de Coral, de las impresoras.</dd>
+      <dt>Qué sale</dt><dd>Notificación de adjudicación en Word (y el acta de adjudicación con el Generador de Actas).</dd>
+    </dl>
+    <p class="demo"><b>En la demo:</b> El ejemplo llena una adjudicación de licitación con dos adjudicatarios y dos ítems desiertos.</p>
+    <div class="acciones"><a class="btn" href="../herramientas/notificador-adjudicacion/?ejemplo=1&amp;recorrido=10" data-visto="10">Abrir con el ejemplo</a> <a class="btn sec" href="../herramientas/notificador-adjudicacion/?recorrido=10" data-visto="10">Abrir vacía</a> <a class="btn sec" href="../herramientas/generador-actas/?recorrido=10">Acta de adjudicación</a><span class="visto" aria-label="Abierta">✓ Abierta</span></div>
+  </article>
+</li>
+<li class="fase" id="fase-ejecutar"><span>Fase 6</span>Ejecutar</li>
+<li class="paso" id="paso-11" data-paso="11">
+  <div class="num" aria-hidden="true">11</div>
+  <article>
+    <p class="eyebrow">Ejecutar · Paso 11 de 13</p>
+    <h3>Emitir y registrar la orden de compra</h3>
+    <p class="herr">Herramienta: <b>Convertidor de Órdenes de Compra</b></p>
+    <dl>
+      <dt>En el proceso</dt><dd>Se emite una orden de compra por adjudicatario. Las órdenes firmadas vuelven escaneadas y hay que pasarlas a una tabla para darles seguimiento.</dd>
+      <dt>Qué hace la herramienta</dt><dd>Lee el PDF escaneado con reconocimiento de texto, arma el Excel y valida que los totales cuadren. Con IA opcional, relee lo que el OCR no entendió.</dd>
+      <dt>En el caso</dt><dd class="caso">Las dos órdenes del proceso quedan en el Excel de seguimiento, con sus ítems y totales comprobados.</dd>
+      <dt>Qué sale</dt><dd>Excel con las órdenes de compra.</dd>
+    </dl>
+    <p class="demo"><b>En la demo:</b> El ejemplo convierte dos órdenes; una trae a propósito un total mal leído para mostrar cómo avisa la validación (✗).</p>
+    <div class="acciones"><a class="btn" href="../herramientas/convertidor-ordenes-compra/?ejemplo=1&amp;recorrido=11" data-visto="11">Abrir con el ejemplo</a> <a class="btn sec" href="../herramientas/convertidor-ordenes-compra/?recorrido=11" data-visto="11">Abrir vacía</a><span class="visto" aria-label="Abierta">✓ Abierta</span></div>
+  </article>
+</li>
+<li class="paso" id="paso-12" data-paso="12">
+  <div class="num" aria-hidden="true">12</div>
+  <article>
+    <p class="eyebrow">Ejecutar · Paso 12 de 13</p>
+    <h3>Recibir y verificar la factura</h3>
+    <p class="herr">Herramienta: <b>Convertidor de Facturas</b></p>
+    <dl>
+      <dt>En el proceso</dt><dd>El proveedor entrega y factura. Antes de tramitar el pago se verifica que la factura corresponda a la orden y al proceso.</dd>
+      <dt>Qué hace la herramienta</dt><dd>Lee la factura (PDF nativo o escaneado), comprueba RNC, comprobante fiscal, número de proceso, orden y totales, y la pasa a Excel.</dd>
+      <dt>En el caso</dt><dd class="caso">La factura de Arrecife Azul cuadra con su orden de compra y con el expediente, y queda lista para pago.</dd>
+      <dt>Qué sale</dt><dd>Excel con las facturas verificadas.</dd>
+    </dl>
+    <p class="demo"><b>En la demo:</b> El ejemplo lee tres facturas ficticias con el lector local, sin IA.</p>
+    <div class="acciones"><a class="btn" href="../herramientas/convertidor-facturas/?ejemplo=1&amp;recorrido=12" data-visto="12">Abrir con el ejemplo</a> <a class="btn sec" href="../herramientas/convertidor-facturas/?recorrido=12" data-visto="12">Abrir vacía</a><span class="visto" aria-label="Abierta">✓ Abierta</span></div>
+  </article>
+</li>
+<li class="fase" id="fase-cerrar"><span>Fase 7</span>Cerrar</li>
+<li class="paso" id="paso-13" data-paso="13">
+  <div class="num" aria-hidden="true">13</div>
+  <article>
+    <p class="eyebrow">Cerrar · Paso 13 de 13</p>
+    <h3>Cerrar el expediente</h3>
+    <p class="herr">Herramienta: <b>Consolidador de PDF del Expediente</b></p>
+    <dl>
+      <dt>En el proceso</dt><dd>Todos los documentos del proceso, del pliego a la factura, se archivan en un solo expediente foliado.</dd>
+      <dt>Qué hace la herramienta</dt><dd>Une en un solo PDF los documentos de la carpeta en el orden de su número, deja fuera los editables y folia cada página. Todo ocurre en el navegador: no sube archivos a ningún servidor.</dd>
+      <dt>En el caso</dt><dd class="caso">El expediente INSEPI-CCC-CP-2026-0002 queda en un único PDF foliado, listo para el archivo y la rendición de cuentas.</dd>
+      <dt>Qué sale</dt><dd>Un PDF foliado, sin metadatos de autor.</dd>
+    </dl>
+    <p class="demo"><b>En la demo:</b> El ejemplo arma una carpeta ficticia con 5 PDF, un editable y un .txt, y muestra cuáles entran y cuáles no.</p>
+    <div class="acciones"><a class="btn" href="../herramientas/consolidador-pdf/?ejemplo=1&amp;recorrido=13" data-visto="13">Abrir con el ejemplo</a> <a class="btn sec" href="../herramientas/consolidador-pdf/?recorrido=13" data-visto="13">Abrir vacía</a><span class="visto" aria-label="Abierta">✓ Abierta</span></div>
+  </article>
+</li>
+  </ol>
+  <section class="cierre">
+    <h2>Lo que muestra el recorrido</h2>
+    <ul>
+      <li>Cada etapa del proceso produce su documento (Excel, Word o PDF) a partir de un formulario o de los archivos que ya existen, sin copiar a mano.</li>
+      <li>Las verificaciones van antes de que el documento salga: fraccionamiento, congruencia del pliego, credenciales, precios, totales de órdenes y facturas.</li>
+      <li>Todo corre en el navegador. La IA es opcional y usa la clave de cada persona, guardada solo en su equipo.</li>
+    </ul>
+    <p style="margin:12px 0 0"><a class="btn" href="../">Ver el catálogo completo</a></p>
+  </section>
+</main>
+<footer class="wrap">Compras en Claro · Versión de demostración. El INSEPI es una institución ficticia; no contiene datos reales.</footer>
+<script>
+(function(){
+  var K = 'cc-recorrido-vistos', vistos = {};
+  try { vistos = JSON.parse(localStorage.getItem(K) || '{}') || {}; } catch (e) {}
+  function pintar(){
+    var n = 0;
+    document.querySelectorAll('li.paso').forEach(function(li){
+      var h = !!vistos[li.dataset.paso]; li.classList.toggle('hecho', h); if (h) n++;
+    });
+    document.getElementById('prog-t').textContent = n + ' de 13 herramientas abiertas';
+    document.getElementById('prog-b').style.width = (n / 13 * 100) + '%';
+  }
+  document.addEventListener('click', function(e){
+    var a = e.target.closest('[data-visto]'); if (!a) return;
+    vistos[a.dataset.visto] = 1;
+    try { localStorage.setItem(K, JSON.stringify(vistos)); } catch (err) {}
+    pintar();
+  });
+  document.getElementById('reiniciar').addEventListener('click', function(){
+    vistos = {}; try { localStorage.removeItem(K); } catch (err) {} pintar(); window.scrollTo(0, 0);
+  });
+  window.addEventListener('pageshow', function(){ try { vistos = JSON.parse(localStorage.getItem(K) || '{}') || {}; } catch (e) {} pintar(); });
+  pintar();
+})();
+</script>
+</body>
+</html>

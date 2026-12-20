@@ -32,6 +32,11 @@
   .card a.abrir { background:var(--accent); color:#fff; text-decoration:none; font-weight:600; font-size:.85rem; padding:6px 12px; border-radius:6px; }
   .card a.abrir:hover { opacity:.9; }
   @media (prefers-color-scheme: dark) { .card a.abrir { color:#0E1516; } }
+  .recorrido { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-top:20px; padding:16px 18px; background:var(--card); border:1px solid var(--line); border-left:4px solid var(--accent2); border-radius:8px; }
+  .recorrido h2 { font-size:1.1rem; margin:0 0 2px; }
+  .recorrido p { margin:0; color:var(--muted); font-size:.92rem; max-width:620px; }
+  .recorrido a { background:var(--accent); color:#fff; text-decoration:none; font-weight:600; padding:9px 16px; border-radius:6px; white-space:nowrap; }
+  @media (prefers-color-scheme: dark) { .recorrido a { color:#0E1516; } }
   footer { padding-top:24px; padding-bottom:48px; color:var(--muted); font-size:.85rem; border-top:1px solid var(--line); }
 </style>
 </head>
@@ -41,7 +46,12 @@
     <h1>Catálogo de herramientas de compras públicas</h1>
     <p>Herramientas para preparar, convertir y verificar la documentación de los procesos de compras. Cada una se abre en el navegador y se prueba con datos de ejemplo.</p>
     <div class="notice">Entorno de demostración. Todos los datos son ficticios y corresponden a una institución inventada, el Instituto Nacional de Servicios Públicos Integrados (INSEPI). Las herramientas se van habilitando una a una: las que dicen «Demo disponible» ya se pueden abrir y probar con un ejemplo de un clic.</div>
+    <div class="recorrido">
+      <div><h2>Recorrido de un proceso completo</h2><p>Las 13 demos encadenadas en el orden real de una compra, de la solicitud al expediente foliado, siguiendo un mismo caso del INSEPI.</p></div>
+      <a href="recorrido/">Empezar el recorrido →</a>
+    </div>
     <nav>
+      <a href="recorrido/">Recorrido completo</a>
       <a href="#generador">Generadores</a>
       <a href="#convertidor">Convertidores</a>
       <a href="#verificador">Verificadores</a>
