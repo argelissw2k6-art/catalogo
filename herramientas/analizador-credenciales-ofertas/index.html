@@ -1,0 +1,2843 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analizador de Credenciales y Ofertas Técnicas · Compras en Claro (demo)</title>
+<meta name="robots" content="noindex">
+<style>
+  :root{
+    --navy:#0F5257;
+    --navy-light:#3A7D7B;
+    --paper:#F4F1EA;
+    --paper-line:#E4DFCF;
+    --ink:#1E2A2B;
+    --slate:#5B6472;
+    --gold:#A9791F;
+    --gold-bg:#F3E7CB;
+    --brick:#8C3B2E;
+    --brick-bg:#F3E0DB;
+    --green:#33613E;
+    --green-bg:#DEEBE0;
+    --border:#CFC9B8;
+    --surface:#FFFFFF;
+    --shadow: 0 1px 3px rgba(27,42,74,0.12);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:Arial, "Segoe UI", Helvetica, sans-serif;
+    padding:0 0 4rem;
+  }
+  .topbar{
+    background:var(--navy);
+    color:#fff;
+    padding:1.1rem 1.5rem;
+    display:flex;
+    align-items:center;
+    gap:14px;
+    border-bottom:4px solid var(--gold);
+  }
+  .topbar img{height:38px;display:block;background:#fff;padding:3px;border-radius:3px;}
+  .topbar .titles h1{font-size:16px;margin:0;font-weight:bold;letter-spacing:.3px;}
+  .topbar .titles p{margin:2px 0 0;font-size:12px;color:#D9DEEA;}
+  .wrap{max-width:1180px;margin:0 auto;padding:1.6rem 1.5rem 0;}
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:4px;box-shadow:var(--shadow);margin-bottom:1.4rem;}
+  .panel h2{
+    font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--navy);
+    margin:0;padding:.85rem 1rem;border-bottom:1px solid var(--border);background:#FAF8F2;
+    border-radius:4px 4px 0 0;display:flex;justify-content:space-between;align-items:center;
+  }
+  .panel h2 .hint{font-size:10.5px;text-transform:none;font-weight:normal;color:var(--slate);letter-spacing:0;}
+  .panel-body{padding:1rem;}
+  label{display:block;font-size:11px;font-weight:bold;color:var(--slate);margin:0 0 4px;text-transform:uppercase;letter-spacing:.3px;}
+  .field{margin-bottom:.85rem;}
+  input[type=text], input[type=date], input[type=number], textarea, select{
+    width:100%;padding:7px 9px;border:1px solid var(--border);border-radius:3px;font-size:13.5px;
+    font-family:inherit;background:#fff;color:var(--ink);
+  }
+  input:focus, textarea:focus, select:focus{outline:2px solid var(--navy-light);outline-offset:1px;border-color:var(--navy-light);}
+  input[readonly]{background:#F2EEE1;cursor:not-allowed;}
+  textarea{resize:vertical;min-height:44px;}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.8rem;}
+  @media(max-width:760px){.grid2,.grid3{grid-template-columns:1fr;}}
+  .btn{
+    display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:3px;border:1px solid var(--navy);
+    background:var(--navy);color:#fff;font-size:13px;font-weight:bold;cursor:pointer;font-family:inherit;
+  }
+  .btn:hover{background:var(--navy-light);}
+  .btn.secondary{background:#fff;color:var(--navy);border:1px solid var(--border);}
+  .btn.secondary:hover{border-color:var(--navy);}
+  .btn.gold{background:#D9A441;border-color:#D9A441;color:#1E2A2B;}
+  .btn.gold:hover{background:#E6B65C;}
+  .btn.danger{background:#fff;color:var(--brick);border:1px solid var(--brick-bg);padding:5px 9px;font-size:12px;}
+  .btn.danger:hover{background:var(--brick-bg);}
+  .btn.small{padding:5px 10px;font-size:12px;}
+  .btn:disabled{opacity:.5;cursor:not-allowed;}
+  .prov-card{border:1px solid var(--border);border-radius:4px;margin-bottom:.8rem;background:#FDFCF9;}
+  .prov-head{display:flex;justify-content:space-between;align-items:center;padding:.5rem .75rem;border-bottom:1px solid var(--border);background:#F2EEE1;border-radius:4px 4px 0 0;}
+  .prov-head .name{font-weight:bold;font-size:13px;color:var(--navy);}
+  .prov-body{padding:.85rem .9rem;}
+  .chk-row{display:flex;align-items:center;gap:8px;margin-top:.4rem;}
+  .chk-row input{width:auto;}
+  .chk-row label{margin:0;text-transform:none;font-weight:normal;font-size:12.5px;color:var(--ink);}
+  .item-card{border:1px solid var(--border);border-radius:4px;margin-bottom:1rem;background:#FDFCF9;}
+  .item-head{display:flex;justify-content:space-between;align-items:center;padding:.55rem .8rem;border-bottom:1px solid var(--border);background:#F2EEE1;border-radius:4px 4px 0 0;}
+  .item-head .tag{font-family:"Courier New",monospace;font-weight:bold;font-size:12.5px;color:var(--navy);}
+  .item-body{padding:.9rem;}
+  .oferta-table{width:100%;border-collapse:collapse;margin-top:.6rem;font-size:12.5px;}
+  .oferta-table th{background:var(--gold-bg);color:#5E4415;text-align:left;padding:5px 6px;font-size:11px;text-transform:uppercase;letter-spacing:.2px;border:1px solid var(--border);}
+  .oferta-table td{padding:4px 6px;border:1px solid var(--border);vertical-align:middle;}
+  .oferta-table input, .oferta-table select{padding:4px 6px;font-size:12.5px;}
+  .oferta-table .prov-col{font-weight:bold;color:var(--navy);white-space:nowrap;}
+  .badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10.5px;font-weight:bold;}
+  .badge.win{background:var(--green-bg);color:var(--green);}
+  .badge.warn{background:var(--brick-bg);color:var(--brick);}
+  .toolbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:1rem;}
+  .empty-note{font-size:12.5px;color:var(--slate);padding:.6rem 0;}
+  .tabs{display:flex;gap:4px;padding:.7rem 1rem 0;flex-wrap:wrap;}
+  .tab-btn{padding:7px 13px;border:1px solid var(--border);border-bottom:none;background:#F2EEE1;color:var(--slate);
+    font-size:12px;font-weight:bold;cursor:pointer;border-radius:4px 4px 0 0;font-family:inherit;}
+  .tab-btn.active{background:#fff;color:var(--navy);border-color:var(--navy);}
+  .tab-panel{display:none;padding:1rem;overflow-x:auto;}
+  .tab-panel.active{display:block;}
+  .report-table{border-collapse:collapse;width:100%;font-size:11.5px;min-width:640px;}
+  .report-table th,.report-table td{border:1px solid #444;padding:4px 6px;}
+  .report-table th{background:#EDEDED;text-align:center;}
+  .report-table td.num{text-align:right;font-family:"Courier New",monospace;}
+  .report-table td.center{text-align:center;}
+  .report-title{font-weight:bold;font-size:13px;color:var(--navy);margin:0 0 .5rem;}
+  .report-meta{font-size:12px;margin:1px 0;}
+  .total-bar{
+    position:sticky;bottom:0;background:var(--navy);color:#fff;padding:.9rem 1.3rem;border-radius:4px;
+    display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:1rem;
+  }
+  .total-bar .amt{font-size:20px;font-weight:bold;}
+  .total-bar .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:#C9D2E4;}
+  .status-toast{position:fixed;bottom:20px;right:20px;background:var(--navy);color:#fff;padding:10px 16px;border-radius:4px;font-size:13px;box-shadow:var(--shadow);z-index:50;transition:opacity .3s;}
+  .status-toast.err{background:var(--brick);}
+  .footer-note{max-width:1180px;margin:1.2rem auto 0;padding:0 1.5rem;font-size:11px;color:var(--slate);}
+  .cred-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:.6rem;}
+  .cred-item label{margin:0 0 3px;}
+  @media(max-width:900px){.cred-grid{grid-template-columns:1fr 1fr;}}
+  .import-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:.8rem 1rem;background:#F2EEE1;border:1px dashed var(--border);border-radius:4px;margin:0 1rem 1rem;}
+  .import-row p{margin:0;font-size:12px;color:var(--slate);}
+  .ai-config{border-left:4px solid var(--gold);}
+  .ia-config-ok{display:flex;align-items:center;gap:9px;background:#E7F3EA;border:1px solid #B9DDC2;border-radius:4px;padding:9px 12px;color:#1E5631;}
+  .ia-config-dot{width:10px;height:10px;border-radius:50%;background:#3E8E56;flex-shrink:0;box-shadow:0 0 0 3px rgba(62,142,86,.18);}
+  select{width:100%;padding:7px 8px;border:1px solid var(--border);border-radius:3px;font-family:inherit;font-size:13px;background:#fff;}
+  .ai-verify{margin-top:.8rem;border-top:1px dashed var(--border);padding-top:.7rem;}
+  .ai-verify-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;}
+  .ai-verify-title{font-size:11px;font-weight:bold;text-transform:uppercase;letter-spacing:.3px;color:var(--gold);}
+  .ai-verify-actions{display:flex;gap:8px;flex-wrap:wrap;}
+  .btn.small{padding:5px 10px;font-size:12px;}
+  .ai-verify-result{margin-top:.6rem;}
+  .ai-pdf-tag{font-size:11px;color:var(--slate);margin-top:.4rem;}
+  .ai-pdf-tag:empty{display:none;}
+  .ai-msg{font-size:12.5px;padding:8px 10px;border-radius:3px;margin-bottom:.5rem;line-height:1.4;}
+  .ai-msg.ai-loading{background:#EEF2F8;color:var(--navy);}
+  .ai-msg.ai-ok{background:#E7F3EA;color:#1E5631;border:1px solid #B9DDC2;}
+  .ai-msg.ai-note{background:var(--gold-bg);color:#5E4415;border:1px solid #E3CE9A;}
+  .ai-msg.ai-warn{background:#FBE9E7;color:#8A2A1E;border:1px solid #F0C0B8;}
+  .ai-table{width:100%;border-collapse:collapse;font-size:12px;}
+  .ai-table th{background:var(--gold-bg);color:#5E4415;text-align:left;padding:5px 7px;font-size:10.5px;text-transform:uppercase;letter-spacing:.2px;border:1px solid var(--border);}
+  .ai-table td{padding:5px 7px;border:1px solid var(--border);vertical-align:top;}
+  .ai-table tr.sev-crit td{background:#FDF1EF;}
+  .ai-table tr.sev-avi td{background:#FBF6EA;}
+  .ai-nota{font-size:11px;color:var(--slate);margin-top:2px;}
+  .ai-badge{display:inline-block;padding:2px 7px;border-radius:10px;font-size:10.5px;font-weight:bold;white-space:nowrap;}
+  .ai-badge.sev-crit{background:#E5443A;color:#fff;}
+  .ai-badge.sev-avi{background:#C9922B;color:#fff;}
+  .ai-badge.sev-ok{background:#3E8E56;color:#fff;}
+  .ai-disclaimer{font-size:10.5px;color:var(--slate);margin-top:.5rem;font-style:italic;}
+</style>
+<style>
+  .cc-demo-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#0F5257;color:#fff;
+    padding:8px 18px;font:13px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;border-bottom:3px solid #D9A441;position:relative;z-index:20}
+  .cc-demo-bar a.cc-brand{color:#fff;font-weight:700;text-decoration:none;letter-spacing:.03em;text-transform:uppercase;font-size:12px;
+    border-left:3px solid #D9A441;padding-left:8px}
+  .cc-demo-bar a.cc-brand:hover{text-decoration:underline}
+  .cc-demo-bar .cc-txt{flex:1;min-width:220px;opacity:.92}
+  .cc-demo-bar button{font:inherit;font-weight:700;background:#D9A441;color:#1E2A2B;border:none;border-radius:6px;padding:7px 14px;cursor:pointer}
+  .cc-demo-bar button:hover{background:#E6B65C}
+  @media print{.cc-demo-bar{display:none!important}}
+</style>
+<script src="../../datos/institucion.js"></script>
+<script>/* si el archivo se abre suelto, sin la carpeta datos/ */
+window.DEMO_INSTITUCION = window.DEMO_INSTITUCION || {"catalogo": {"nombre": "Compras en Claro"}, "institucion": {"nombre": "Instituto Nacional de Servicios Públicos Integrados", "siglas": "INSEPI", "direccion": "Av. Los Próceres Imaginarios núm. 100, Santo Domingo", "telefono": "809-000-0000", "correoCompras": "compras@insepi.demo", "web": "www.insepi.demo", "unidadCompras": "Departamento de Compras y Contrataciones"}};</script>
+</head>
+<body>
+<div class="cc-demo-bar" role="note"><a class="cc-brand" href="../../" title="Volver al catálogo">← Compras en Claro</a><span class="cc-txt">Demostración con datos ficticios del <b>INSEPI</b>. El ejemplo trae un proceso de compra menor con tres oferentes y cuatro ítems; la IA es opcional y usa tu propia clave.</span><button type="button" id="cc-ejemplo">Cargar ejemplo</button></div>
+<div class="topbar">
+  <img id="logo-top" src="" alt="Logo del INSEPI (institución ficticia)">
+  <div class="titles">
+    <h1>Análisis de Ofertas de Proveedores</h1>
+    <p>Valida credenciales, compara precios por ítem con cumplimiento técnico, y genera el reporte · exporta a Excel (.xlsx)</p>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <div class="panel ai-config">
+    <h2>Verificación y precarga con IA <span class="hint">Lee el PDF de cada proveedor · precarga y contrasta lo capturado · usa Google Gemini</span></h2>
+    <div class="panel-body">
+      <div class="grid2">
+        <div class="field" style="margin-bottom:0;">
+          <label>Clave de API de Google Gemini</label>
+          <input type="password" id="gemini-key" placeholder="Pega tu API key aquí (se guarda solo en este navegador)" autocomplete="off">
+          <div style="font-size:11px;color:var(--slate);margin-top:3px;">
+            Se guarda localmente. <a href="#" id="gemini-key-clear" style="color:var(--navy);">borrar clave</a>
+            &middot; <span id="gemini-key-status">sin configurar</span>
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label>Modelo</label>
+          <select id="gemini-model">
+            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (500/día · recomendado)</option>
+            <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite (500/día)</option>
+            <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (20/día)</option>
+            <option value="gemini-3.6-flash">gemini-3.6-flash (20/día · más preciso)</option>
+            <option value="gemini-2.5-flash">gemini-2.5-flash (20/día)</option>
+          </select>
+          <div style="font-size:11px;color:var(--slate);margin-top:3px;">
+            Usa los botones <strong>"Extraer del PDF"</strong> y <strong>"Verificar contra soporte"</strong> en cada proveedor. Las credenciales cumple/no cumple quedan como sugerencia para que las confirmes.
+          </div>
+        </div>
+      </div>
+
+      <div class="et-global" style="margin-top:1rem;border-top:1px solid var(--line, #d9dee5);padding-top:.9rem;">
+        <h3 style="margin:0 0 .3rem;font-size:14px;color:var(--navy);">Evaluación técnica del proceso (todos los oferentes)</h3>
+        <p style="font-size:12px;color:var(--slate);margin:0 0 .6rem;">
+          Sube <strong>un solo PDF</strong> con la matriz de evaluación técnica que evalúa a todos los oferentes a la vez (Cumple / No cumple / No oferta por ítem). Puedes añadir también la(s) oferta(s) de los proveedores como apoyo. La IA lee la matriz, ubica la columna de cada oferente por su nombre y <strong>aplica directo</strong> el cumple técnico por ítem.
+        </p>
+        <div class="et-actions" style="display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;">
+          <button type="button" class="btn secondary small" id="et-add">+ Añadir PDF (matriz y/u ofertas)</button>
+          <input type="file" accept="application/pdf,.pdf" id="et-file" multiple style="display:none;">
+          <button type="button" class="btn gold small" id="et-run">Leer y aplicar cumple técnico</button>
+        </div>
+        <div class="et-tag" id="et-tag" style="font-size:11px;color:var(--slate);margin-top:.4rem;"></div>
+        <div class="et-result" id="et-result" style="margin-top:.5rem;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Datos del proceso</h2>
+    <div class="panel-body">
+      <div class="grid3">
+        <div class="field">
+          <label for="p-expediente">No. Expediente</label>
+          <input type="text" id="p-expediente" placeholder="INSEPI-DAF-CM-2026-0003">
+        </div>
+        <div class="field">
+          <label for="p-fecha">Fecha</label>
+          <input type="date" id="p-fecha">
+        </div>
+        <div class="field">
+          <label for="p-nrd">NRD</label>
+          <input type="text" id="p-nrd" placeholder="2026-0000123">
+        </div>
+      </div>
+      <div class="grid3">
+        <div class="field">
+          <label for="p-formno">Form. No.</label>
+          <input type="text" id="p-formno" placeholder="DCC-01 D/F 20/01/2026">
+        </div>
+        <div class="field">
+          <label for="p-empresasinvitadas">Empresas invitadas</label>
+          <input type="text" id="p-empresasinvitadas" placeholder="SEIS (06)">
+        </div>
+        <div class="field">
+          <label for="p-fechapublicacion">Fecha de publicación página web</label>
+          <input type="date" id="p-fechapublicacion">
+        </div>
+      </div>
+      <div class="field">
+        <label for="p-objeto">Objeto de la compra (título del proceso)</label>
+        <textarea id="p-objeto" placeholder="ADQUISICIÓN DE MATERIALES ELÉCTRICOS PARA LA SEDE CENTRAL..."></textarea>
+      </div>
+      <div class="field">
+        <label for="p-area">Área solicitante de compra</label>
+        <input type="text" id="p-area" placeholder="Dirección Administrativa y Financiera...">
+      </div>
+      <div class="grid3">
+        <div class="field">
+          <label for="p-fecharegistro">Fecha registro de participantes</label>
+          <input type="date" id="p-fecharegistro">
+        </div>
+        <div class="field">
+          <label for="p-horaregistro">Hora del registro</label>
+          <input type="text" id="p-horaregistro" placeholder="03:00 P.M.">
+        </div>
+        <div class="field">
+          <label for="p-disponibilidad">Disponibilidad (RD$)</label>
+          <input type="number" step="0.01" id="p-disponibilidad" placeholder="1834520.18">
+        </div>
+      </div>
+      <div class="grid3">
+        <div class="field">
+          <label for="p-itbispct">ITBIS (%)</label>
+          <input type="number" min="0" max="100" step="0.01" id="p-itbispct" value="18" placeholder="18">
+        </div>
+        <div class="field">
+          <label for="p-fechareporte">Fecha del reporte de lugares</label>
+          <input type="date" id="p-fechareporte">
+        </div>
+      </div>
+      <div class="grid3">
+        <div class="field">
+          <label for="p-completivo">Completivo</label>
+          <input type="text" id="p-completivo" placeholder="N/A">
+        </div>
+        <div class="field">
+          <label for="p-adjudicadopor">Adjudicado por — Firma 1</label>
+          <input type="text" id="p-adjudicadopor" placeholder="Nombre, cargo">
+        </div>
+        <div class="field">
+          <label for="p-adjudicadopor2">Adjudicado por — Firma 2</label>
+          <input type="text" id="p-adjudicadopor2" placeholder="Nombre, cargo">
+        </div>
+      </div>
+      <div class="grid3">
+        <div class="field">
+          <label for="p-tiempoentrega">Tiempo de entrega</label>
+          <input type="text" id="p-tiempoentrega" placeholder="10 días hábiles">
+        </div>
+        <div class="field">
+          <label for="p-formapago">Forma de pago (general)</label>
+          <input type="text" id="p-formapago" placeholder="Crédito a 30 días">
+        </div>
+        <div class="field">
+          <label for="p-adjudicacion">Adjudicación</label>
+          <select id="p-adjudicacion">
+            <option value="POR ÍTEM">Por ítem</option>
+            <option value="GLOBAL">Global (un solo ganador)</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label for="p-realizadopor">Realizado por</label>
+          <input type="text" id="p-realizadopor" placeholder="Nombre, cargo">
+        </div>
+        <div class="field">
+          <label for="p-revisadopor">Revisado por</label>
+          <input type="text" id="p-revisadopor" placeholder="Nombre, cargo">
+        </div>
+      </div>
+      <div class="field">
+        <label for="p-observacionesgenerales">Observaciones generales</label>
+        <textarea id="p-observacionesgenerales" placeholder="Notas adicionales sobre el proceso..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Proveedores <span class="hint">validación de credenciales y condiciones por proveedor</span></h2>
+    <div class="panel-body" id="proveedores-container"></div>
+    <div class="panel-body" style="padding-top:0;">
+      <button type="button" class="btn secondary" id="btn-add-prov">+ Agregar proveedor</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Ítems (detalle de artículos)</h2>
+    <div class="import-row">
+      <button type="button" class="btn secondary small" id="btn-import-items">Importar ítems desde Solicitud (JSON)</button>
+      <input type="file" id="file-import-items" accept="application/json,.json" style="display:none;">
+      <p>Sube el archivo .json exportado desde el Generador de Solicitud de Compra para traer los artículos sin volver a digitarlos.</p>
+    </div>
+    <div class="panel-body" id="items-container"></div>
+    <div class="panel-body" style="padding-top:0;">
+      <button type="button" class="btn secondary" id="btn-add-item">+ Agregar ítem</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Vista previa del reporte</h2>
+    <div class="tabs" id="report-tabs"></div>
+    <div id="report-panels"></div>
+  </div>
+
+  <div class="total-bar">
+    <div>
+      <div class="lbl">Total adjudicado estimado</div>
+      <div class="amt" id="total-adjudicado">RD$ 0.00</div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button type="button" class="btn secondary" id="btn-guardar">Guardar borrador (.json)</button>
+      <button type="button" class="btn secondary" id="btn-cargar">Cargar borrador</button>
+      <input type="file" id="file-borrador" accept="application/json,.json" style="display:none;">
+      <button type="button" class="btn secondary" id="btn-limpiar" style="border-color:#C0392B;color:#C0392B;">Limpiar todo</button>
+      <button type="button" class="btn gold" id="btn-download">Descargar Excel (.xlsx)</button>
+    </div>
+  </div>
+
+</div>
+
+<p class="footer-note">Mientras trabajas, el borrador se autoguarda en este navegador y se restaura al volver a abrir la página. Para continuar en otro equipo o conservar una copia, usa «Guardar borrador (.json)» y luego «Cargar borrador».</p>
+
+<script id="logo-data" type="text/plain">iVBORw0KGgoAAAANSUhEUgAAAcgAAABuCAYAAACjk4OtAAAXtElEQVR42u2debQUxb3HP1eQuGDouOGajluirxsliRoRYxQ15mk0L7RLB55RA4nG5cQluAUUCAoqwUSUF6OCCS6jz3EBF+KKGypuGLqFPIzSaFARYYyA4sJ9f1TNyTDMfmcu9975fs6Zc8/trq6q/lV1fetXXV3V0traihBCCCHWZgOZQAghhJBACiGEEBJIIYQQQgIphBBCSCCFEEIICaQQQgghgRRCCCE6At3rGZkThPqoMo9MOtUiKwghROejpa0LBUgUJZZCCCGBlDBKKIUQokmo6R2kxLFtyH5CCNHFPEg17PImhRBCHqTEUd6kEEJIIIUQQghRtUDKy5EXKYQQEkg13hJJIYQQGmIVQgghqhZIeTXyIoUQQgIphBBCCAmkEEIIUZNAarhv/SC7CyFEx6C7TCC6SMdid+CHwLeBPsDmQC+gB/AxsApYArwNLAJeAyLgb5l0aqksKISQQDafcKwANi0R5MeZdOqeNlwPMD6TTg2rMD8OsLxEkOcz6dR+VdzfAGA00L9EsM3sr7cVz/w4/g48BUzIpFPz6mDTWjkhk07d3IB0VwIfAstsp+BF4JFMOvVqe9YlITobegcp6sEZThDu0M7C380JwknAI2XEsRK+AQy13mdXZFNgO8AHQmA8MMcJwtlOEB6v6iuEBFI0jo2AS9pRHFuAKcAvAS32Xjv7ACknCKc5QbiVzCGEBFI0hpOdIPxGO6X1C+AEmbxuHAU87AThV2QKISSQov50A8a0g/e4Ceado6gvewG3ywxCSCBFYwicINy7wWkcDmxd4vxnwJ+AIwAX2AQzGc2x/x+EGZr9I2Ymqz6r+TeHOUH4I5lBCINmsYp60gKMBQ5rsEAWYw3wg0w69ViBcx/a3yLgiRyPdCvgaOAY4NM65XF9zeZcJ13rce8CDASGUX4W7DnAvarKQkggRf051AnCQzLp1KMNin/nEudmFRHHomTSqfeBG+2vy5FJp1YBc4G5ThCmgacx34cWY38nCJ1MOpVRVRbNjoZYRSMY28C4S822/FimLymWEXB5BZ3mb8laQnQAD/IX/3k4Vww9ueC5JZkP+fqQU2q6FmDFxx/T97RfsfRf/yqbj3nXT2LbzTcveM796RA+XLlStaVy9nGCMMikU+kGxP1FiXP9nCDcNZNOva4iKMr9wGVlwvSWmYTo4h5kz403ZtixA1XKjWMx8EaRc2OcIOzWgDSXlCpy4EknCE93gnBLFU9B3q8gjD73EIImGGI9+fuH8rXeW6ukG8NnwMVFzu0OnNSANGeXOb8tcA3wnhOErzpBeJ0ThEOcINyzQYLd2ajkYVguMwnRBJN0enTvzvBBxzP0qokq7cZwK2Z25F4Fzl3iBOEtmXTqkzqmdzeVrdqzAbCn/f3CHlvlBOEszCzW+zPp1CsNssndThBWe83lmXTqgnYorx9WEOY9VWshmmSSTtB/f/bc6Wsq7QaQSadagYuKnN4ROK3O6b0KTKvx8k2AQ4HfAi87QfiaE4RnOkHYoxnKyglC33ZmSvE58LJqthBNIpAtLS2MOmGwSrtxIvkAZjeMQlzkBOGX65zkz4G36hDPHsDVwAInCA/soqK4sROEvhOElwDPUvoTD4Bn9ImHEE0kkAAH79WH7/XxVeKNo9jw4BbAr+ssyEuA7wKv1inKrwKPOkEYdvIyuNsJwtbcH2YfzLnASMwkpnJcpaosRJMJJMCoEwbR0qLNHxrkRc4Cphc5fbYThFvXOb0E+A5myHBZHaLsDkxxgtBr4mJ8JJNOaRUdIbq6QK5pXXeJzb677MzA/v1U6o3jIsxyb/n0BIY3QJRXZ9Kp8cD2wGAr0B+1IcqNgFFNWnYRoL0hhcjrNXdJ7npmFkd9Z1++tOGGax0f/pPjmfbs83z2xRcq/foLVuQE4S0U3orqFCcIJwCZBqT7CWY27a1OEHbHbHzcH9gf6IfZLLhSfuQE4WaZdKotQru+1mKtlQeBkzLp1DLVYiGawIN8+/0PuHHGw+sc32mb3pz0/UNU8o3jYgov+t2DdtimKpNOfZ5Jp57PpFMTMunUMZl0anvMYt1nAM9X2Gncv0nK6hVgcCadOsK+1xVCNINAAoxP382/Vq1a5/h5xx7DphttpNJvjEAtBK4rcnow4K+HPL2RSaeuzaRT+wGnV3DJDl2sWFYB72C297oDOA/4Ziad+lYmnbpVtVaI4r3lLsuyjz7iD/dMY8SgtScnbtXry5x59A8Zd8edqgGNYQxwMuvOmtyA8uuANlosJzlBGAADSgTr1Unt3tmGdoWQB7k+mXTfg7y7bN2Vs844+ki26vVl1YDGiNASYEKR09/tAFks9yH8hypFIUSXF8iPV68u6CmahcwD1YDGMR5YWu9InSC82AnCK5wgdNsQzY5lzi9V8QkhmuI7yKmPPs6CxYvXOa6FzBvqRX5EY4ZTN8d8+/gPJwjvdYJwsBOEFQ+JOkE4ACi3xctclaAQonsz3OQXa9Yw+pYUU4eds9bxDbt1Y8SgkCFXXa2a0BgmAWdhVqqpN92Ao+3vUycInwReAF4C5mEWD1gOtGJW89kTOBY4sUy9fz2TTr2hohNCdG+WG53+3Gxe+L8F7PP13dY6PrB/P66+d7pqQmO8yNVOEI4EJjc4qR6YRcgPrUNcf65DHLXs5gEQZ9IprYcoRAehqZaau2TqujPaW1paGPnfg1QTGsdfMJ8XdAbeofjkIiGEBLLrMuu1eTz08rpbAB68Vx96f0WbqDfIi/yCBiwz1wBWAkEmnVqlUhNCNJ1AAoy8+baC67RuoEXMGymSd1PZKjaVsAj4rM5ZfAs4MpNOPavSEkI0rUC+lizijieeUsm3PxfUSWwnAL0xCxHci5mIUytLgMuB/8ikU0+oiIQQuXRvxpsec9sd/Lh/v3UWMhcN9SJnOkH4V+DwOsS1HLgJuMkJwhbAwyxKvgewK7Az5nOQnsAmwGrMLh8ZYAEwB5gFPJxJpz5X6QghJJCWt5cu5YYZD3H6UUc2gzD1XJ/X58X1gwbcXytmq6aos9i0s6XbUdIXor3ZoFlvfPydhRcyF0IIIZpaIJevWMHv756mGiCEEEICmc+k+x4ouJC5EEII0dQC+cmnnzJWW14JIYQoQEtrgW8CAZwgbJV51g+ZdEofZQohhDxIIYQQQgIphBBCSCCFEEIICaQQQgghgRRCCCEkkEIIIYQEUgghhBASSCGEEKIg3WWCrovr+eOAM5I46tlO6f0R8JM4OqCD2uJ84OEkjr6fd+4ewEni6KCuZI9a03c9vy/wCrBHEkfz25D+RsA5wGDAxezd+TzwhySOnuqodujI9VjIgxQdX3hvcD1/Zr3C1fvaEqwBDnM9/2CVYrswGTgLGAZsA3wb+AvwW9fzvyTzCHmQomlI4ujUDp7F94FXgbHAfrJHwwmACUkcPWD/XwFMs78OWy9VbkIC2Zye383AdsDTQAhsj9lo+MwkjmbnhNsPGAd8E/gEmAmcn8TRQjv8NMSGy67Xe2kSR8Nzh6bKhJsBvJvE0Uk5ae4NvADsBvy6xLUt1is5DTNs9z6QAn6TxNEnFZjhIuBF1/N/lMTRvUXsNBK4xP77CfAPYGISR9flhTsOOBfoAywFpgKjkzhabc+vNVRXSd4rKaNK81dhnWixcZ0CbA78DZhSINxxwHmAb4XuDuDcJI4+LhH9P4EDXM93kjjKlMlHyfhz7PIccBLQG/gNMBrYPomj93Pi6osZIv5eEkdPFhoyLVV2RcJXUnZFnxu1PhLItZg9cElTGnTfu7bu6Fk8GIiBA4HPgElA2vX8nZM4+sz1/G7AfbbBGAi0AgOsYI1I4uhU1/O7A7uWemdXabgarj0TuBT4GXA/ZtjuVsDJimqZuF9yPT8NjHE9f3oSR2sKhBkJjLSN3qbAIcDNrucvT+LoDnv8VGCibdSPts/Sida+M4okX2neS5ZRJfmrgnOAs4ETgMdtmrfkidcQ4AbbuTjcitNtNl8nl4j7VFuP3nE9f7btAE1P4uiJGuM/2HYG9k7iaLHr+RsDF9i8T8gJNwR4PYmjJ4uIcd3LrtxzI6mRQIrOwULgV1lhcD3/MmAOsCswD+gFbAE8kMTRMntN2v46AhcD1yZxlLL/z3Q9/yJgsuv5I5M4equCOIZbr2wQcHMZQV0JTHM9f6oNf4fr+RtYz+W6JI6uygl+WZ3yXq6MSuavSnteiBkGzQ573u96/hVWDLKe0xjgriSOxtowH1iRedr1/NFJHL1ZxHYPuZ6/E3AQsL/9e67r+fcBA22HrJr43wVOS+LoMxv/x67np6yITrD57WHtML6IODak7ICVHfy5ERJIUQEL8rymD+zfLWyjs8z1/Jusx3In8CTwSBJHb6/vjLuev63N5zN5p54GWgAPKCuQSRzNdz3/L8Ao1/NvL5DOjrbRHoCZXJJ9TuZkgwBbAY81KO8ly6iC/FWbp+fyTs3KDWbTuC9/kAj4AugLvFnC1quAB+wP1/MH205J1ourJv75WXHMYTJwiuv5+yRx9ALwX7aT9+dit92IskviaEZHfW5E7WgWa/OxpgIBOdkOtc0DjgVet73kjlIX8/cqrWX/zJHADsDPC5y7xzbaR2A+/2ixHsqGeenVsmdqJXkvV0bl8lcpLVWUy2TX81uzP+Bzm94O1SSYxNEtwBJg3xriX10gvtl2NOBn9tDPgBlJHC0uc891L7v19NwICaRob5I4mpPE0ZVJHB2JeU813A5fgXkv1q2CaIqFW4aZEJLL7uWuTeLoHetN9c8L2882XnEV97cI+CNmuHWTHG9hU+BbwDVJHM21Q5hghgizLMRM0hhQRXp1yXuF+as0T4ttnvJn9Ba616FJHLUU+E0skdfRBY5tbD28j9oafw5TgND1/F2Bw4AbS4RtaNmVeW5EJ0NDrCK/AeuDmfhwDWZGY0/gACBJ4uhTG+wNYKDr+duV6KmXCvc4MNH1/EOAZ4G9gd9WeO1oYKzr+S8CD2JmDF4GTKnw/WMu2UkXhwBP2QZupev5CXCi6/nPWS9hmBWR2IZZ43r+CHsPCzATSnpgJnq8lMTRX4uk1+a8V5K/KhkHjHA9/2XMrMsDbXzk3OuFwDjX8zOYock1wF6YyT1nJHH0zyJxn2dnJ18CzMUMb15mO+ZT6hB/lqn2Pm63QnZfCfs1pOwqfG6EPEjRyYltAzMeeM82bBtjhvOyXI95RxTbIbExReIqFm4ycLVt2BYDo2wDV8m1E63Xd6ltDG+zDePpNXhQS4DfF3gOAsznFYuA+bZhn5x37XXAT23D+hbm/dQmwBMlkqxX3svmrwomAH/AzCJdasviN3n3eiMw1ArW25h3gqOAm8qI1/6YTz1uwayi84gdFTjAvi9sa/zZ698HplvPemqB95S0Q9lV8tyITkZLa2vhoXgnCFvbErE+86idTDrVoqophBDyIIUQQogOR8PeQXaCD+aFEEIIeZBCCCGEBFIIIYSQQAohhBASSCGEEKJd0EIBYi1cz/9fYDPgiEI7XQghhARSdAWxGwecn3PoXcyWQxcmcRQXCD8I87H13rniaPfi2zKJox+USS9//8N19tVbj3Y4I4mjnk1Q5n0xeyHukcTRfOWxzXkdjtkDclvMggozgbuBzZI4WtHGuKt6PjrK89RMaIi167Myu64l8F3MGqiPuZ6/ed7Dtx1wBWYbouUyG7ief4Pr+TNliaYt/76YJRCPAzZI4ugs1SN5kIBZzaWtq+mI6mnkKjpJHL3uev5Z1os8Grgp59xiqtyZoYL0TlWJik7M7sAXSRw9nVOn76G23WPa/HzoeepAAim6LK/bv1+1vdsZwLtJHJ2U0+Pd24robkkcZcN/yfX8y/n3OqAvA6cncTSnRM95nSEh1/OPA84F+mDW/pwKjE7iaLXdPPcszJCWi9l1IQX8JomjT3Li2A+zdus3gU8ww17nJ3G0sIpe/c3Adpg9/UJ7TxFwZhJHs23eh9iw2Y7ipUkcDc+5j/MAH1iB2aj43CSOPrbnsxvzDgW+glnAegpwLTlDizn5eA44CeiNWaj7GMwi39h7/Acw0a4jmr2HFhvmFDsykE0j/17L2rUeNi1i50rzWNKeObbaAXgVs8bpDja+U4E9MGvI7oLZsePcJI7ur/T+C+QnBRyfV/65rDXEWqxeY4ZlC9ajGp6P/FcYI8vVEdE2NMTafOxi/y6q8rqDgJ0wuz3sglnk+WHX83tV0Vieilm4OmXj6ofZif1gG+RMzGLQIzAb1A4GfmJFJRtHN8yi0K/YOHa3jemQGmxxsBWvA22HYSFmw9sNbW/9RuCJnK2XsuI4BLNQddoK64GYrZAm5cQ9DDjDCuSWmB3px5TIx1aYd7/dkjiKkjgamTM0viVwEXClbUCznINZ4PsUG2YkZoeJfEratc42zadsHiu0Z5bvYTZS7gfsZr25R62tj7VpTAdSrudvUWm9KuCthcAJ1oNsySmLH1dTr0vVoxqej/w8VlJHRKM8SA2zti+NXqTc9fxdgKtsD3p6lZd/BAxJ4ugjG9dQzM4LP8fsYFAu7axHdV0SR1flnMptLC8Grk3iKGX/n+l6/kWYzXRH2i2hetlG7oEkjpbZcGn7q5aFwK+yE5Jcz78MmAPsitn0tphHNAa4K4mjsfbwB7Zxe9r1/NFJHL1pvaHfJXGU3XrpQeuBjysQ7bvAacV2obB7Pk5zPX8qMMiKF8CFwIQkjqbZ/+93Pf8KKwZUalfbCFdlU1v+11N+ok3JPFZhzyxvWu+w1V5/PfAna7/X7LErgF8D3wYeqrBe1fpMVVKvGx5PiToiNMQqSrBpztDOe3bo9JAkjj6oMp44K472gVzhen5kh4IqagOsl/RYkQZiW9tIP5N36mnrJXjAW0kcLXM9/ybr6d0JPAk8ksTR2zXYZkHepyxZm2xR5j62Yd09B2dbz6av6/mr7XDi7LwwzxWJc36+OLqev6MVjgE2veyzOifPXvlxzqrWrkkczaijTQulXSqPZe1pRTG3zHI77dkJZX8vcGzzSutVW26zVL1uZDzl6ohoO2WHWLX1Uqf3HlfmDO1sk8TRUUkczW1rvaiB7P2VG5FoLXJdbm/5ZDsMN88Oq71uPaFqWdOGZ2ay3aey1XZAPgc2ZO2JTmXvxbK6wLF7bKN3BODYYbQJNo1ScdVk12ptmsTRDbZOza+gzOtlz1L1p831qsH1uhHxlKsjotECKZHs1OJYCcust5PL7gXCea7nb5bTe+2JmVARVZjOQszQ7oAiDe471oPrn3eqn2004rzwc5I4ujKJoyMx77mGu57fo862+QyzwW+h+xia+24q5zfRzgheDuybd+13KvQMNsV8j3pNEkdz7fAZmA2Is/e/2Nprv7zL96/VrvW2aYV5LGvPthRgtfWqBkrW6xL1qJZ4qqojou1oiFU8Dkx0Pf8Q4Flgb8y3X/lsBtzoev7ZtmH5ne3lX19hQ7XG9fwRNq0FmB3Ze2B2dX8piaO/Yt7BjHU9/0XgQcyMysuAKdn3RK7n9wEuAK7BzGDsCRwAJEkcfVpn27wBDHQ9fzvb2Gfv40JgnOv5GcyQ2BrMzNOzMQsS/BO4HDjf9fyXMUOW/THvJSux1UrX8xPgRNfzn7PexTArNLkN+jhghE1jpvUAhxWIsqRdG2zTknmswp5toWy9aoMAV1Kv16lHNcZTSx0RjfYg5UV2We8RYDJwNWY6+WJgFIUnkszEvAt60j7wLnB4EkeZKhqT64Cf2of+Lcx7oU2AJ2yQicBwzASOD2wjcTtwek40MeZ91XjMO9W5wMZ2mKneXI95Fxbbob8x9j5uxMxOPRszUelNa7ebchrzK4H/wXzS8IG9p+yEi9UVpJ39nGYRMN/ae3JemAmYzwhuwHwSMArzqUM+5ezaSJuWzWOF9mwLldSrtohkuXpdsB7VEE8tdUS0gZbW1uqHzjWztUsIo2hnXM//pRWMXg3wdoUQHUEgJZISR1FWDH3Mh+aTred0IOZ7uLuSODpNFhKi41PzO8hsIy+hlDCKgswDVgEzgB2BBPOO7wqZRogu7kHKq5QoCiGEBFIIIYRoMrQWqxBCCCGBFEIIISSQQgghhARSCCGEkEAKIYQQEkghhBCi/fl/vrLaWNsoZAsAAAAASUVORK5CYII=</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<script>
+(function(){
+  'use strict';
+
+  // ============================================================
+  //  CLAVE DE API DE GOOGLE GEMINI
+  //  Versión demo pública: la clave NUNCA va dentro de este archivo.
+  //  Cada persona la pega en pantalla y queda guardada solo en su navegador
+  //  (localStorage); el botón «borrar clave» la quita.
+  // ============================================================
+  var CLAVE_API_FIJA = "";   // dejar siempre vacío en la demo
+
+  var LOGO_B64 = document.getElementById('logo-data').textContent.trim();
+  document.getElementById('logo-top').src = "data:image/png;base64," + LOGO_B64;
+
+  // ---------- state ----------
+  var state = {
+    proceso: {
+      expediente:'', fecha:'', nrd:'', formNo:'', area:'', empresasInvitadas:'', fechaPublicacion:'',
+      objeto:'', fechaRegistro:'', horaRegistro:'', disponibilidad:'', completivo:'N/A',
+      itbisPct:'18', fechaReporte:'',
+      adjudicadoPor:'', adjudicadoPor2:'',
+      realizadoPor:'', revisadoPor:'', tiempoEntrega:'', formaPago:'', adjudicacion:'POR ÍTEM', observacionesGenerales:''
+    },
+    proveedores: [],
+    items: [],
+    pdfSoporte: {},
+    pdfEvalTecnica: []
+  };
+  var activeTab = 'analisis';
+  var REPORT_TABS = [
+    {id:'registro', label:'1. Registro Participantes'},
+    {id:'analisis', label:'2. Análisis Precios'},
+    {id:'ficha',    label:'3. Ficha Adjudicación'},
+    {id:'lugares',  label:'4. Reporte lugares ocupados'}
+  ];
+
+  // ---------- utilidades genéricas ----------
+  function uid(){ return 'id' + Math.random().toString(36).slice(2,10); }
+  function round2(n){ return Math.round((Number(n)||0)*100)/100; }
+  function fmtMoney(n){ n = Number(n)||0; return 'RD$ ' + n.toLocaleString('es-DO',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+  function fmtNum(n){ n = Number(n)||0; return n.toLocaleString('es-DO',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+  function escapeHtml(str){
+    return String(str==null?'':str).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function fmtFechaDisplay(iso){
+    if(!iso) return '';
+    var parts = iso.split('-');
+    if(parts.length!==3) return iso;
+    return parts[2] + '/' + parts[1] + '/' + parts[0];
+  }
+  function showStatus(msg, ok){
+    var el = document.createElement('div');
+    el.className = 'status-toast' + (ok?'':' err');
+    el.textContent = msg;
+    document.body.appendChild(el);
+    setTimeout(function(){ el.style.opacity='0'; setTimeout(function(){ el.remove(); }, 300); }, 2600);
+  }
+  function compressRanges(nums){
+    if(!nums.length) return [];
+    nums = nums.slice().sort(function(a,b){return a-b;});
+    var groups = []; var start = nums[0]; var prev = nums[0];
+    for(var i=1;i<nums.length;i++){
+      if(nums[i] === prev+1){ prev = nums[i]; continue; }
+      groups.push([start,prev]); start = nums[i]; prev = nums[i];
+    }
+    groups.push([start,prev]);
+    var out = [];
+    groups.forEach(function(g){
+      var len = g[1]-g[0]+1;
+      if(len >= 3){ out.push(g[0]+' al '+g[1]); }
+      else { for(var n=g[0]; n<=g[1]; n++){ out.push(String(n)); } }
+    });
+    return out;
+  }
+  function joinSpanish(parts){
+    if(!parts.length) return '';
+    if(parts.length===1) return parts[0];
+    return parts.slice(0,-1).join(', ') + ' y ' + parts[parts.length-1];
+  }
+
+  // ---------- modelo de datos ----------
+  function nuevoProveedor(){
+    return {
+      id: uid(), nombre:'', condicionesPago:'',
+      rnc:'', representante:'', cargoRepresentante:'REPRESENTANTE', modalidad:'DIGITAL',
+      credenciales: { rpe:'cumple', dgii:'cumple', tss:'cumple', declaracionJurada:'cumple', cartaCompromiso:'cumple', mipymes:'no_aplica' },
+      obsCredenciales:'', comentario:'', comentarioManual:false
+    };
+  }
+  function nuevaOferta(){ return { estado:'no_oferto', precioUnitario:0, cumpleTecnico:'si', observacion:'' }; }
+  function nuevoItem(){
+    var item = { id:uid(), descripcion:'', unidad:'Unidad', cantidad:1, exentoItbis:false, empateDecision:'', empateGrupo:'', ofertas:{} };
+    state.proveedores.forEach(function(p){ item.ofertas[p.id] = nuevaOferta(); });
+    return item;
+  }
+  function syncItemOfertas(item){
+    state.proveedores.forEach(function(p){ if(!item.ofertas[p.id]) item.ofertas[p.id] = nuevaOferta(); });
+    Object.keys(item.ofertas).forEach(function(pid){
+      if(!state.proveedores.some(function(p){return p.id===pid;})) delete item.ofertas[pid];
+    });
+  }
+
+  // ---------- cálculos ----------
+  function precioTotalOferta(of, cantidad){
+    if(of.estado !== 'oferto') return null;
+    var t = (Number(of.precioUnitario)||0) * (Number(cantidad)||0);
+    return t;
+  }
+  function credencialesOk(p){
+    var c = p.credenciales;
+    return c.rpe==='cumple' && c.dgii==='cumple' && c.tss==='cumple' && c.declaracionJurada==='cumple' && c.cartaCompromiso==='cumple' && (c.mipymes||'no_aplica')!=='no_cumple';
+  }
+  function rankingItem(item){
+    var list = [];
+    state.proveedores.forEach(function(p){
+      var of = item.ofertas[p.id];
+      if(!of) return;
+      var total = precioTotalOferta(of, item.cantidad);
+      if(total !== null && total > 0){ list.push({ provId:p.id, provNombre:p.nombre||'(sin nombre)', total:total }); }
+    });
+    list.sort(function(a,b){ return a.total - b.total; });
+    return list;
+  }
+  function rankingElegible(item){
+    return rankingItem(item).filter(function(r){
+      var p = state.proveedores.filter(function(x){return x.id===r.provId;})[0];
+      var of = item.ofertas[r.provId];
+      return p && credencialesOk(p) && of && of.cumpleTecnico === 'si';
+    });
+  }
+  function ganadorItem(item){ var r = rankingElegible(item); return r.length ? r[0] : null; }
+  function ganadoresItem(item){
+    var r = rankingElegible(item);
+    if(!r.length) return [];
+    var min = r[0].total;
+    return r.filter(function(x){ return Math.abs(x.total - min) < 0.005; });
+  }
+
+  // ---------- modo de adjudicación ----------
+  function esModoGlobal(){ return (state.proceso.adjudicacion||'').toUpperCase().indexOf('GLOBAL') >= 0; }
+
+  // Para GLOBAL: un proveedor es elegible si cumple credenciales, ofertó en TODOS los ítems y cumple técnico en todos.
+  function proveedoresElegiblesGlobal(){
+    if(!state.items.length) return [];
+    return state.proveedores.filter(function(p){
+      if(!credencialesOk(p)) return false;
+      return state.items.every(function(item){
+        var of = item.ofertas[p.id];
+        return of && of.estado==='oferto' && of.cumpleTecnico==='si' && precioTotalOferta(of, item.cantidad)!==null;
+      });
+    }).map(function(p){
+      var total = 0;
+      state.items.forEach(function(item){ var of=item.ofertas[p.id]; total += precioTotalOferta(of, item.cantidad)||0; });
+      return { provId:p.id, provNombre:p.nombre, total:total };
+    }).sort(function(a,b){ return a.total - b.total; });
+  }
+  function ganadorGlobal(){ var r = proveedoresElegiblesGlobal(); return r.length ? r[0] : null; }
+  function ganadoresGlobal(){ // contempla empate de total general
+    var r = proveedoresElegiblesGlobal();
+    if(!r.length) return [];
+    var min = r[0].total;
+    return r.filter(function(x){ return Math.abs(x.total - min) < 0.005; });
+  }
+  function subtotalProveedor(provId){
+    var total = 0;
+    state.items.forEach(function(item){
+      var of = item.ofertas[provId];
+      if(of){ var t = precioTotalOferta(of, item.cantidad); if(t!==null) total += t; }
+    });
+    return total;
+  }
+  function itbisPctNum(){
+    var v = state.proceso.itbisPct;
+    var n = (v===''||v==null) ? 18 : Number(v);
+    return isFinite(n) && n>=0 ? n : 18;
+  }
+  function itbisRate(){ return itbisPctNum()/100; }
+  function factorItbisItem(item){ return item && item.exentoItbis ? 1 : 1 + itbisRate(); }
+  function itbisLabel(){ return 'ITBIS ('+itbisPctNum()+'%)'; }
+  // Partes iguales entre n empatados: la suma nunca puede exceder el 100% del ítem
+  function pctPartesIguales(n){ return Math.round((100/n)*100)/100; }
+  // Estado de la decisión de empate de un ítem:
+  //  dec = null (sin empate) | 'pendiente' (por defecto: decide el usuario) | 'dividir' | 'elegido' (provId)
+  function firmaEmpate(gs){
+    return gs.map(function(g){ return g.provId; }).sort().join('|');
+  }
+  function empateInfo(item){
+    var gs = ganadoresItem(item);
+    if(gs.length < 2) return { n: gs.length, gs: gs, dec: null };
+    var d = item.empateDecision;
+    // si el grupo de empatados cambió desde que se tomó la decisión, ésta queda sin efecto:
+    // el usuario debe volver a decidir (evita adjudicaciones silenciosas con datos ya modificados)
+    if(d && item.empateGrupo && item.empateGrupo !== firmaEmpate(gs)){
+      return { n: gs.length, gs: gs, dec: 'pendiente', invalidada: true };
+    }
+    if(d === 'dividir') return { n: gs.length, gs: gs, dec: 'dividir' };
+    if(d && gs.some(function(g){ return g.provId === d; })) return { n: gs.length, gs: gs, dec: 'elegido', provId: d };
+    return { n: gs.length, gs: gs, dec: 'pendiente' };
+  }
+  // Para el reporte de lugares: si el empate se decidió a favor de un oferente,
+  // ese oferente debe encabezar el ranking (lugar 1)
+  function rankingParaReporte(item, ei){
+    var ranking = rankingElegible(item);
+    if(ei && ei.dec === 'elegido'){
+      ranking = ranking.slice().sort(function(a, b){
+        if(Math.abs(a.total - b.total) > 0.005) return a.total - b.total;
+        return (b.provId === ei.provId ? 1 : 0) - (a.provId === ei.provId ? 1 : 0);
+      });
+    }
+    return ranking;
+  }
+  function descItem(item){ return (item.descripcion||'') + (item.exentoItbis ? ' (EXENTO DE ITBIS)' : ''); }
+  function numeroALetras(n){
+    var u = ['CERO','UNO','DOS','TRES','CUATRO','CINCO','SEIS','SIETE','OCHO','NUEVE','DIEZ','ONCE','DOCE','TRECE','CATORCE','QUINCE','DIECISÉIS','DIECISIETE','DIECIOCHO','DIECINUEVE','VEINTE','VEINTIUNO','VEINTIDÓS','VEINTITRÉS','VEINTICUATRO','VEINTICINCO','VEINTISÉIS','VEINTISIETE','VEINTIOCHO','VEINTINUEVE','TREINTA'];
+    return u[n] || String(n);
+  }
+  function ofertasRecibidasTxt(){
+    var n = state.proveedores.length;
+    return numeroALetras(n) + ' (' + (n<10?'0':'') + n + ')';
+  }
+  function itbisProveedor(provId){
+    var total = 0, rate = itbisRate();
+    state.items.forEach(function(item){
+      if(item.exentoItbis) return;
+      var of = item.ofertas[provId];
+      if(of){ var t = precioTotalOferta(of, item.cantidad); if(t!==null) total += t*rate; }
+    });
+    return total;
+  }
+  function totalProveedor(provId){ return subtotalProveedor(provId) + itbisProveedor(provId); }
+
+  function itemsPorEstadoProveedor(provId, estado){
+    var out = [];
+    state.items.forEach(function(item, idx){
+      var of = item.ofertas[provId];
+      if(of && of.estado === estado) out.push(idx+1);
+    });
+    return out;
+  }
+  function itemsNoCumpleTecnico(provId){
+    var out = [];
+    state.items.forEach(function(item, idx){
+      var of = item.ofertas[provId];
+      if(of && of.estado==='oferto' && of.cumpleTecnico==='no') out.push(idx+1);
+    });
+    return out;
+  }
+  function comentarioSugerido(provId){
+    var noOferto = itemsPorEstadoProveedor(provId, 'no_oferto');
+    var noCumple = itemsNoCumpleTecnico(provId);
+    var frases = [];
+    if(noOferto.length) frases.push('No oferta #: ' + joinSpanish(compressRanges(noOferto)) + '.');
+    if(noCumple.length) frases.push('No cumple ítem(s) #: ' + joinSpanish(compressRanges(noCumple)) + '.');
+    if(!credencialesOk(state.proveedores.filter(function(p){return p.id===provId;})[0] || {credenciales:{}})){
+      frases.push('No cumple con las credenciales requeridas — excluido de toda adjudicación.');
+    }
+    if(!frases.length) return 'Cumple con la totalidad de los ítems.';
+    return frases.join('  ');
+  }
+  function adjudicacionData(){
+    // ===== MODO GLOBAL: un solo ganador para todo el proceso =====
+    if(esModoGlobal()){
+      var elegibles = proveedoresElegiblesGlobal();
+      var gsG = ganadoresGlobal();
+      // total del proceso (con y sin ITBIS) para el/los ganador(es)
+      function totalConItbisDe(pid){
+        var t=0; state.items.forEach(function(item){ var of=item.ofertas[pid]; var st=precioTotalOferta(of,item.cantidad); if(st!==null) t += st*factorItbisItem(item); }); return t;
+      }
+      if(!gsG.length){
+        return { modo:'GLOBAL', rows:[], totalAdjudicado:0, totalAdjudicadoConItbis:0, desiertos:[], empates:[], pendientes:[], sinElegibleGlobal:true, elegiblesGlobal:elegibles };
+      }
+      var todosItems = state.items.map(function(_,i){ return i+1; });
+      var empatesG = [];
+      var ganadores = gsG, share = 1;
+      if(gsG.length > 1){
+        // empate de total general: por defecto pendiente (el usuario decide), reutilizamos empateInfo global simple → dividir en partes iguales sólo si se marca
+        empatesG.push({ item:'GLOBAL', tipo:'global', provs: gsG.map(function(g){return g.provNombre;}) });
+      }
+      var rowsG = ganadores.map(function(g){
+        return { provId:g.provId, provNombre:g.provNombre, items: todosItems.slice(),
+                 monto: g.total*share, montoConItbis: totalConItbisDe(g.provId)*share };
+      });
+      var totG = rowsG.reduce(function(s,r){return s+r.monto;},0);
+      var totGI = rowsG.reduce(function(s,r){return s+r.montoConItbis;},0);
+      return { modo:'GLOBAL', rows:rowsG, totalAdjudicado:totG, totalAdjudicadoConItbis:totGI, desiertos:[], empates:empatesG, pendientes:[], elegiblesGlobal:elegibles };
+    }
+
+    // ===== MODO POR ÍTEM (comportamiento original) =====
+    var porProveedor = {};
+    var desiertos = [];
+    var empates = [];
+    var pendientes = [];
+    state.items.forEach(function(item, idx){
+      var gs = ganadoresItem(item);
+      if(!gs.length){ desiertos.push(idx+1); return; }
+      var factor = factorItbisItem(item);
+      var ganadores = gs, share = 1;
+      if(gs.length > 1){
+        var ei = empateInfo(item);
+        if(ei.dec === 'dividir'){
+          share = 1/gs.length;
+          empates.push({ item: idx+1, tipo:'dividir', provs: gs.map(function(g){return g.provNombre;}), pct: pctPartesIguales(gs.length) });
+        } else if(ei.dec === 'elegido'){
+          ganadores = gs.filter(function(g){ return g.provId === ei.provId; });
+          empates.push({ item: idx+1, tipo:'elegido', provs: gs.map(function(g){return g.provNombre;}), elegido: ganadores[0].provNombre });
+        } else {
+          pendientes.push(idx+1);
+          return; // pendiente: el usuario aún no decide — no se adjudica
+        }
+      }
+      ganadores.forEach(function(g){
+        if(!porProveedor[g.provId]) porProveedor[g.provId] = { items:[], monto:0, montoConItbis:0 };
+        porProveedor[g.provId].items.push(idx+1);
+        porProveedor[g.provId].monto += g.total*share;
+        porProveedor[g.provId].montoConItbis += g.total*share*factor;
+      });
+    });
+    var rows = Object.keys(porProveedor).map(function(pid){
+      var p = state.proveedores.filter(function(x){return x.id===pid;})[0];
+      return { provId:pid, provNombre: p?p.nombre:'(desconocido)', items: porProveedor[pid].items,
+        monto: porProveedor[pid].monto, montoConItbis: porProveedor[pid].montoConItbis };
+    });
+    var totalAdjudicado = rows.reduce(function(s,r){return s+r.monto;},0);
+    var totalAdjudicadoConItbis = rows.reduce(function(s,r){return s+r.montoConItbis;},0);
+    return { modo:'POR ÍTEM', rows:rows, totalAdjudicado:totalAdjudicado, totalAdjudicadoConItbis:totalAdjudicadoConItbis, desiertos:desiertos, empates:empates, pendientes:pendientes };
+  }
+
+  // ---------- render: proveedores ----------
+  function renderProveedores(){
+    var wrap = document.getElementById('proveedores-container');
+    wrap.innerHTML = '';
+    if(!state.proveedores.length){
+      wrap.innerHTML = '<div class="empty-note">Agrega al menos un proveedor para comenzar a comparar ofertas.</div>';
+      return;
+    }
+    state.proveedores.forEach(function(p, idx){ wrap.appendChild(renderProveedorCard(p, idx)); });
+  }
+
+  var CRED_LABELS = { rpe:'RPE', dgii:'DGII (Itbis/Anticipo)', tss:'TSS', declaracionJurada:'Declaración Jurada Simple', cartaCompromiso:'Carta Compromiso', mipymes:'MIPYMES' };
+  function credDisplay(v){ return v==='cumple' ? 'CUMPLE' : (v==='no_aplica' ? 'NO APLICA' : 'NO CUMPLE'); }
+
+  function renderProveedorCard(p, idx){
+    var card = document.createElement('div');
+    card.className = 'prov-card';
+    card.id = 'prov-card-' + p.id;
+    var head = document.createElement('div');
+    head.className = 'prov-head';
+    var okCred = credencialesOk(p);
+    head.innerHTML = '<span class="name">Proveedor ' + (idx+1) + (p.nombre?' — '+escapeHtml(p.nombre):'') +
+      (okCred ? '' : ' <span class="badge warn">Credenciales incompletas</span>') + '</span>';
+    var delBtn = document.createElement('button');
+    delBtn.type='button'; delBtn.className='btn danger'; delBtn.textContent='Eliminar';
+    delBtn.onclick = function(){
+      state.proveedores = state.proveedores.filter(function(x){return x.id!==p.id;});
+      state.items.forEach(function(item){ delete item.ofertas[p.id]; });
+      delete state.pdfSoporte[p.id];
+      renderProveedores(); renderItems();
+    };
+    head.appendChild(delBtn);
+    card.appendChild(head);
+
+    var body = document.createElement('div');
+    body.className = 'prov-body';
+    body.innerHTML =
+      '<div class="grid2">' +
+        '<div class="field" style="margin-bottom:0;"><label>Nombre del proveedor</label>' +
+          '<input type="text" data-field="nombre" value="'+escapeHtml(p.nombre)+'" placeholder="Razón social, S.R.L."></div>' +
+        '<div class="field" style="margin-bottom:0;"><label>Condiciones de pago</label>' +
+          '<input type="text" data-field="condicionesPago" value="'+escapeHtml(p.condicionesPago)+'" placeholder="Crédito a 30 días"></div>' +
+      '</div>' +
+      '<div class="grid2" style="margin-top:.7rem;">' +
+        '<div class="field" style="margin-bottom:0;"><label>RNC / Cédula</label>' +
+          '<input type="text" data-field="rnc" value="'+escapeHtml(p.rnc||'')+'" placeholder="1-01-00000-0"></div>' +
+        '<div class="field" style="margin-bottom:0;"><label>Nombre del representante</label>' +
+          '<input type="text" data-field="representante" value="'+escapeHtml(p.representante||'')+'" placeholder="Para el Registro de Participantes"></div>' +
+      '</div>' +
+      '<div class="grid2" style="margin-top:.7rem;">' +
+        '<div class="field" style="margin-bottom:0;"><label>Cargo del representante</label>' +
+          '<input type="text" data-field="cargoRepresentante" value="'+escapeHtml(p.cargoRepresentante||'REPRESENTANTE')+'"></div>' +
+        '<div class="field" style="margin-bottom:0;"><label>Modalidad recepción oferta</label>' +
+          '<select data-field="modalidad">' +
+            '<option value="DIGITAL"'+((p.modalidad||'DIGITAL')==='DIGITAL'?' selected':'')+'>Digital</option>' +
+            '<option value="FÍSICA"'+(p.modalidad==='FÍSICA'?' selected':'')+'>Física</option>' +
+          '</select></div>' +
+      '</div>' +
+      '<label style="margin-top:.7rem;display:block;">Validación de credenciales</label>' +
+      '<div class="cred-grid"></div>' +
+      '<div class="field" style="margin-top:.6rem;margin-bottom:0;"><label>Observaciones de credenciales</label>' +
+        '<input type="text" data-field="obsCredenciales" value="'+escapeHtml(p.obsCredenciales)+'" placeholder="Opcional"></div>' +
+      '<div class="field" style="margin-top:.6rem;margin-bottom:0;"><label>Comentario (resumen para el informe) <span style="text-transform:none;font-weight:normal;">— se sugiere automáticamente, puedes editarlo</span></label>' +
+        '<textarea data-field="comentario">'+escapeHtml(p.comentario)+'</textarea></div>';
+
+    var credGrid = body.querySelector('.cred-grid');
+    Object.keys(CRED_LABELS).forEach(function(key){
+      if(p.credenciales[key]===undefined) p.credenciales[key] = (key==='mipymes' ? 'no_aplica' : 'cumple');
+      var val = p.credenciales[key];
+      var div = document.createElement('div');
+      div.className = 'cred-item';
+      div.innerHTML =
+        '<label>'+CRED_LABELS[key]+'</label>' +
+        '<select data-cred="'+key+'">' +
+          '<option value="cumple"'+(val==='cumple'?' selected':'')+'>Cumple</option>' +
+          '<option value="no_cumple"'+(val==='no_cumple'?' selected':'')+'>No cumple</option>' +
+          '<option value="no_aplica"'+(val==='no_aplica'?' selected':'')+'>No aplica</option>' +
+        '</select>';
+      credGrid.appendChild(div);
+    });
+    credGrid.querySelectorAll('select[data-cred]').forEach(function(sel){
+      sel.addEventListener('change', function(){
+        p.credenciales[sel.getAttribute('data-cred')] = sel.value;
+        renderProveedores();
+        renderItems();
+      });
+    });
+
+    body.querySelectorAll('input[data-field], textarea[data-field], select[data-field]').forEach(function(el){
+      var f = el.getAttribute('data-field');
+      var evt = (f==='nombre') ? 'blur' : 'input';
+      el.addEventListener(evt, function(){
+        p[f] = el.value;
+        if(f==='comentario') p.comentarioManual = true;
+        if(f==='nombre'){ renderProveedores(); renderItems(); }
+        else { renderReportPanels(); updateTotalBar(); }
+      });
+    });
+
+    // ----- bloque IA: precarga + verificación (soportes acumulados) -----
+    var aiWrap = document.createElement('div');
+    aiWrap.className = 'ai-verify';
+    aiWrap.innerHTML =
+      '<div class="ai-verify-head">' +
+        '<span class="ai-verify-title">Precarga / verificación con IA (soportes PDF)</span>' +
+        '<div class="ai-verify-actions">' +
+          '<input type="file" accept="application/pdf,.pdf" data-role="ai-file-add" multiple style="display:none;">' +
+          '<button type="button" class="btn secondary small" data-role="ai-add">+ Añadir soporte(s)</button>' +
+          '<button type="button" class="btn secondary small" data-role="ai-extract">Extraer de los soportes</button>' +
+          '<button type="button" class="btn secondary small" data-role="ai-pick">Verificar contra soportes</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="ai-pdf-tag" data-role="ai-pdf-tag"></div>' +
+      '<div class="ai-verify-result" data-role="ai-result"></div>';
+
+    var aiFileAdd = aiWrap.querySelector('[data-role="ai-file-add"]');
+    var aiAdd = aiWrap.querySelector('[data-role="ai-add"]');
+    var aiPick = aiWrap.querySelector('[data-role="ai-pick"]');
+    var aiExtract = aiWrap.querySelector('[data-role="ai-extract"]');
+    var aiResult = aiWrap.querySelector('[data-role="ai-result"]');
+    var aiPdfTag = aiWrap.querySelector('[data-role="ai-pdf-tag"]');
+
+    if(!state.pdfSoporte[p.id]) state.pdfSoporte[p.id] = [];
+
+    function refreshPdfTag(){
+      var lista = state.pdfSoporte[p.id] || [];
+      if(lista.length){
+        var chips = lista.map(function(item, i){
+          return '<span style="display:inline-block;background:var(--gold-bg);color:#5E4415;border:1px solid #E3CE9A;border-radius:10px;padding:1px 8px;margin:2px 4px 2px 0;font-size:11px;">' +
+                 escapeHtml(item.name) + ' <a href="#" data-role="ai-del-pdf" data-idx="'+i+'" style="color:#8A2A1E;text-decoration:none;font-weight:bold;">×</a></span>';
+        }).join('');
+        aiPdfTag.innerHTML = '<div style="margin-top:2px;"><strong style="font-size:11px;color:var(--slate);">Soportes cargados ('+lista.length+'):</strong><br>' + chips + '</div>';
+        aiPdfTag.querySelectorAll('[data-role="ai-del-pdf"]').forEach(function(a){
+          a.addEventListener('click', function(ev){ ev.preventDefault(); var idx=parseInt(a.getAttribute('data-idx'),10); state.pdfSoporte[p.id].splice(idx,1); refreshPdfTag(); });
+        });
+      } else { aiPdfTag.innerHTML = '<div style="font-size:11px;color:var(--slate);margin-top:2px;">Sin soportes cargados. Añade el RPE, DGII, TSS, oferta, etc. — se leen todos juntos.</div>'; }
+    }
+    refreshPdfTag();
+
+    function faltaClave(){
+      if(!getGeminiKey()){ aiResult.innerHTML = '<div class="ai-msg ai-warn">Primero pega tu clave de API de Gemini arriba, en "Verificación y precarga con IA".</div>'; return true; }
+      return false;
+    }
+    function faltaSoporte(){
+      if(!(state.pdfSoporte[p.id] && state.pdfSoporte[p.id].length)){ aiResult.innerHTML = '<div class="ai-msg ai-warn">Primero añade al menos un soporte PDF con "+ Añadir soporte(s)".</div>'; return true; }
+      return false;
+    }
+
+    aiAdd.addEventListener('click', function(){ aiFileAdd.click(); });
+    aiFileAdd.addEventListener('change', function(e){
+      var files = [].slice.call(e.target.files||[]); e.target.value='';
+      files.forEach(function(f){ state.pdfSoporte[p.id].push({ file:f, name:f.name }); });
+      refreshPdfTag();
+      if(files.length) aiResult.innerHTML = '<div class="ai-msg ai-note">'+files.length+' soporte(s) añadido(s). Ya puedes "Extraer" o "Verificar" con todos juntos.</div>';
+    });
+    aiExtract.addEventListener('click', function(){ if(faltaClave()||faltaSoporte())return; extraerProveedorDesdePDF(p, state.pdfSoporte[p.id], aiResult); });
+    aiPick.addEventListener('click', function(){ if(faltaClave()||faltaSoporte())return; verificarProveedorContraPDF(p, state.pdfSoporte[p.id], aiResult); });
+
+    body.appendChild(aiWrap);
+
+    card.appendChild(body);
+    return card;
+  }
+
+  function autoSugerirComentarios(){
+    state.proveedores.forEach(function(p){
+      if(!p.comentarioManual || !p.comentario){ p.comentario = comentarioSugerido(p.id); }
+    });
+  }
+
+  // ---------- render: items ----------
+  function renderItems(){
+    autoSugerirComentarios();
+    var wrap = document.getElementById('items-container');
+    wrap.innerHTML = '';
+    if(!state.items.length){
+      wrap.innerHTML = '<div class="empty-note">Agrega ítems manualmente o impórtalos desde una Solicitud de Compra (JSON).</div>';
+    } else {
+      if(!state.proveedores.length){
+        var warn = document.createElement('div');
+        warn.className = 'empty-note';
+        warn.style.marginBottom = '.6rem';
+        warn.textContent = 'Aún no hay proveedores agregados — agrega al menos uno para poder capturar precios por ítem.';
+        wrap.appendChild(warn);
+      }
+      state.items.forEach(function(item, idx){ wrap.appendChild(renderItemCard(item, idx)); });
+    }
+    renderReportPanels();
+    updateTotalBar();
+  }
+
+  function renderItemCard(item, idx){
+    syncItemOfertas(item);
+    var card = document.createElement('div');
+    card.className = 'item-card';
+    var head = document.createElement('div');
+    head.className = 'item-head';
+    head.innerHTML = '<span class="tag">Ítem ' + (idx+1) + '</span>';
+    var delBtn = document.createElement('button');
+    delBtn.type='button'; delBtn.className='btn danger'; delBtn.textContent='Eliminar';
+    delBtn.onclick = function(){
+      state.items = state.items.filter(function(x){return x.id!==item.id;});
+      renderItems();
+    };
+    head.appendChild(delBtn);
+    card.appendChild(head);
+
+    var body = document.createElement('div');
+    body.className = 'item-body';
+    body.innerHTML =
+      '<div class="grid3">' +
+        '<div class="field" style="margin-bottom:0;"><label>Descripción</label>' +
+          '<input type="text" data-field="descripcion" value="'+escapeHtml(item.descripcion)+'" placeholder="Descripción del artículo/servicio"></div>' +
+        '<div class="field" style="margin-bottom:0;"><label>Unidad de medida</label>' +
+          '<input type="text" data-field="unidad" value="'+escapeHtml(item.unidad)+'" placeholder="Unidad"></div>' +
+        '<div class="field" style="margin-bottom:0;"><label>Cantidad</label>' +
+          '<input type="number" min="0" step="1" data-field="cantidad" value="'+item.cantidad+'"></div>' +
+      '</div>' +
+      '<div class="field" style="margin:.6rem 0 0;">' +
+        '<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">' +
+          '<input type="checkbox" data-role="exentoItbis" style="width:auto;"'+(item.exentoItbis?' checked':'')+'> Ítem exento de ITBIS' +
+        '</label>' +
+      '</div>';
+
+    var table = document.createElement('table');
+    table.className = 'oferta-table';
+    table.innerHTML = '<thead><tr><th>Proveedor</th><th>Estado</th><th>Precio unitario</th><th>Cumple técnico</th><th>Observación (marca/entrega/garantía)</th><th>Total</th></tr></thead><tbody></tbody>';
+    var tbody = table.querySelector('tbody');
+
+    function paintRow(tr, p){
+      var of = item.ofertas[p.id];
+      var badge = '';
+      if(esModoGlobal()){
+        var gsG = ganadoresGlobal();
+        var isWinG = gsG.some(function(g){ return g.provId === p.id; });
+        var elegibleG = proveedoresElegiblesGlobal().some(function(g){ return g.provId === p.id; });
+        if(isWinG) badge = gsG.length>1 ? ' <span class="badge warn">Empate global</span>' : ' <span class="badge win">Ganador global</span>';
+        else if(of.estado==='oferto' && of.cumpleTecnico==='si' && !credencialesOk(p)) badge = ' <span class="badge warn">Credenciales — excluido</span>';
+        else if(of.estado==='oferto' && of.cumpleTecnico==='no') badge = ' <span class="badge warn">No cumple técnico</span>';
+        else if(!elegibleG && of.estado==='oferto') badge = ' <span class="badge warn">No elegible global</span>';
+      } else {
+        var gsw = ganadoresItem(item);
+        var isWin = gsw.some(function(g){ return g.provId === p.id; });
+        if(isWin) badge = gsw.length>1 ? ' <span class="badge warn">Empate 1er lugar</span>' : ' <span class="badge win">Más económico</span>';
+        else if(of.estado==='oferto' && of.cumpleTecnico==='si' && !credencialesOk(p)) badge = ' <span class="badge warn">Credenciales — excluido</span>';
+        else if(of.estado==='oferto' && of.cumpleTecnico==='no') badge = ' <span class="badge warn">No cumple técnico</span>';
+      }
+      tr.querySelector('.prov-col').innerHTML = escapeHtml(p.nombre||'(sin nombre)') + badge;
+      var totalCell = tr.querySelector('[data-role="total"]');
+      if(of.estado === 'oferto'){
+        totalCell.textContent = fmtMoney(precioTotalOferta(of, item.cantidad));
+      } else {
+        totalCell.textContent = 'NO OFERTA';
+      }
+    }
+
+    state.proveedores.forEach(function(p){
+      var of = item.ofertas[p.id];
+      var tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td class="prov-col"></td>' +
+        '<td><select data-role="estado">' +
+          '<option value="oferto"'+(of.estado==='oferto'?' selected':'')+'>Ofertó</option>' +
+          '<option value="no_oferto"'+(of.estado==='no_oferto'?' selected':'')+'>No oferta</option>' +
+        '</select></td>' +
+        '<td><input type="number" min="0" step="0.01" data-role="precioUnitario" value="'+of.precioUnitario+'" '+(of.estado!=='oferto'?'disabled':'')+'></td>' +
+        '<td><select data-role="cumpleTecnico" '+(of.estado!=='oferto'?'disabled':'')+'>' +
+          '<option value="si"'+(of.cumpleTecnico==='si'?' selected':'')+'>Sí</option>' +
+          '<option value="no"'+(of.cumpleTecnico==='no'?' selected':'')+'>No</option>' +
+        '</select></td>' +
+        '<td><input type="text" data-role="observacion" value="'+escapeHtml(of.observacion)+'" placeholder="Marca: ...  Entrega: ...  Garantía: ..." '+(of.estado!=='oferto'?'disabled':'')+'></td>' +
+        '<td data-role="total"></td>';
+      tbody.appendChild(tr);
+      paintRow(tr, p);
+
+      var selEstado = tr.querySelector('[data-role="estado"]');
+      var inpUnit = tr.querySelector('[data-role="precioUnitario"]');
+      var selCumple = tr.querySelector('[data-role="cumpleTecnico"]');
+      var inpObs = tr.querySelector('[data-role="observacion"]');
+
+      function refreshAllRowsInCard(){
+        var rows = tbody.querySelectorAll('tr');
+        state.proveedores.forEach(function(pp, i){ paintRow(rows[i], pp); });
+        updateEmpateBox();
+      }
+
+      selEstado.addEventListener('change', function(){
+        of.estado = selEstado.value;
+        inpUnit.disabled = (of.estado!=='oferto');
+        selCumple.disabled = (of.estado!=='oferto');
+        inpObs.disabled = (of.estado!=='oferto');
+        refreshAllRowsInCard();
+        autoSugerirComentarios();
+        renderReportPanels(); updateTotalBar();
+      });
+      inpUnit.addEventListener('input', function(){
+        of.precioUnitario = Number(inpUnit.value)||0;
+        refreshAllRowsInCard();
+        renderReportPanels(); updateTotalBar();
+      });
+      selCumple.addEventListener('change', function(){
+        of.cumpleTecnico = selCumple.value;
+        refreshAllRowsInCard();
+        autoSugerirComentarios();
+        renderReportPanels(); updateTotalBar();
+      });
+      inpObs.addEventListener('input', function(){
+        of.observacion = inpObs.value;
+      });
+    });
+
+    body.appendChild(table);
+
+    var empateBox = document.createElement('div');
+    empateBox.className = 'field';
+    empateBox.style.cssText = 'margin:.7rem 0 0;display:none;padding:.6rem .7rem;border:1px solid var(--gold);border-radius:4px;background:var(--gold-bg);';
+    body.appendChild(empateBox);
+    function updateEmpateBox(){
+      var ei = empateInfo(item);
+      if(ei.n < 2){ empateBox.style.display='none'; return; }
+      empateBox.style.display='';
+      var nombres = ei.gs.map(function(g){ return escapeHtml(g.provNombre); }).join(' · ');
+      var opts = '<option value=""'+(ei.dec==='pendiente'?' selected':'')+'>— Pendiente: elige cómo adjudicar —</option>';
+      opts += '<option value="dividir"'+(ei.dec==='dividir'?' selected':'')+'>Dividir en partes iguales ('+pctPartesIguales(ei.n)+'% a cada uno)</option>';
+      ei.gs.forEach(function(g){
+        opts += '<option value="'+g.provId+'"'+(ei.dec==='elegido'&&ei.provId===g.provId?' selected':'')+'>Adjudicar 100% a '+escapeHtml(g.provNombre)+'</option>';
+      });
+      var aviso = ei.invalidada
+        ? '<div style="color:var(--brick);font-size:11.5px;font-weight:bold;margin-bottom:4px;">Los oferentes empatados cambiaron: la decisión anterior quedó sin efecto — decide de nuevo.</div>'
+        : '';
+      empateBox.innerHTML = aviso +
+        '<label style="color:var(--gold);">Empate en el 1er lugar: '+nombres+' — la adjudicación queda pendiente hasta que decidas</label>' +
+        '<select data-role="empateDecision">'+opts+'</select>';
+      empateBox.querySelector('select').addEventListener('change', function(){
+        item.empateDecision = this.value || '';
+        item.empateGrupo = item.empateDecision ? firmaEmpate(ganadoresItem(item)) : '';
+        renderReportPanels(); updateTotalBar(); updateEmpateBox();
+      });
+    }
+    updateEmpateBox();
+
+    var chkExento = body.querySelector('[data-role="exentoItbis"]');
+    if(chkExento){
+      chkExento.addEventListener('change', function(){
+        item.exentoItbis = chkExento.checked;
+        renderReportPanels(); updateTotalBar();
+      });
+    }
+
+    body.querySelectorAll('input[data-field]').forEach(function(el){
+      var f = el.getAttribute('data-field');
+      el.addEventListener('input', function(){
+        item[f] = (f==='cantidad') ? Number(el.value)||0 : el.value;
+        var rows = table.querySelectorAll('tbody tr');
+        state.proveedores.forEach(function(pp, i){ paintRow(rows[i], pp); });
+        renderReportPanels(); updateTotalBar();
+      });
+    });
+
+    card.appendChild(body);
+    return card;
+  }
+
+  // ---------- importar ítems desde Solicitud de Compra (JSON) ----------
+  function importarItemsJson(file){
+    var reader = new FileReader();
+    reader.onload = function(e){
+      try{
+        var data = JSON.parse(e.target.result);
+        var lista = Array.isArray(data) ? data : data.items;
+        if(!Array.isArray(lista) || !lista.length) throw new Error('el archivo no contiene ítems reconocibles');
+        var agregados = 0;
+        lista.forEach(function(it){
+          var item = nuevoItem();
+          item.descripcion = it.descripcion || it.descArticulo || '';
+          item.unidad = it.unidad || it.ud || 'Unidad';
+          item.cantidad = Number(it.cantidad)||1;
+          state.items.push(item);
+          agregados++;
+        });
+        if(!Array.isArray(data)){
+          if(data.expediente && !state.proceso.expediente){ state.proceso.expediente = data.expediente; document.getElementById('p-expediente').value = data.expediente; }
+          if(data.fecha && !state.proceso.fecha){ state.proceso.fecha = data.fecha; document.getElementById('p-fecha').value = data.fecha; }
+        }
+        renderItems();
+        showStatus(agregados + ' ítem(s) importado(s) desde la Solicitud de Compra.', true);
+      } catch(err){
+        showStatus('No se pudo leer el archivo JSON (' + err.message + ').', false);
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  // ---------- render: reporte (vista previa) ----------
+  function renderReportTabs(){
+    var wrap = document.getElementById('report-tabs');
+    wrap.innerHTML = '';
+    REPORT_TABS.forEach(function(t){
+      var btn = document.createElement('button');
+      btn.type='button';
+      btn.className = 'tab-btn' + (t.id===activeTab?' active':'');
+      btn.textContent = t.label;
+      btn.onclick = function(){ activeTab = t.id; renderReportTabs(); renderReportPanels(); };
+      wrap.appendChild(btn);
+    });
+  }
+
+  function renderReportPanels(){
+    autoGuardarBorrador();
+    var wrap = document.getElementById('report-panels');
+    wrap.innerHTML = '';
+    REPORT_TABS.forEach(function(t){
+      var panel = document.createElement('div');
+      panel.className = 'tab-panel' + (t.id===activeTab?' active':'');
+      panel.innerHTML = (t.id==='registro') ? buildRegistroHtml()
+        : (t.id==='analisis') ? buildAnalisisHtml()
+        : (t.id==='ficha') ? buildFichaHtml()
+        : buildLugaresHtml();
+      wrap.appendChild(panel);
+    });
+  }
+
+  function obsExport(of){
+    var base = of.observacion ? of.observacion.trim() : '';
+    var cumpleTxt = 'Cumple: ' + (of.cumpleTecnico==='si' ? 'Sí.' : 'No.');
+    return (base ? base + '  ' : '') + cumpleTxt;
+  }
+
+  function buildAnalisisHtml(){
+    if(!state.proveedores.length || !state.items.length){
+      return '<div class="empty-note">Agrega proveedores e ítems para ver la comparación.</div>';
+    }
+    var credRows = state.proveedores.map(function(p){
+      var c = p.credenciales;
+      function cell(v){ return '<td class="center" style="'+(v==='no_cumple'?'color:var(--brick);font-weight:bold;':'')+'">'+credDisplay(v)+'</td>'; }
+      return '<tr><td>'+escapeHtml(p.nombre||'(sin nombre)')+'</td>'+cell(c.rpe)+cell(c.dgii)+cell(c.tss)+cell(c.declaracionJurada)+cell(c.cartaCompromiso)+cell(c.mipymes||'no_aplica')+'<td>'+escapeHtml(p.obsCredenciales)+'</td></tr>';
+    }).join('');
+
+    var head1 = '<tr><th rowspan="2">Ítem</th><th rowspan="2">Cant.</th><th rowspan="2">Unidad</th><th rowspan="2">Descripción</th>';
+    state.proveedores.forEach(function(p){ head1 += '<th colspan="3">'+escapeHtml(p.nombre||'(sin nombre)')+'</th>'; });
+    head1 += '</tr>';
+    var head2 = '<tr>';
+    state.proveedores.forEach(function(){ head2 += '<th>Precio Unit.</th><th>Total</th><th>Observación</th>'; });
+    head2 += '</tr>';
+
+    var rows = state.items.map(function(item, idx){
+      var tr = '<tr><td class="center">'+(idx+1)+'</td><td class="center">'+item.cantidad+'</td><td class="center">'+escapeHtml(item.unidad)+'</td><td>'+escapeHtml(descItem(item))+'</td>';
+      state.proveedores.forEach(function(p){
+        var of = item.ofertas[p.id];
+        if(of.estado==='oferto'){
+          tr += '<td class="num">'+fmtNum(of.precioUnitario)+'</td><td class="num">'+fmtNum(precioTotalOferta(of,item.cantidad))+'</td><td style="font-size:10.5px;">'+escapeHtml(obsExport(of))+'</td>';
+        } else {
+          tr += '<td class="center">NO OFERTA</td><td class="center">&mdash;</td><td>&mdash;</td>';
+        }
+      });
+      tr += '</tr>';
+      return tr;
+    }).join('');
+
+    var subtotalRow = '<tr><td colspan="4" style="text-align:right;font-weight:bold;">SUBTOTAL</td>';
+    state.proveedores.forEach(function(p){ subtotalRow += '<td class="num" style="font-weight:bold;" colspan="3">'+fmtNum(subtotalProveedor(p.id))+'</td>'; });
+    subtotalRow += '</tr>';
+    var itbisRow = '<tr><td colspan="4" style="text-align:right;">'+itbisLabel()+'</td>';
+    state.proveedores.forEach(function(p){ itbisRow += '<td class="num" colspan="3">'+fmtNum(itbisProveedor(p.id))+'</td>'; });
+    itbisRow += '</tr>';
+    var totalRow = '<tr><td colspan="4" style="text-align:right;font-weight:bold;">TOTAL</td>';
+    state.proveedores.forEach(function(p){ totalRow += '<td class="num" style="font-weight:bold;" colspan="3">'+fmtNum(totalProveedor(p.id))+'</td>'; });
+    totalRow += '</tr>';
+    var pagoRow = '<tr><td colspan="4" style="text-align:right;">CONDICIONES DE PAGO</td>';
+    state.proveedores.forEach(function(p){ pagoRow += '<td colspan="3">'+escapeHtml(p.condicionesPago)+'</td>'; });
+    pagoRow += '</tr>';
+    var comentRow = '<tr><td colspan="4" style="text-align:right;">COMENTARIO</td>';
+    state.proveedores.forEach(function(p){ comentRow += '<td colspan="3" style="font-size:10.5px;">'+escapeHtml(p.comentario)+'</td>'; });
+    comentRow += '</tr>';
+
+    return '<div class="report-title">ANÁLISIS OFERTA DE PROVEEDORES</div>' +
+      '<div class="report-meta"><b>Exp. No.:</b> '+escapeHtml(state.proceso.expediente)+' &nbsp; <b>Fecha:</b> '+escapeHtml(fmtFechaDisplay(state.proceso.fecha))+' &nbsp; <b>NRD:</b> '+escapeHtml(state.proceso.nrd)+'</div>' +
+      (state.proceso.objeto ? '<div class="report-meta"><b>Objeto:</b> '+escapeHtml(state.proceso.objeto)+'</div>' : '') +
+      '<div class="report-meta"><b>Área solic. de compra:</b> '+escapeHtml(state.proceso.area)+'</div>' +
+      '<div class="report-meta"><b>Empresas invitadas:</b> '+escapeHtml(state.proceso.empresasInvitadas)+' &nbsp; <b>Fecha publicación:</b> '+escapeHtml(fmtFechaDisplay(state.proceso.fechaPublicacion))+' &nbsp; <b>Ofertas recibidas:</b> '+ofertasRecibidasTxt()+'</div>' +
+      '<div class="report-title" style="margin-top:1rem;">VALIDACIÓN DE CREDENCIALES</div>' +
+      '<table class="report-table"><thead><tr><th>Oferente</th><th>RPE</th><th>DGII</th><th>TSS</th><th>Decl. Jurada</th><th>Carta Compromiso</th><th>MIPYMES</th><th>Observaciones</th></tr></thead><tbody>'+credRows+'</tbody></table>' +
+      '<div class="report-title" style="margin-top:1rem;">DETALLE DE LOS ARTÍCULOS</div>' +
+      '<table class="report-table"><thead>'+head1+head2+'</thead><tbody>'+rows+subtotalRow+itbisRow+totalRow+pagoRow+comentRow+'</tbody></table>' +
+      (state.proceso.observacionesGenerales ? '<div class="report-meta" style="margin-top:.7rem;"><b>Observaciones generales:</b> '+escapeHtml(state.proceso.observacionesGenerales)+'</div>' : '') +
+      '<div class="report-meta" style="margin-top:.7rem;">Realizado por: '+escapeHtml(state.proceso.realizadoPor)+(state.proceso.revisadoPor?'; Revisado por: '+escapeHtml(state.proceso.revisadoPor):'')+'</div>';
+  }
+
+  function buildRegistroHtml(){
+    if(!state.proveedores.length) return '<div class="empty-note">Agrega proveedores para ver el registro de participantes.</div>';
+    var rows = state.proveedores.map(function(p, i){
+      return '<tr><td class="center">'+(i+1)+'</td><td>'+escapeHtml(p.nombre||'(sin nombre)')+'</td><td class="center">'+escapeHtml(p.rnc||'')+'</td><td>'+escapeHtml(p.representante||'')+'</td><td class="center">'+escapeHtml(p.cargoRepresentante||'')+'</td><td class="center">'+escapeHtml(p.modalidad||'')+'</td></tr>';
+    }).join('');
+    return '<div class="report-title">REGISTRO DE PARTICIPANTES</div>' +
+      '<div class="report-meta"><b>Procedimiento de compras No.:</b> '+escapeHtml(state.proceso.expediente)+'</div>' +
+      (state.proceso.objeto ? '<div class="report-meta"><b>Objeto:</b> '+escapeHtml(state.proceso.objeto)+'</div>' : '') +
+      '<div class="report-meta"><b>Fecha:</b> '+escapeHtml(fmtFechaDisplay(state.proceso.fechaRegistro))+' &nbsp; <b>Hora:</b> '+escapeHtml(state.proceso.horaRegistro)+'</div>' +
+      '<table class="report-table" style="margin-top:.6rem;"><thead><tr><th>No.</th><th>Razón social / nombre del oferente</th><th>RNC / Cédula</th><th>Nombre del representante</th><th>Cargo</th><th>Modalidad</th></tr></thead><tbody>'+rows+'</tbody></table>';
+  }
+
+  function estadoFicha(item, p){
+    var of = item.ofertas[p.id];
+    if(!of || of.estado!=='oferto') return {tipo:'NO OFERTA'};
+    if(!credencialesOk(p) || of.cumpleTecnico!=='si'){
+      return {tipo:'NO CUMPLE', total: precioTotalOferta(of, item.cantidad)};
+    }
+    var tot = precioTotalOferta(of, item.cantidad);
+    // ===== MODO GLOBAL: el ADJUDICADO va al ganador global en TODOS los ítems =====
+    if(esModoGlobal()){
+      var gsG = ganadoresGlobal();
+      var elegibleG = proveedoresElegiblesGlobal().some(function(g){ return g.provId===p.id; });
+      if(!elegibleG) return {tipo:'OFERTA', total: tot, adjudicado:false, sharePct:100, montoAdj:0};
+      if(gsG.length > 1){
+        var soyG = gsG.some(function(g){ return g.provId===p.id; });
+        return {tipo:'OFERTA', total: tot, adjudicado:false, pendiente:soyG, sharePct:0, montoAdj:0};
+      }
+      var ganaG = gsG.length===1 && gsG[0].provId===p.id;
+      return {tipo:'OFERTA', total: tot, adjudicado:ganaG, sharePct:100, montoAdj: ganaG?tot:0};
+    }
+    // ===== MODO POR ÍTEM =====
+    var ei = empateInfo(item);
+    if(ei.n > 1){
+      var soyEmpatado = ei.gs.some(function(g){ return g.provId===p.id; });
+      if(!soyEmpatado) return {tipo:'OFERTA', total: tot, adjudicado:false, sharePct:100, montoAdj:0};
+      if(ei.dec === 'dividir'){
+        var sp = pctPartesIguales(ei.n);
+        return {tipo:'OFERTA', total: tot, adjudicado:true, empate:true, sharePct:sp, montoAdj: tot*sp/100};
+      }
+      if(ei.dec === 'elegido'){
+        var gana = ei.provId === p.id;
+        return {tipo:'OFERTA', total: tot, adjudicado:gana, sharePct:100, montoAdj: gana?tot:0};
+      }
+      return {tipo:'OFERTA', total: tot, adjudicado:false, pendiente:true, sharePct:0, montoAdj:0};
+    }
+    var ganaSolo = ei.gs.length===1 && ei.gs[0].provId===p.id;
+    return {tipo:'OFERTA', total: tot, adjudicado:ganaSolo, sharePct:100, montoAdj: ganaSolo?tot:0};
+  }
+  function comentariosFicha(){
+    var adj = adjudicacionData();
+    var frases = [];
+    if(adj.desiertos.length) frases.push('Ítem(s) No. ' + joinSpanish(compressRanges(adj.desiertos)) + ' declarado(s) DESIERTO(S) por no contar con ofertas que cumplan.');
+    adj.empates.forEach(function(e){
+      if(e.tipo === 'dividir'){
+        frases.push('Ítem No. ' + e.item + ' adjudicado en partes iguales (' + e.pct + '% a cada oferente) entre ' + joinSpanish(e.provs) + ' por presentar ofertas empatadas.');
+      } else {
+        frases.push('Ítem No. ' + e.item + ' con ofertas empatadas entre ' + joinSpanish(e.provs) + ': adjudicado a ' + e.elegido + ' conforme decisión del área.');
+      }
+    });
+    if(adj.pendientes.length){
+      frases.push('ATENCIÓN: Ítem(s) No. ' + joinSpanish(compressRanges(adj.pendientes)) + ' con ofertas empatadas PENDIENTE(S) de decisión de adjudicación.');
+    }
+    if(state.proceso.observacionesGenerales) frases.push(state.proceso.observacionesGenerales);
+    return frases.join('  ');
+  }
+  function buildFichaHtml(){
+    if(!state.proveedores.length || !state.items.length){
+      return '<div class="empty-note">Agrega proveedores e ítems para ver la ficha de adjudicación.</div>';
+    }
+    var head1 = '<tr><th rowspan="2">Ítem</th><th rowspan="2">Descripción</th>';
+    state.proveedores.forEach(function(p){ head1 += '<th colspan="2">'+escapeHtml(p.nombre||'(sin nombre)')+'</th>'; });
+    head1 += '</tr>';
+    var head2 = '<tr>';
+    state.proveedores.forEach(function(){ head2 += '<th>Propuesta económica</th><th>Adjudicación</th>'; });
+    head2 += '</tr>';
+    var rows = state.items.map(function(item, idx){
+      var tr = '<tr><td class="center">'+(idx+1)+'</td><td>'+escapeHtml(descItem(item))+'</td>';
+      state.proveedores.forEach(function(p){
+        var e = estadoFicha(item, p);
+        if(e.tipo==='OFERTA'){
+          var estiloAdj = e.adjudicado ? 'background:#DEEBE0;font-weight:bold;color:var(--green);'
+            : (e.pendiente ? 'background:#FBEEA9;font-weight:bold;color:var(--gold);' : '');
+          var textoAdj = e.adjudicado
+            ? (e.empate ? ('ADJUDICADO '+e.sharePct+'%<br><span style="font-weight:normal;">'+fmtMoney(e.montoAdj)+'</span>') : 'ADJUDICADO')
+            : (e.pendiente ? 'EMPATE — POR DECIDIR' : '&mdash;');
+          tr += '<td class="num">'+fmtNum(e.total)+'</td><td class="center" style="'+estiloAdj+'">'+textoAdj+'</td>';
+        } else {
+          tr += '<td class="center" colspan="2" style="font-weight:bold;">'+e.tipo+'</td>';
+        }
+      });
+      return tr+'</tr>';
+    }).join('');
+    var adj = adjudicacionData();
+    var totalRow = '<tr><td colspan="2" style="text-align:right;font-weight:bold;">TOTAL ADJUDICADO (ITBIS incluido)</td>';
+    state.proveedores.forEach(function(p){
+      var fila = adj.rows.filter(function(r){return r.provId===p.id;})[0];
+      totalRow += '<td class="num" colspan="2" style="font-weight:bold;">'+(fila?fmtNum(fila.montoConItbis):'&mdash;')+'</td>';
+    });
+    totalRow += '</tr>';
+    var totalAdj = adj.totalAdjudicadoConItbis;
+    var disp = Number(state.proceso.disponibilidad)||0;
+    var coment = comentariosFicha();
+    return '<div class="report-title">FICHA DE ADJUDICACIÓN COMPRA MENOR</div>' +
+      '<div class="report-meta"><b>Exp. No.:</b> '+escapeHtml(state.proceso.expediente)+' &nbsp; <b>Fecha:</b> '+escapeHtml(fmtFechaDisplay(state.proceso.fecha))+'</div>' +
+      '<div class="report-meta">LUEGO DE LA VALIDACIÓN DE CREDENCIALES, EVALUACIÓN TÉCNICA Y ECONÓMICA DE LAS PROPUESTAS RECIBIDAS, LAS OFERTAS QUE CUMPLEN SE PRESENTAN A CONTINUACIÓN:</div>' +
+      '<table class="report-table" style="margin-top:.6rem;"><thead>'+head1+head2+'</thead><tbody>'+rows+totalRow+'</tbody></table>' +
+      (coment ? '<div class="report-meta" style="margin-top:.7rem;"><b>Comentarios sobre adjudicación:</b> '+escapeHtml(coment)+'</div>' : '') +
+      '<div class="report-meta" style="margin-top:.7rem;"><b>Disponibilidad:</b> '+fmtNum(disp)+' &nbsp; <b>Total adjudicado:</b> '+fmtNum(totalAdj)+' &nbsp; <b>Completivo:</b> '+escapeHtml(state.proceso.completivo||'N/A')+' &nbsp; <b>Restante:</b> '+fmtNum(disp-totalAdj)+'</div>' +
+      (state.proceso.adjudicadoPor||state.proceso.adjudicadoPor2 ? '<div class="report-meta"><b>Adjudicado por:</b> '+escapeHtml(state.proceso.adjudicadoPor)+(state.proceso.adjudicadoPor2?' · '+escapeHtml(state.proceso.adjudicadoPor2):'')+'</div>' : '');
+  }
+
+  function buildLugaresHtml(){
+    if(!state.items.length) return '<div class="empty-note">Agrega ítems para ver el reporte de lugares.</div>';
+    var head = '<tr><th>Ítem</th><th>Descripción</th><th>Cant.</th><th>Unidad</th><th>Lugar</th><th>Oferente</th><th>Precio ofertado (ITBIS incl.)</th></tr>';
+    var rows = state.items.map(function(item, idx){
+      var eiL = empateInfo(item);
+      var ranking = rankingParaReporte(item, eiL);
+      var factor = factorItbisItem(item);
+      var out = '';
+      for(var lugar=1; lugar<=3; lugar++){
+        var r = ranking[lugar-1];
+        var rowStyle;
+        if(r && eiL.n>1 && lugar<=eiL.n){
+          if(eiL.dec==='dividir') rowStyle = ' style="background:#DEEBE0;"';
+          else if(eiL.dec==='elegido') rowStyle = (r.provId===eiL.provId) ? ' style="background:#DEEBE0;"' : ' style="background:#FBEEA9;"';
+          else rowStyle = ' style="background:#FBEEA9;"';
+        } else {
+          rowStyle = lugar===1 ? ' style="background:#DEEBE0;"' : (lugar===2 ? ' style="background:#FBEEA9;"' : '');
+        }
+        out += '<tr'+rowStyle+'>';
+        if(lugar===1){
+          out += '<td class="center" rowspan="3">'+(idx+1)+'</td><td rowspan="3">'+escapeHtml(descItem(item))+'</td><td class="center" rowspan="3">'+item.cantidad+'</td><td class="center" rowspan="3">'+escapeHtml(item.unidad)+'</td>';
+        }
+        out += '<td class="center">'+lugar+'</td><td>'+(r?escapeHtml(r.provNombre):'N/A')+'</td><td class="num">'+(r?fmtNum(r.total*factor):'N/A')+'</td></tr>';
+      }
+      return out;
+    }).join('');
+    return '<div class="report-title">REPORTE LUGARES OCUPADOS</div>' +
+      '<div class="report-meta"><b>Exp. No.:</b> '+escapeHtml(state.proceso.expediente)+' &nbsp; <b>Fecha:</b> '+escapeHtml(fmtFechaDisplay(state.proceso.fechaReporte || state.proceso.fecha))+'</div>' +
+      '<table class="report-table" style="margin-top:.6rem;"><thead>'+head+'</thead><tbody>'+rows+'</tbody></table>' +
+      '<div class="report-meta" style="margin-top:.6rem;">Realizado por: '+escapeHtml(state.proceso.realizadoPor)+(state.proceso.revisadoPor?'; Revisado por: '+escapeHtml(state.proceso.revisadoPor):'')+'</div>';
+  }
+
+  function updateTotalBar(){
+    var adj = adjudicacionData();
+    document.getElementById('total-adjudicado').textContent = fmtMoney(adj.totalAdjudicadoConItbis);
+  }
+
+  // ---------- proceso field bindings ----------
+  var PROCESO_MAP = null;
+  function bindProcesoFields(){
+    var map = {
+      'p-expediente':'expediente', 'p-fecha':'fecha', 'p-nrd':'nrd', 'p-formno':'formNo', 'p-area':'area',
+      'p-empresasinvitadas':'empresasInvitadas', 'p-fechapublicacion':'fechaPublicacion',
+      'p-realizadopor':'realizadoPor', 'p-revisadopor':'revisadoPor', 'p-tiempoentrega':'tiempoEntrega',
+      'p-formapago':'formaPago', 'p-adjudicacion':'adjudicacion', 'p-observacionesgenerales':'observacionesGenerales',
+      'p-objeto':'objeto', 'p-fecharegistro':'fechaRegistro', 'p-horaregistro':'horaRegistro',
+      'p-disponibilidad':'disponibilidad', 'p-completivo':'completivo',
+      'p-itbispct':'itbisPct', 'p-fechareporte':'fechaReporte',
+      'p-adjudicadopor':'adjudicadoPor', 'p-adjudicadopor2':'adjudicadoPor2'
+    };
+    PROCESO_MAP = map;
+    Object.keys(map).forEach(function(id){
+      var el = document.getElementById(id);
+      el.addEventListener('input', function(){
+        state.proceso[map[id]] = el.value;
+        renderReportPanels();
+        updateTotalBar();
+      });
+      if(el.tagName==='SELECT'){
+        el.addEventListener('change', function(){
+          state.proceso[map[id]] = el.value;
+          if(map[id]==='adjudicacion'){
+            // cambio de modo (global / por ítem): recalcular TODO
+            renderItems(); renderReportPanels(); updateTotalBar();
+          } else {
+            renderReportPanels();
+          }
+        });
+      }
+    });
+  }
+
+  // ---------- exportación a Excel (con formato, usando ExcelJS) ----------
+  function colLetter(n){
+    var s = '';
+    while(n>0){
+      var m = (n-1)%26;
+      s = String.fromCharCode(65+m) + s;
+      n = Math.floor((n-1)/26);
+    }
+    return s;
+  }
+  var FUENTE = 'Times New Roman';
+  var COLOR_HEADER_FILL = 'FFDEEAF6';
+  var THIN = {style:'thin', color:{argb:'FF808080'}};
+  var BORDE_FINO = { top:THIN, bottom:THIN, left:THIN, right:THIN };
+
+  function styleTitleCell(cell, size){
+    cell.font = { name:FUENTE, size:size||14, bold:true };
+    cell.alignment = { horizontal:'center', vertical:'middle' };
+  }
+  function styleHeaderCell(cell){
+    cell.font = { name:FUENTE, size:11, bold:true };
+    cell.fill = { type:'pattern', pattern:'solid', fgColor:{argb:COLOR_HEADER_FILL} };
+    cell.alignment = { horizontal:'center', vertical:'middle', wrapText:true };
+    cell.border = BORDE_FINO;
+  }
+  function styleDataCell(cell, opts){
+    opts = opts || {};
+    cell.font = { name:FUENTE, size:10.5, bold: !!opts.bold };
+    cell.alignment = { horizontal: opts.align||'left', vertical:'middle', wrapText: !!opts.wrap };
+    cell.border = BORDE_FINO;
+    if(opts.numFmt) cell.numFmt = opts.numFmt;
+    if(opts.fill) cell.fill = { type:'pattern', pattern:'solid', fgColor:{argb:opts.fill} };
+  }
+  var MONEY_FMT = '#,##0.00';
+
+  function colNum(letter){
+    var n = 0;
+    for(var i=0;i<letter.length;i++){ n = n*26 + (letter.charCodeAt(i)-64); }
+    return n;
+  }
+  function addLogoHeader(ws, wb, pageLabel, lastCol){
+    var totalCols = colNum(lastCol);
+    var imgId = wb.addImage({ base64: 'data:image/png;base64,'+LOGO_B64, extension:'png' });
+    ws.addImage(imgId, { tl:{ col:0.15, row:0.15 }, ext:{ width:150, height:36 } });
+    ws.getRow(1).height = 24;
+    ws.getRow(2).height = 24;
+
+    var textStartCol = 3;
+    var textEndCol = Math.max(textStartCol+2, Math.floor(totalCols*0.65));
+    var pageStartCol = Math.min(textEndCol+1, totalCols);
+
+    ws.mergeCells(colLetter(textStartCol)+'1:'+colLetter(textEndCol)+'2');
+    var titleCell = ws.getCell(colLetter(textStartCol)+'1');
+    var INST = (window.DEMO_INSTITUCION || {}).institucion || {};
+    titleCell.value = String(INST.nombre || 'Institución ficticia').toLocaleUpperCase('es') + '\n' + (INST.unidadCompras || 'Departamento de Compras y Contrataciones');
+    titleCell.font = { name:FUENTE, size:11, bold:true };
+    titleCell.alignment = { horizontal:'center', vertical:'middle', wrapText:true };
+
+    if(pageStartCol > textEndCol){
+      ws.mergeCells(colLetter(pageStartCol)+'1:'+colLetter(totalCols)+'1');
+      var pageCell = ws.getCell(colLetter(pageStartCol)+'1');
+      pageCell.value = pageLabel;
+      pageCell.font = { name:FUENTE, size:9, italic:true };
+      pageCell.alignment = { horizontal:'right', vertical:'middle' };
+    }
+    return 4;
+  }
+
+  // ---------- referencias de celdas para las fórmulas del Excel ----------
+  // Se llena al construir la hoja "Análisis Precios" (que se genera primero) y
+  // la usan las hojas Ficha y Lugares para enlazar sus fórmulas a esa hoja.
+  var REF = null;
+
+  // Convierte una lista de números de fila en rangos compactos de Excel: [10,11,12,15] -> "F10:F12,F15"
+  function rangoFilas(col, filas){
+    if(!filas || !filas.length) return '';
+    filas = filas.slice().sort(function(a,b){ return a-b; });
+    var out = [], ini = filas[0], prev = filas[0];
+    for(var i=1;i<filas.length;i++){
+      if(filas[i] === prev+1){ prev = filas[i]; continue; }
+      out.push(ini===prev ? (col+ini) : (col+ini+':'+col+prev));
+      ini = filas[i]; prev = filas[i];
+    }
+    out.push(ini===prev ? (col+ini) : (col+ini+':'+col+prev));
+    return out.join(',');
+  }
+  // Celda (en la hoja Análisis) con el TOTAL del ítem idx para el proveedor i
+  function refTotalAnalisis(idx, i){
+    if(!REF || !REF.items[idx] || !REF.prov[i]) return null;
+    return REF.sheet + '!' + REF.prov[i].colTotal + REF.items[idx].row;
+  }
+  // Escribe una fórmula con su resultado precalculado, para que el número se vea
+  // aunque el visor no recalcule al abrir el archivo.
+  function setFormula(cell, formula, resultado){
+    cell.value = { formula: formula, result: round2(resultado) };
+  }
+  // Igual que setFormula pero para fórmulas que devuelven texto (no se redondea).
+  function setFormulaTexto(cell, formula, texto){
+    cell.value = { formula: formula, result: texto };
+  }
+  // Rótulo "ITBIS (18%)" construido desde la celda de la tasa, para que el texto
+  // nunca se quede atrás si alguien cambia el porcentaje.
+  function formulaEtiquetaItbis(refCelda){
+    return '"ITBIS ("&ROUND(' + refCelda + '*100,2)&"%)"';
+  }
+  // Suma de un grupo de filas: usa la celda sola si es una, SUM() si son varias.
+  function sumaDe(col, filas){
+    var rangos = rangoFilas(col, filas);
+    return (filas.length === 1) ? rangos : ('SUM(' + rangos + ')');
+  }
+
+  function buildAnalisisSheet(wb){
+    var ws = wb.addWorksheet('Análisis Precios');
+    REF = { sheet: "'Análisis Precios'", itbisLocal:null, itbisXS:null, items:[], prov:[] };
+    ws.views = [{ showGridLines:false }];
+    var totalCols = 4 + Math.max(state.proveedores.length,1)*3;
+    var lastCol = colLetter(totalCols);
+    var r = addLogoHeader(ws, wb, 'Página 2 de 4', lastCol);
+
+    ws.mergeCells('A'+r+':'+lastCol+r);
+    ws.getCell('A'+r).value = 'ANÁLISIS OFERTA DE PROVEEDORES';
+    styleTitleCell(ws.getCell('A'+r), 14);
+    r += 2;
+
+    ws.getCell('A'+r).value = 'Exp. No.:'; styleDataCell(ws.getCell('A'+r), {bold:true});
+    ws.getCell('B'+r).value = state.proceso.expediente; styleDataCell(ws.getCell('B'+r), {});
+    ws.getCell('D'+r).value = 'Fecha:'; styleDataCell(ws.getCell('D'+r), {bold:true});
+    ws.getCell('E'+r).value = fmtFechaDisplay(state.proceso.fecha); styleDataCell(ws.getCell('E'+r), {});
+    ws.getCell('F'+r).value = 'NRD:'; styleDataCell(ws.getCell('F'+r), {bold:true});
+    ws.getCell('G'+r).value = state.proceso.nrd; styleDataCell(ws.getCell('G'+r), {});
+    r++;
+    if(state.proceso.objeto){
+      ws.getCell('A'+r).value = 'Objeto:'; styleDataCell(ws.getCell('A'+r), {bold:true});
+      ws.mergeCells('B'+r+':'+lastCol+r);
+      ws.getCell('B'+r).value = state.proceso.objeto.toUpperCase(); styleDataCell(ws.getCell('B'+r), {wrap:true});
+      ws.getRow(r).height = 28;
+      r++;
+    }
+    ws.getCell('A'+r).value = 'Área solic. de compra:'; styleDataCell(ws.getCell('A'+r), {bold:true});
+    ws.mergeCells('B'+r+':'+lastCol+r);
+    ws.getCell('B'+r).value = state.proceso.area; styleDataCell(ws.getCell('B'+r), {});
+    r++;
+    ws.getCell('A'+r).value = 'Empresas invitadas:'; styleDataCell(ws.getCell('A'+r), {bold:true});
+    ws.getCell('B'+r).value = state.proceso.empresasInvitadas; styleDataCell(ws.getCell('B'+r), {});
+    ws.getCell('D'+r).value = 'Fecha publicación:'; styleDataCell(ws.getCell('D'+r), {bold:true});
+    ws.getCell('E'+r).value = fmtFechaDisplay(state.proceso.fechaPublicacion); styleDataCell(ws.getCell('E'+r), {});
+    ws.getCell('F'+r).value = 'Ofertas recibidas:'; styleDataCell(ws.getCell('F'+r), {bold:true});
+    ws.getCell('G'+r).value = ofertasRecibidasTxt(); styleDataCell(ws.getCell('G'+r), {bold:true});
+    r++;
+    // Celda de la tasa de ITBIS: ÚNICO lugar donde vive el porcentaje. Todas las
+    // fórmulas de las 3 hojas la referencian, así que cambiarla recalcula todo.
+    ws.getCell('A'+r).value = 'ITBIS (%):'; styleDataCell(ws.getCell('A'+r), {bold:true});
+    ws.getCell('B'+r).value = itbisPctNum()/100;
+    styleDataCell(ws.getCell('B'+r), {align:'center', bold:true, numFmt:'0.00%', fill:'FFDEEAF6'});
+    ws.getCell('D'+r).value = 'Esta celda alimenta todas las fórmulas de ITBIS del libro.';
+    styleDataCell(ws.getCell('D'+r), {});
+    REF.itbisLocal = '$B$' + r;
+    REF.itbisXS = REF.sheet + '!$B$' + r;
+    r += 2;
+
+    ws.mergeCells('A'+r+':'+lastCol+r);
+    ws.getCell('A'+r).value = 'VALIDACIÓN DE CREDENCIALES';
+    styleTitleCell(ws.getCell('A'+r), 12);
+    r++;
+    var credHead = ['Oferente','RPE','DGII','TSS','Decl. Jurada','Carta Compromiso','MIPYMES','Observaciones'];
+    credHead.forEach(function(h,i){ var cell = ws.getCell(colLetter(i+1)+r); cell.value=h; styleHeaderCell(cell); });
+    r++;
+    state.proveedores.forEach(function(p){
+      var c = p.credenciales;
+      var vals = [p.nombre, c.rpe, c.dgii, c.tss, c.declaracionJurada, c.cartaCompromiso, (c.mipymes||'no_aplica'), p.obsCredenciales];
+      vals.forEach(function(v,i){
+        var cell = ws.getCell(colLetter(i+1)+r);
+        var esCred = (i>0 && i<7);
+        cell.value = esCred ? credDisplay(v) : v;
+        styleDataCell(cell, { align: esCred?'center':'left', bold:(esCred&&v==='no_cumple'), fill:(esCred&&v==='no_cumple')?'FFF3E0DB':null });
+      });
+      r++;
+    });
+    r++;
+
+    ws.mergeCells('A'+r+':'+lastCol+r);
+    ws.getCell('A'+r).value = 'DETALLE DE LOS ARTÍCULOS';
+    styleTitleCell(ws.getCell('A'+r), 12);
+    r++;
+
+    var head1Row = r, head2Row = r+1;
+    ['A','B','C','D'].forEach(function(col){ ws.mergeCells(col+head1Row+':'+col+head2Row); });
+    ws.getCell('A'+head1Row).value = 'Ítem';
+    ws.getCell('B'+head1Row).value = 'Cant.';
+    ws.getCell('C'+head1Row).value = 'Unidad';
+    ws.getCell('D'+head1Row).value = 'Descripción';
+    ['A','B','C','D'].forEach(function(col){ styleHeaderCell(ws.getCell(col+head1Row)); styleHeaderCell(ws.getCell(col+head2Row)); });
+    state.proveedores.forEach(function(p, i){
+      var c1 = colLetter(5+i*3), c2 = colLetter(6+i*3), c3 = colLetter(7+i*3);
+      ws.mergeCells(c1+head1Row+':'+c3+head1Row);
+      ws.getCell(c1+head1Row).value = p.nombre || '(sin nombre)';
+      styleHeaderCell(ws.getCell(c1+head1Row)); styleHeaderCell(ws.getCell(c2+head1Row)); styleHeaderCell(ws.getCell(c3+head1Row));
+      ws.getCell(c1+head2Row).value = 'Precio Unit.'; styleHeaderCell(ws.getCell(c1+head2Row));
+      ws.getCell(c2+head2Row).value = 'Total'; styleHeaderCell(ws.getCell(c2+head2Row));
+      ws.getCell(c3+head2Row).value = 'Observación'; styleHeaderCell(ws.getCell(c3+head2Row));
+    });
+    r = head2Row + 1;
+
+    state.items.forEach(function(item, idx){
+      REF.items[idx] = { row: r, exento: !!item.exentoItbis };
+      ws.getCell('A'+r).value = idx+1; styleDataCell(ws.getCell('A'+r), {align:'center'});
+      ws.getCell('B'+r).value = item.cantidad; styleDataCell(ws.getCell('B'+r), {align:'center'});
+      ws.getCell('C'+r).value = item.unidad; styleDataCell(ws.getCell('C'+r), {align:'center'});
+      ws.getCell('D'+r).value = descItem(item); styleDataCell(ws.getCell('D'+r), {wrap:true});
+      state.proveedores.forEach(function(p, i){
+        var c1 = colLetter(5+i*3), c2 = colLetter(6+i*3), c3 = colLetter(7+i*3);
+        var of = item.ofertas[p.id];
+        if(of.estado==='oferto'){
+          ws.getCell(c1+r).value = round2(of.precioUnitario); styleDataCell(ws.getCell(c1+r), {align:'right', numFmt:MONEY_FMT});
+          // Total = cantidad × precio unitario (sobre el precio ya redondeado que queda en la celda)
+          setFormula(ws.getCell(c2+r), 'B'+r+'*'+c1+r, round2(of.precioUnitario)*(Number(item.cantidad)||0));
+          styleDataCell(ws.getCell(c2+r), {align:'right', numFmt:MONEY_FMT});
+          ws.getCell(c3+r).value = obsExport(of); styleDataCell(ws.getCell(c3+r), {wrap:true});
+        } else {
+          ws.getCell(c1+r).value = 'NO OFERTA'; styleDataCell(ws.getCell(c1+r), {align:'center'});
+          // celda realmente vacía (no cadena): así las sumas de arriba no se rompen
+          ws.getCell(c2+r).value = null; styleDataCell(ws.getCell(c2+r), {align:'center'});
+          ws.getCell(c3+r).value = ''; styleDataCell(ws.getCell(c3+r), {align:'center'});
+        }
+      });
+      r++;
+    });
+
+    var filasItems = REF.items.map(function(x){ return x.row; });
+    var filasExentas = REF.items.filter(function(x){ return x.exento; }).map(function(x){ return x.row; });
+
+    var filaSubtotal = r;
+    ws.getCell('D'+r).value = 'SUBTOTAL'; styleDataCell(ws.getCell('D'+r), {bold:true, align:'right'});
+    state.proveedores.forEach(function(p, i){
+      var c2 = colLetter(6+i*3);
+      // SUBTOTAL = suma de los totales por ítem
+      if(filasItems.length) setFormula(ws.getCell(c2+r), 'SUM('+rangoFilas(c2, filasItems)+')', subtotalProveedor(p.id));
+      else ws.getCell(c2+r).value = 0;
+      styleDataCell(ws.getCell(c2+r), {bold:true, align:'right', numFmt:MONEY_FMT});
+    });
+    r++;
+    var filaItbis = r;
+    // El rótulo se arma desde la celda de la tasa, así nunca dice un % distinto al que se aplica
+    setFormulaTexto(ws.getCell('D'+r), formulaEtiquetaItbis(REF.itbisLocal), itbisLabel());
+    styleDataCell(ws.getCell('D'+r), {align:'right'});
+    state.proveedores.forEach(function(p, i){
+      var c2 = colLetter(6+i*3);
+      // ITBIS = (SUBTOTAL − los ítems exentos) × la tasa. Se deriva del subtotal, así
+      // que si se inserta una fila de ítem, subtotal e ITBIS la recogen igual.
+      if(filasItems.length){
+        var base = filasExentas.length
+          ? '('+c2+filaSubtotal+'-'+sumaDe(c2, filasExentas)+')'
+          : (c2+filaSubtotal);
+        setFormula(ws.getCell(c2+r), base+'*'+REF.itbisLocal, itbisProveedor(p.id));
+      } else {
+        ws.getCell(c2+r).value = 0;
+      }
+      styleDataCell(ws.getCell(c2+r), {align:'right', numFmt:MONEY_FMT});
+    });
+    r++;
+    var filaTotal = r;
+    ws.getCell('D'+r).value = 'TOTAL'; styleDataCell(ws.getCell('D'+r), {bold:true, align:'right'});
+    state.proveedores.forEach(function(p, i){
+      var c2 = colLetter(6+i*3);
+      // TOTAL = SUBTOTAL + ITBIS
+      setFormula(ws.getCell(c2+r), c2+filaSubtotal+'+'+c2+filaItbis, totalProveedor(p.id));
+      styleDataCell(ws.getCell(c2+r), {bold:true, align:'right', numFmt:MONEY_FMT, fill:'FFDEEBE0'});
+      REF.prov[i] = {
+        colTotal: c2,
+        subtotal: c2 + filaSubtotal,
+        itbis: c2 + filaItbis,
+        total: c2 + filaTotal
+      };
+    });
+    r++;
+    ws.getCell('D'+r).value = 'CONDICIONES DE PAGO'; styleDataCell(ws.getCell('D'+r), {align:'right'});
+    state.proveedores.forEach(function(p, i){
+      var c1 = colLetter(5+i*3), c3 = colLetter(7+i*3);
+      ws.mergeCells(c1+r+':'+c3+r);
+      ws.getCell(c1+r).value = p.condicionesPago; styleDataCell(ws.getCell(c1+r), {align:'center'});
+    });
+    r++;
+    ws.getCell('D'+r).value = 'COMENTARIO'; styleDataCell(ws.getCell('D'+r), {align:'right'});
+    state.proveedores.forEach(function(p, i){
+      var c1 = colLetter(5+i*3), c3 = colLetter(7+i*3);
+      ws.mergeCells(c1+r+':'+c3+r);
+      ws.getCell(c1+r).value = p.comentario; styleDataCell(ws.getCell(c1+r), {wrap:true});
+      ws.getRow(r).height = 40;
+    });
+    r += 2;
+
+    if(state.proceso.observacionesGenerales){
+      ws.getCell('A'+r).value = 'Observaciones generales:'; styleDataCell(ws.getCell('A'+r), {bold:true});
+      ws.mergeCells('C'+r+':'+lastCol+r);
+      ws.getCell('C'+r).value = state.proceso.observacionesGenerales; styleDataCell(ws.getCell('C'+r), {wrap:true});
+      r += 2;
+    }
+    ws.mergeCells('A'+r+':'+lastCol+r);
+    ws.getCell('A'+r).value = 'Realizado por: ' + state.proceso.realizadoPor + (state.proceso.revisadoPor ? '; Revisado por: ' + state.proceso.revisadoPor : '');
+    styleDataCell(ws.getCell('A'+r), {});
+
+    ws.getColumn(1).width = 8; ws.getColumn(2).width = 8; ws.getColumn(3).width = 10; ws.getColumn(4).width = 32;
+    state.proveedores.forEach(function(p, i){
+      ws.getColumn(5+i*3).width = 13; ws.getColumn(6+i*3).width = 13; ws.getColumn(7+i*3).width = 26;
+    });
+  }
+
+  function buildLugaresSheet(wb){
+    var ws = wb.addWorksheet('Reporte lugares ocupados');
+    ws.views = [{ showGridLines:false }];
+    var r = addLogoHeader(ws, wb, 'Página 4 de 4', 'G');
+    ws.mergeCells('A'+r+':G'+r);
+    ws.getCell('A'+r).value = 'REPORTE LUGARES OCUPADOS';
+    styleTitleCell(ws.getCell('A'+r), 14);
+    r += 2;
+
+    ws.getCell('A'+r).value = 'Exp. No.:'; styleDataCell(ws.getCell('A'+r), {bold:true});
+    ws.getCell('B'+r).value = state.proceso.expediente; styleDataCell(ws.getCell('B'+r), {});
+    ws.getCell('D'+r).value = 'Fecha:'; styleDataCell(ws.getCell('D'+r), {bold:true});
+    ws.getCell('E'+r).value = fmtFechaDisplay(state.proceso.fechaReporte || state.proceso.fecha); styleDataCell(ws.getCell('E'+r), {});
+    r += 2;
+
+    var head = ['Ítem','Descripción','Cant.','Unidad','Lugar','Oferente','Precio ofertado (ITBIS incl.)'];
+    head.forEach(function(h,i){ var cell = ws.getCell(colLetter(i+1)+r); cell.value = h; styleHeaderCell(cell); });
+    r++;
+
+    var idxProv = {};
+    state.proveedores.forEach(function(p, i){ idxProv[p.id] = i; });
+
+    state.items.forEach(function(item, idx){
+      var eiL = empateInfo(item);
+      var ranking = rankingParaReporte(item, eiL);
+      var factor = factorItbisItem(item);
+      var startRow = r;
+      for(var lugar=1; lugar<=3; lugar++){
+        var rk = ranking[lugar-1];
+        var fillColor;
+        if(rk && eiL.n>1 && lugar<=eiL.n){
+          // fila de un oferente empatado: verde solo cuando la decisión lo adjudica
+          if(eiL.dec==='dividir') fillColor = 'FFDEEBE0';
+          else if(eiL.dec==='elegido') fillColor = (rk.provId===eiL.provId) ? 'FFDEEBE0' : 'FFFBEEA9';
+          else fillColor = 'FFFBEEA9'; // pendiente de decisión
+        } else {
+          fillColor = (lugar===1&&rk) ? 'FFDEEBE0' : ((lugar===2&&rk) ? 'FFFBEEA9' : null);
+        }
+        ws.getCell('E'+r).value = lugar; styleDataCell(ws.getCell('E'+r), {align:'center', fill:fillColor, bold: lugar===1});
+        ws.getCell('F'+r).value = rk ? rk.provNombre : 'N/A'; styleDataCell(ws.getCell('F'+r), {fill:fillColor});
+        // Precio ofertado = total del ítem en la hoja Análisis × (1 + ITBIS), salvo ítem exento
+        var refT = rk ? refTotalAnalisis(idx, idxProv[rk.provId]) : null;
+        if(refT){
+          setFormula(ws.getCell('G'+r), item.exentoItbis ? refT : (refT+'*(1+'+REF.itbisXS+')'), rk.total*factor);
+        } else {
+          ws.getCell('G'+r).value = rk ? round2(rk.total*factor) : 'N/A';
+        }
+        styleDataCell(ws.getCell('G'+r), {align:'right', numFmt: rk?MONEY_FMT:null, fill:fillColor});
+        r++;
+      }
+      ws.mergeCells('A'+startRow+':A'+(r-1));
+      ws.getCell('A'+startRow).value = idx+1; styleDataCell(ws.getCell('A'+startRow), {align:'center'});
+      ws.mergeCells('B'+startRow+':B'+(r-1));
+      ws.getCell('B'+startRow).value = descItem(item); styleDataCell(ws.getCell('B'+startRow), {wrap:true});
+      ws.mergeCells('C'+startRow+':C'+(r-1));
+      ws.getCell('C'+startRow).value = item.cantidad; styleDataCell(ws.getCell('C'+startRow), {align:'center'});
+      ws.mergeCells('D'+startRow+':D'+(r-1));
+      ws.getCell('D'+startRow).value = item.unidad; styleDataCell(ws.getCell('D'+startRow), {align:'center'});
+    });
+    r++;
+    ws.mergeCells('A'+r+':G'+r);
+    ws.getCell('A'+r).value = 'Realizado por: ' + state.proceso.realizadoPor + (state.proceso.revisadoPor ? '; Revisado por: ' + state.proceso.revisadoPor : '');
+    styleDataCell(ws.getCell('A'+r), {});
+
+    ws.getColumn(1).width = 8; ws.getColumn(2).width = 36; ws.getColumn(3).width = 8; ws.getColumn(4).width = 12;
+    ws.getColumn(5).width = 10; ws.getColumn(6).width = 26; ws.getColumn(7).width = 20;
+  }
+
+  function buildRegistroSheet(wb){
+    var ws = wb.addWorksheet('Registro Participantes');
+    ws.views = [{ showGridLines:false }];
+    var r = addLogoHeader(ws, wb, 'Página 1 de 4', 'F');
+
+    ws.mergeCells('A'+r+':F'+r);
+    ws.getCell('A'+r).value = 'REGISTRO DE PARTICIPANTES';
+    styleTitleCell(ws.getCell('A'+r), 14);
+    r += 2;
+
+    ws.mergeCells('A'+r+':C'+r);
+    ws.getCell('A'+r).value = 'PROCEDIMIENTO DE COMPRAS NO.'; styleDataCell(ws.getCell('A'+r), {bold:true, align:'right'});
+    ws.mergeCells('D'+r+':F'+r);
+    ws.getCell('D'+r).value = state.proceso.expediente; styleDataCell(ws.getCell('D'+r), {bold:true, align:'center'});
+    r++;
+    if(state.proceso.objeto){
+      ws.mergeCells('A'+r+':F'+r);
+      ws.getCell('A'+r).value = state.proceso.objeto.toUpperCase();
+      styleDataCell(ws.getCell('A'+r), {bold:true, align:'center', wrap:true});
+      ws.getRow(r).height = 32;
+      r++;
+    }
+    ws.mergeCells('A'+r+':F'+r);
+    ws.getCell('A'+r).value = 'Fecha: ' + fmtFechaDisplay(state.proceso.fechaRegistro) + '    Hora: ' + (state.proceso.horaRegistro||'');
+    styleDataCell(ws.getCell('A'+r), {bold:true, align:'center'});
+    r++;
+
+    var head = ['NO.','RAZÓN SOCIAL/NOMBRE DEL OFERENTE','RNC/CÉDULA','NOMBRE DEL REPRESENTANTE DEL OFERENTE','CARGO REPRESENTANTE LEGAL','MODALIDAD RECEPCIÓN OFERTA'];
+    head.forEach(function(h,i){ var cell = ws.getCell(colLetter(i+1)+r); cell.value=h; styleHeaderCell(cell); });
+    ws.getRow(r).height = 28;
+    r++;
+    state.proveedores.forEach(function(p, i){
+      ws.getCell('A'+r).value = i+1; styleDataCell(ws.getCell('A'+r), {align:'center'});
+      ws.getCell('B'+r).value = p.nombre; styleDataCell(ws.getCell('B'+r), {});
+      ws.getCell('C'+r).value = p.rnc||''; styleDataCell(ws.getCell('C'+r), {align:'center'});
+      ws.getCell('D'+r).value = p.representante||''; styleDataCell(ws.getCell('D'+r), {});
+      ws.getCell('E'+r).value = p.cargoRepresentante||''; styleDataCell(ws.getCell('E'+r), {align:'center'});
+      ws.getCell('F'+r).value = p.modalidad||''; styleDataCell(ws.getCell('F'+r), {align:'center'});
+      r++;
+    });
+    ws.getColumn(1).width = 6; ws.getColumn(2).width = 40; ws.getColumn(3).width = 16;
+    ws.getColumn(4).width = 34; ws.getColumn(5).width = 24; ws.getColumn(6).width = 22;
+  }
+
+  function buildFichaSheet(wb){
+    var ws = wb.addWorksheet('Ficha Adjudicación');
+    ws.views = [{ showGridLines:false }];
+    var totalCols = 2 + Math.max(state.proveedores.length,1)*2;
+    var lastCol = colLetter(totalCols);
+    var r = addLogoHeader(ws, wb, 'Página 3 de 4', lastCol);
+
+    ws.mergeCells('A'+r+':'+lastCol+r);
+    ws.getCell('A'+r).value = 'FICHA DE ADJUDICACIÓN COMPRA MENOR';
+    styleTitleCell(ws.getCell('A'+r), 14);
+    r += 2;
+
+    ws.getCell('A'+r).value = 'Exp. No.:'; styleDataCell(ws.getCell('A'+r), {bold:true});
+    ws.getCell('B'+r).value = state.proceso.expediente; styleDataCell(ws.getCell('B'+r), {});
+    ws.getCell('C'+r).value = 'Fecha:'; styleDataCell(ws.getCell('C'+r), {bold:true});
+    ws.getCell('D'+r).value = fmtFechaDisplay(state.proceso.fecha); styleDataCell(ws.getCell('D'+r), {});
+    r++;
+    if(state.proceso.area){
+      ws.getCell('A'+r).value = 'Área:'; styleDataCell(ws.getCell('A'+r), {bold:true});
+      ws.mergeCells('B'+r+':'+lastCol+r);
+      ws.getCell('B'+r).value = state.proceso.area; styleDataCell(ws.getCell('B'+r), {});
+      r++;
+    }
+    ws.mergeCells('A'+r+':'+lastCol+r);
+    ws.getCell('A'+r).value = 'LUEGO DE LA VALIDACIÓN DE CREDENCIALES, EVALUACIÓN TÉCNICA Y ECONÓMICA DE LAS PROPUESTAS RECIBIDAS, LAS OFERTAS QUE CUMPLEN SE PRESENTAN A CONTINUACIÓN:';
+    styleDataCell(ws.getCell('A'+r), {wrap:true});
+    ws.getRow(r).height = 28;
+    r += 2;
+
+    var head1Row = r, head2Row = r+1;
+    ws.mergeCells('A'+head1Row+':A'+head2Row);
+    ws.mergeCells('B'+head1Row+':B'+head2Row);
+    ws.getCell('A'+head1Row).value = 'Ítem';
+    ws.getCell('B'+head1Row).value = 'Descripción de artículo o servicio requerido';
+    styleHeaderCell(ws.getCell('A'+head1Row)); styleHeaderCell(ws.getCell('A'+head2Row));
+    styleHeaderCell(ws.getCell('B'+head1Row)); styleHeaderCell(ws.getCell('B'+head2Row));
+    state.proveedores.forEach(function(p, i){
+      var c1 = colLetter(3+i*2), c2 = colLetter(4+i*2);
+      ws.mergeCells(c1+head1Row+':'+c2+head1Row);
+      ws.getCell(c1+head1Row).value = p.nombre || '(sin nombre)';
+      styleHeaderCell(ws.getCell(c1+head1Row)); styleHeaderCell(ws.getCell(c2+head1Row));
+      ws.getCell(c1+head2Row).value = 'Propuesta Económica'; styleHeaderCell(ws.getCell(c1+head2Row));
+      ws.getCell(c2+head2Row).value = 'Adjudicación'; styleHeaderCell(ws.getCell(c2+head2Row));
+    });
+    r = head2Row + 1;
+
+    var filasFicha = [];
+    state.items.forEach(function(item, idx){
+      filasFicha[idx] = r;
+      ws.getCell('A'+r).value = idx+1; styleDataCell(ws.getCell('A'+r), {align:'center'});
+      ws.getCell('B'+r).value = descItem(item); styleDataCell(ws.getCell('B'+r), {wrap:true});
+      state.proveedores.forEach(function(p, i){
+        var c1 = colLetter(3+i*2), c2 = colLetter(4+i*2);
+        var e = estadoFicha(item, p);
+        if(e.tipo==='OFERTA'){
+          // La propuesta económica apunta al total del ítem en la hoja Análisis
+          var refT = refTotalAnalisis(idx, i);
+          if(refT) setFormula(ws.getCell(c1+r), refT, e.total);
+          else ws.getCell(c1+r).value = round2(e.total);
+          styleDataCell(ws.getCell(c1+r), {align:'right', numFmt:MONEY_FMT});
+          // Columna Adjudicación como casilla (☑ / ☐), igual que la ficha oficial
+          var marca = e.adjudicado ? '☑' : (e.pendiente ? '□' : '☐');
+          var extra = e.adjudicado && e.empate ? ('\n'+e.sharePct+'%\n'+fmtMoney(e.montoAdj)) : (e.pendiente ? '\nEMPATE\nPOR DECIDIR' : '');
+          ws.getCell(c2+r).value = marca + extra;
+          styleDataCell(ws.getCell(c2+r), {align:'center', bold:(e.adjudicado||e.pendiente), wrap:(e.empate||e.pendiente),
+            fill: e.adjudicado ? 'FFDEEBE0' : (e.pendiente ? 'FFFBEEA9' : null)});
+          if(e.empate || e.pendiente) ws.getRow(r).height = 30;
+        } else {
+          // NO OFERTA -> "NO COTIZA"; NO CUMPLE -> "NO CUMPLE" (formato oficial)
+          ws.mergeCells(c1+r+':'+c2+r);
+          ws.getCell(c1+r).value = (e.tipo==='NO OFERTA') ? 'NO COTIZA' : 'NO CUMPLE';
+          styleDataCell(ws.getCell(c1+r), {align:'center', bold:true});
+          styleDataCell(ws.getCell(c2+r), {});
+        }
+      });
+      r++;
+    });
+
+    var adj = adjudicacionData();
+    // Un proveedor "gana algo" si aparece en las filas de adjudicación
+    function ganaAlgo(provId){ return adj.rows.some(function(x){ return x.provId===provId; }); }
+    // fn(p, i) devuelve null (celda "—") o {formula, result}
+    // label puede ser texto, o {formula, texto} cuando el rótulo se deriva de una celda
+    function filaResumen(label, fn, bold){
+      var filaUsada = r;
+      if(label && label.formula) setFormulaTexto(ws.getCell('B'+r), label.formula, label.texto);
+      else ws.getCell('B'+r).value = label;
+      styleDataCell(ws.getCell('B'+r), {bold:true, align:'right'});
+      state.proveedores.forEach(function(p, i){
+        var c1 = colLetter(3+i*2), c2 = colLetter(4+i*2);
+        ws.mergeCells(c1+r+':'+c2+r);
+        var spec = fn(p, i);
+        if(spec) setFormula(ws.getCell(c1+r), spec.formula, spec.result);
+        else ws.getCell(c1+r).value = '—';
+        styleDataCell(ws.getCell(c1+r), {align:'right', bold:!!bold, numFmt:(spec?MONEY_FMT:null)});
+      });
+      r++;
+      return filaUsada;
+    }
+    // TOTAL ADJUDICADO por proveedor: suma de los ítems que se le adjudican en ESTA hoja,
+    // aplicando el ITBIS del libro y el porcentaje cuando el ítem se dividió por empate.
+    function formulaAdjudicado(p, i){
+      var fila = adj.rows.filter(function(x){ return x.provId===p.id; })[0];
+      if(!fila) return null;
+      var c1 = colLetter(3+i*2);
+      var plenosGravados = [], plenosExentos = [], parciales = [];
+      state.items.forEach(function(item, idx){
+        var e = estadoFicha(item, p);
+        if(e.tipo !== 'OFERTA' || !e.adjudicado) return;
+        var share = (e.sharePct==null ? 100 : e.sharePct)/100;
+        if(share >= 0.9999){ (item.exentoItbis ? plenosExentos : plenosGravados).push(filasFicha[idx]); }
+        else { parciales.push({ fila: filasFicha[idx], share: share, exento: !!item.exentoItbis }); }
+      });
+      var piezas = [];
+      if(plenosGravados.length) piezas.push(sumaDe(c1, plenosGravados)+'*(1+'+REF.itbisXS+')');
+      if(plenosExentos.length) piezas.push(sumaDe(c1, plenosExentos));
+      parciales.forEach(function(x){
+        piezas.push(c1+x.fila+'*'+x.share + (x.exento ? '' : '*(1+'+REF.itbisXS+')'));
+      });
+      if(!piezas.length) return null;
+      return { formula: piezas.join('+'), result: fila.montoConItbis };
+    }
+    // En la ficha de adjudicación, los totales de columna solo llevan monto si el proveedor se adjudica algo.
+    filaResumen('SUBTOTAL', function(p, i){
+      return ganaAlgo(p.id) ? { formula: REF.sheet+'!'+REF.prov[i].subtotal, result: subtotalProveedor(p.id) } : null;
+    });
+    filaResumen({ formula: formulaEtiquetaItbis(REF.itbisXS), texto: itbisLabel() }, function(p, i){
+      return ganaAlgo(p.id) ? { formula: REF.sheet+'!'+REF.prov[i].itbis, result: itbisProveedor(p.id) } : null;
+    });
+    filaResumen('TOTAL GENERAL', function(p, i){
+      return ganaAlgo(p.id) ? { formula: REF.sheet+'!'+REF.prov[i].total, result: totalProveedor(p.id) } : null;
+    }, true);
+    var filaTotalAdj = filaResumen('TOTAL ADJUDICADO (ITBIS incl.)', formulaAdjudicado, true);
+    r++;
+
+    // ----- Condiciones por proveedor (tiempo de entrega / forma de pago / garantía), como el pie del formato oficial -----
+    var hayCondiciones = (state.proceso.tiempoEntrega||'').trim() || (state.proceso.formaPago||'').trim() ||
+      state.proveedores.some(function(p){ return (p.condicionesPago||'').trim(); });
+    if(hayCondiciones){
+      ws.getCell('A'+r).value = 'Condiciones'; styleDataCell(ws.getCell('A'+r), {bold:true, align:'center'});
+      ws.mergeCells('A'+r+':B'+r);
+      state.proveedores.forEach(function(p, i){
+        var c1 = colLetter(3+i*2), c2 = colLetter(4+i*2);
+        ws.mergeCells(c1+r+':'+c2+r);
+        var partes = [];
+        if((p.condicionesPago||'').trim()) partes.push('Condición de pago: ' + p.condicionesPago.trim());
+        else if((state.proceso.formaPago||'').trim()) partes.push('Forma de pago: ' + state.proceso.formaPago.trim());
+        if((state.proceso.tiempoEntrega||'').trim()) partes.push('Tiempo de entrega: ' + state.proceso.tiempoEntrega.trim());
+        ws.getCell(c1+r).value = partes.join('\n');
+        styleDataCell(ws.getCell(c1+r), {wrap:true, align:'left'});
+      });
+      ws.getRow(r).height = 54;
+      r += 2;
+    }
+
+    var coment = comentariosFicha();
+    if(coment){
+      ws.mergeCells('A'+r+':'+lastCol+r);
+      ws.getCell('A'+r).value = 'Comentarios sobre adjudicación: ' + coment;
+      styleDataCell(ws.getCell('A'+r), {wrap:true});
+      ws.getRow(r).height = 34;
+      r += 2;
+    }
+
+    ws.mergeCells('A'+r+':'+lastCol+r);
+    ws.getCell('A'+r).value = 'Realizado por: ' + state.proceso.realizadoPor + (state.proceso.revisadoPor ? '; Revisado por: ' + state.proceso.revisadoPor : '');
+    styleDataCell(ws.getCell('A'+r), {});
+    r += 2;
+    if(state.proceso.adjudicadoPor || state.proceso.adjudicadoPor2){
+      ws.getCell('A'+r).value = 'ADJUDICADO POR:'; styleDataCell(ws.getCell('A'+r), {bold:true});
+      r++;
+      ws.mergeCells('B'+r+':'+colLetter(Math.min(3,totalCols))+r);
+      ws.getCell('B'+r).value = state.proceso.adjudicadoPor||''; styleDataCell(ws.getCell('B'+r), {align:'center'});
+      if(state.proceso.adjudicadoPor2 && totalCols>=5){
+        ws.mergeCells(colLetter(totalCols-1)+r+':'+lastCol+r);
+        ws.getCell(colLetter(totalCols-1)+r).value = state.proceso.adjudicadoPor2; styleDataCell(ws.getCell(colLetter(totalCols-1)+r), {align:'center'});
+      }
+      r += 2;
+    }
+    ws.mergeCells('A'+r+':'+lastCol+r);
+    ws.getCell('A'+r).value = '*Conforme a la normativa de compras y contrataciones aplicable.';
+    styleDataCell(ws.getCell('A'+r), {wrap:true});
+    r += 2;
+
+    var totalAdjItbis = adj.totalAdjudicadoConItbis;
+    var disp = Number(state.proceso.disponibilidad)||0;
+    var celdasAdj = state.proveedores.map(function(p, i){ return colLetter(3+i*2) + filaTotalAdj; });
+
+    ws.getCell('A'+r).value = 'DISPONIBILIDAD'; styleDataCell(ws.getCell('A'+r), {bold:true, fill:'FFDEEAF6'});
+    ws.getCell('B'+r).value = round2(disp); styleDataCell(ws.getCell('B'+r), {align:'right', numFmt:MONEY_FMT});
+    var filaDisp = r; r++;
+
+    ws.getCell('A'+r).value = 'TOTAL ADJUDICADO'; styleDataCell(ws.getCell('A'+r), {bold:true, fill:'FFDEEAF6'});
+    // Suma de lo adjudicado a cada proveedor. Va siempre con SUM porque esas celdas
+    // pueden traer "—" cuando el proveedor no se adjudica nada, y SUM ignora el texto.
+    if(celdasAdj.length) setFormula(ws.getCell('B'+r), 'SUM('+celdasAdj.join(',')+')', totalAdjItbis);
+    else ws.getCell('B'+r).value = round2(totalAdjItbis);
+    styleDataCell(ws.getCell('B'+r), {align:'right', numFmt:MONEY_FMT});
+    var filaAdjTot = r; r++;
+
+    ws.getCell('A'+r).value = 'COMPLETIVO'; styleDataCell(ws.getCell('A'+r), {bold:true, fill:'FFDEEAF6'});
+    ws.getCell('B'+r).value = state.proceso.completivo||'N/A'; styleDataCell(ws.getCell('B'+r), {align:'right'});
+    r++;
+
+    ws.getCell('A'+r).value = 'RESTANTE'; styleDataCell(ws.getCell('A'+r), {bold:true, fill:'FFDEEAF6'});
+    // RESTANTE = DISPONIBILIDAD − TOTAL ADJUDICADO
+    setFormula(ws.getCell('B'+r), 'B'+filaDisp+'-B'+filaAdjTot, disp-totalAdjItbis);
+    styleDataCell(ws.getCell('B'+r), {align:'right', numFmt:MONEY_FMT});
+    r++;
+
+    ws.getColumn(1).width = 8; ws.getColumn(2).width = 40;
+    state.proveedores.forEach(function(p, i){
+      ws.getColumn(3+i*2).width = 17; ws.getColumn(4+i*2).width = 15;
+    });
+  }
+
+  // ---------- borrador: guardar, cargar y autoguardado ----------
+  var BORRADOR_KEY = 'compras-en-claro-demo-analizador-borrador';
+  function serializarBorrador(){
+    return JSON.stringify({
+      version: 1,
+      guardado: new Date().toISOString(),
+      proceso: state.proceso,
+      proveedores: state.proveedores,
+      items: state.items
+    });
+  }
+  function setProcesoInputs(){
+    if(!PROCESO_MAP) return;
+    Object.keys(PROCESO_MAP).forEach(function(id){
+      var el = document.getElementById(id);
+      if(el) el.value = state.proceso[PROCESO_MAP[id]] == null ? '' : state.proceso[PROCESO_MAP[id]];
+    });
+  }
+  function restaurarBorrador(data){
+    if(!data || typeof data !== 'object' || !Array.isArray(data.proveedores) || !Array.isArray(data.items)){
+      throw new Error('el archivo no es un borrador válido de este analizador');
+    }
+    state.proceso = Object.assign({}, state.proceso, data.proceso || {});
+    state.proveedores = data.proveedores;
+    state.items = data.items;
+    state.items.forEach(function(item){ syncItemOfertas(item); });
+    setProcesoInputs();
+    renderProveedores();
+    renderItems();
+  }
+  function autoGuardarBorrador(){
+    try { localStorage.setItem(BORRADOR_KEY, serializarBorrador()); } catch(e){ /* sin almacenamiento disponible */ }
+  }
+  function guardarBorradorArchivo(){
+    var blob = new Blob([serializarBorrador()], { type:'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    var nombre = 'Borrador_' + (state.proceso.expediente||'proceso').replace(/[^a-zA-Z0-9_\-]+/g,'_') + '.json';
+    a.href = url; a.download = nombre;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+    showStatus('Borrador guardado: ' + nombre + '. Cárgalo luego con «Cargar borrador» para continuar donde quedaste.', true);
+  }
+  function cargarBorradorArchivo(file){
+    var reader = new FileReader();
+    reader.onload = function(){
+      try {
+        restaurarBorrador(JSON.parse(reader.result));
+        autoGuardarBorrador();
+        showStatus('Borrador cargado — puedes continuar donde lo dejaste.', true);
+      } catch(err){
+        showStatus('No se pudo cargar el borrador (' + err.message + ').', false);
+      }
+    };
+    reader.onerror = function(){ showStatus('No fue posible leer el archivo del borrador.', false); };
+    reader.readAsText(file);
+  }
+
+  function downloadExcel(){
+    if(!state.items.length || !state.proveedores.length){
+      showStatus('Agrega al menos un proveedor y un ítem antes de descargar.', false);
+      return;
+    }
+    var wb = new ExcelJS.Workbook();
+    // Fuerza a Excel a recalcular todas las fórmulas al abrir el archivo,
+    // así ninguna celda calculada queda en blanco aunque valga cero.
+    try { wb.calcProperties.fullCalcOnLoad = true; } catch(e){}
+    buildRegistroSheet(wb);
+    buildAnalisisSheet(wb);
+    buildFichaSheet(wb);
+    buildLugaresSheet(wb);
+
+    wb.xlsx.writeBuffer().then(function(buffer){
+      var blob = new Blob([buffer], { type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      var nombre = 'Analisis_DEMO_' + (state.proceso.expediente||'proceso').replace(/[^a-zA-Z0-9_\-]+/g,'_') + '.xlsx';
+      a.href = url; a.download = nombre;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+      showStatus('Excel descargado: ' + nombre, true);
+    }).catch(function(err){
+      showStatus('Error al generar el Excel: ' + err.message, false);
+    });
+  }
+
+  // ---------- init ----------
+  function limpiarTodo(){
+    var ok = window.confirm('¿Limpiar todo? Se borrarán los datos del proceso, todos los proveedores e ítems, y el borrador guardado en este navegador. Esta acción no se puede deshacer.\n\nSi quieres conservarlos, cancela y usa "Guardar borrador (.json)" primero.');
+    if(!ok) return;
+    // resetear estado a valores por defecto
+    state.proceso = {
+      expediente:'', fecha:'', nrd:'', formNo:'', area:'', empresasInvitadas:'', fechaPublicacion:'',
+      objeto:'', fechaRegistro:'', horaRegistro:'', disponibilidad:'', completivo:'N/A',
+      itbisPct:'18', fechaReporte:'',
+      adjudicadoPor:'', adjudicadoPor2:'',
+      realizadoPor:'', revisadoPor:'', tiempoEntrega:'', formaPago:'', adjudicacion:'POR ÍTEM', observacionesGenerales:''
+    };
+    state.proveedores = [];
+    state.items = [];
+    state.pdfSoporte = {};
+    state.pdfEvalTecnica = [];
+    // borrar el borrador guardado del navegador
+    try { localStorage.removeItem(BORRADOR_KEY); } catch(e){}
+    // volver a pintar los campos del proceso con los valores por defecto
+    if(PROCESO_MAP){
+      Object.keys(PROCESO_MAP).forEach(function(id){
+        var el = document.getElementById(id);
+        if(el){ var k = PROCESO_MAP[id]; el.value = (state.proceso[k] !== undefined ? state.proceso[k] : ''); }
+      });
+    }
+    renderProveedores(); renderItems(); renderReportPanels(); updateTotalBar();
+    showStatus('Todo limpio. Puedes empezar un proceso nuevo.', true);
+  }
+
+  function init(){
+    bindProcesoFields();
+
+    // clave/modelo Gemini
+    var keyInput=document.getElementById('gemini-key'), keyStatus=document.getElementById('gemini-key-status'), modelSel=document.getElementById('gemini-model');
+
+    if(CLAVE_API_FIJA && CLAVE_API_FIJA.trim()){
+      // Clave incrustada por el administrador: ocultar el bloque de la clave y mostrar indicador verde
+      var keyField = keyInput ? keyInput.closest('.field') : null;
+      if(keyField){
+        keyField.innerHTML = '<div class="ia-config-ok">' +
+          '<span class="ia-config-dot"></span>' +
+          '<div><strong>IA configurada</strong><div style="font-size:11px;color:var(--slate);margin-top:1px;">La clave ya está integrada. Puedes usar la precarga y verificación con IA directamente.</div></div>' +
+        '</div>';
+      }
+      try{
+        var smF=localStorage.getItem('acm_gemini_model'); if(smF && modelSel.querySelector('option[value="'+smF+'"]')) modelSel.value=smF; else localStorage.removeItem('acm_gemini_model');
+      }catch(e){}
+      modelSel.addEventListener('change', function(){ try{localStorage.setItem('acm_gemini_model',modelSel.value);}catch(e){} });
+    } else {
+      // Sin clave fija: el usuario la pega y se guarda en el navegador
+      function refreshKeyStatus(){ var v=(keyInput.value||'').trim(); keyStatus.textContent=v?('configurada ('+v.slice(0,4)+'…'+v.slice(-4)+')'):'sin configurar'; }
+      try{
+        var sk=localStorage.getItem('acm_gemini_key'); if(sk) keyInput.value=sk;
+        var sm=localStorage.getItem('acm_gemini_model'); if(sm && modelSel.querySelector('option[value="'+sm+'"]')) modelSel.value=sm; else localStorage.removeItem('acm_gemini_model');
+      }catch(e){}
+      refreshKeyStatus();
+      keyInput.addEventListener('input', function(){ try{localStorage.setItem('acm_gemini_key',keyInput.value.trim());}catch(e){}; refreshKeyStatus(); });
+      modelSel.addEventListener('change', function(){ try{localStorage.setItem('acm_gemini_model',modelSel.value);}catch(e){} });
+      document.getElementById('gemini-key-clear').addEventListener('click', function(ev){ ev.preventDefault(); keyInput.value=''; try{localStorage.removeItem('acm_gemini_key');}catch(e){}; refreshKeyStatus(); });
+    }
+
+    document.getElementById('btn-add-prov').addEventListener('click', function(){
+      state.proveedores.push(nuevoProveedor());
+      renderProveedores();
+      renderItems();
+    });
+    document.getElementById('btn-add-item').addEventListener('click', function(){
+      state.items.push(nuevoItem());
+      renderItems();
+    });
+    document.getElementById('btn-download').addEventListener('click', downloadExcel);
+    document.getElementById('btn-guardar').addEventListener('click', guardarBorradorArchivo);
+    document.getElementById('btn-limpiar').addEventListener('click', limpiarTodo);
+    document.getElementById('btn-cargar').addEventListener('click', function(){
+      document.getElementById('file-borrador').click();
+    });
+    document.getElementById('file-borrador').addEventListener('change', function(e){
+      if(e.target.files && e.target.files[0]){
+        cargarBorradorArchivo(e.target.files[0]);
+        e.target.value = '';
+      }
+    });
+    document.getElementById('btn-import-items').addEventListener('click', function(){
+      document.getElementById('file-import-items').click();
+    });
+    document.getElementById('file-import-items').addEventListener('change', function(e){
+      if(e.target.files && e.target.files[0]){
+        importarItemsJson(e.target.files[0]);
+        e.target.value = '';
+      }
+    });
+
+    var today = new Date();
+    state.proceso.fecha = today.toISOString().slice(0,10);
+    document.getElementById('p-fecha').value = state.proceso.fecha;
+
+    var restaurado = false;
+    try {
+      var guardado = localStorage.getItem(BORRADOR_KEY);
+      if(guardado){
+        restaurarBorrador(JSON.parse(guardado));
+        restaurado = true;
+      }
+    } catch(e){ restaurado = false; }
+
+    if(!restaurado){
+      state.proveedores.push(nuevoProveedor());
+      state.proveedores.push(nuevoProveedor());
+      state.items.push(nuevoItem());
+      renderProveedores();
+      renderItems();
+    }
+    renderReportTabs();
+    renderReportPanels();
+    if(restaurado){
+      showStatus('Borrador anterior restaurado automáticamente. Si prefieres empezar de cero, borra los datos manualmente o carga otro borrador.', true);
+    }
+  }
+
+
+  // ---------- ejemplo de 1 clic (demo, datos ficticios del INSEPI) ----------
+  function ejemploBorrador(){
+    var D = window.DEMO_INSTITUCION || {}, com = D.comite || [], prov = D.proveedores || [];
+    var quien = function(re, alt){ var c = com.filter(function(x){ return re.test(x.rol); })[0]; return c ? (c.titulo + ' ' + c.nombre + ', ' + c.rol) : alt; };
+    var hoy = new Date(), dia = 86400000, f = function(n){ return new Date(hoy.getTime() - n*dia).toISOString().slice(0,10); };
+    var P = function(i, alt){ return prov[i] || alt; };
+    var ps = [
+      { id:'demoP1', nombre:P(0,{nombre:'Proveedor A'}).nombre, rnc:P(0,{rnc:'000-00001-1'}).rnc, condicionesPago:'Crédito a 30 días', representante:'Gisela Margarita Almonte Reyes', cargoRepresentante:'GERENTE GENERAL', modalidad:'DIGITAL',
+        credenciales:{ rpe:'cumple', dgii:'cumple', tss:'cumple', declaracionJurada:'cumple', cartaCompromiso:'cumple', mipymes:'cumple' }, obsCredenciales:'', comentario:'', comentarioManual:false },
+      { id:'demoP2', nombre:P(1,{nombre:'Proveedor B'}).nombre, rnc:P(1,{rnc:'000-00002-2'}).rnc, condicionesPago:'Crédito a 45 días', representante:'Héctor Manuel Lantigua Pérez', cargoRepresentante:'REPRESENTANTE', modalidad:'DIGITAL',
+        credenciales:{ rpe:'cumple', dgii:'cumple', tss:'cumple', declaracionJurada:'cumple', cartaCompromiso:'cumple', mipymes:'no_aplica' }, obsCredenciales:'', comentario:'', comentarioManual:false },
+      { id:'demoP3', nombre:P(3,{nombre:'Proveedor C'}).nombre, rnc:P(3,{rnc:'000-00004-4'}).rnc, condicionesPago:'Crédito a 30 días', representante:'Yokasta Elena Familia Durán', cargoRepresentante:'REPRESENTANTE', modalidad:'FÍSICA',
+        credenciales:{ rpe:'cumple', dgii:'cumple', tss:'no_cumple', declaracionJurada:'cumple', cartaCompromiso:'cumple', mipymes:'no_aplica' }, obsCredenciales:'Certificación TSS vencida.', comentario:'', comentarioManual:false }
+    ];
+    var of = function(estado, precio, cumple, obs){ return { estado:estado, precioUnitario:precio, cumpleTecnico:cumple, observacion:obs||'' }; };
+    var it = function(n, desc, unidad, cant, a, b, c){ return { id:'demoI'+n, descripcion:desc, unidad:unidad, cantidad:cant, exentoItbis:false, empateDecision:'', empateGrupo:'', ofertas:{ demoP1:a, demoP2:b, demoP3:c } }; };
+    return {
+      version: 1,
+      proceso: {
+        expediente:'INSEPI-DAF-CM-2026-0003', fecha:f(0), nrd:'2026-0000123', formNo:'DCC-01 D/F 20/01/2026', area:'Dirección Administrativa y Financiera',
+        empresasInvitadas:'CUATRO (04)', fechaPublicacion:f(12), objeto:'ADQUISICIÓN DE MATERIALES ELÉCTRICOS PARA LA SEDE CENTRAL DEL INSEPI',
+        fechaRegistro:f(7), horaRegistro:'10:00 A.M.', disponibilidad:'850000', completivo:'N/A', itbisPct:'18', fechaReporte:f(0),
+        adjudicadoPor: quien(/Administrativo Financiero/i, 'Director Administrativo Financiero'),
+        adjudicadoPor2: quien(/Encargado de Compras/i, 'Encargado de Compras y Contrataciones'),
+        realizadoPor:'Licda. Noelia Patricia Ureña Sosa, Analista de Compras', revisadoPor: quien(/Encargado de Compras/i, 'Encargado de Compras'),
+        tiempoEntrega:'10 días hábiles', formaPago:'Crédito a 30 días', adjudicacion:'POR ÍTEM', observacionesGenerales:'Proceso ficticio de demostración.'
+      },
+      proveedores: ps,
+      items: [
+        it(1,'Cable eléctrico THHN calibre 12 AWG, rollo de 500 pies','Rollo',20, of('oferto',6850,'si','Marca: Andina. Entrega: 5 días.'), of('oferto',6490,'si','Marca: Voltaje. Entrega: 8 días.'), of('oferto',6200,'si','Marca genérica.')),
+        it(2,'Breaker termomagnético 1 polo 20 A','Unidad',60, of('oferto',395,'si',''), of('oferto',412,'si',''), of('no_oferto',0,'si','')),
+        it(3,'Luminaria panel LED 60x60 cm, 40 W','Unidad',45, of('oferto',2280,'no','Ofrece 36 W; se pidió 40 W.'), of('oferto',2410,'si','Garantía: 2 años.'), of('oferto',2150,'si','')),
+        it(4,'Tomacorriente doble polarizado 15 A, blanco','Unidad',120, of('oferto',145,'si',''), of('no_oferto',0,'si',''), of('oferto',139,'si',''))
+      ]
+    };
+  }
+  function cargarEjemplo(){
+    var tiene = state.items.some(function(i){ return (i.descripcion||'').trim(); }) || state.proveedores.some(function(p){ return (p.nombre||'').trim(); });
+    if(tiene && !window.confirm('¿Reemplazar lo que tienes en pantalla por el ejemplo ficticio?')) return;
+    restaurarBorrador(ejemploBorrador());
+    autoSugerirComentarios(); renderProveedores(); renderItems();
+    autoGuardarBorrador();
+    showStatus('Ejemplo cargado: compra menor ficticia con 3 oferentes y 4 ítems. Revisa la vista previa o descarga el Excel.', true);
+  }
+  document.getElementById('cc-ejemplo').addEventListener('click', cargarEjemplo);
+
+  // ================= MOTOR IA (Gemini) =================
+  function getGeminiKey(){
+    if(CLAVE_API_FIJA && CLAVE_API_FIJA.trim()) return CLAVE_API_FIJA.trim();
+    var el = document.getElementById('gemini-key');
+    return el ? (el.value || '').trim() : '';
+  }
+  function getGeminiModel(){ return document.getElementById('gemini-model').value || 'gemini-3.5-flash-lite'; }
+  var CADENA_MODELOS = ['gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-2.5-flash-lite','gemini-3.6-flash','gemini-2.5-flash'];
+
+  function fileToBase64(file){
+    return new Promise(function(res, rej){
+      var r = new FileReader();
+      r.onload = function(){ res(String(r.result).split(',')[1]); };
+      r.onerror = function(){ rej(new Error('No se pudo leer el archivo.')); };
+      r.readAsDataURL(file);
+    });
+  }
+
+  // Normaliza a lista de {file,name}. Acepta un File suelto, {file,name}, o un arreglo de esos.
+  function normalizarSoportes(entrada){
+    if(!entrada) return [];
+    var arr = Array.isArray(entrada) ? entrada : [entrada];
+    return arr.map(function(x){
+      if(x && x.file) return { file:x.file, name:x.name || x.file.name || 'documento.pdf' };
+      return { file:x, name:(x && x.name) || 'documento.pdf' };
+    });
+  }
+
+  // Convierte la lista de soportes en las parts de contenido (cada PDF precedido de una etiqueta con su nombre)
+  function soportesAParts(entrada){
+    var lista = normalizarSoportes(entrada);
+    return Promise.all(lista.map(function(item){
+      return fileToBase64(item.file).then(function(b64){ return { name:item.name, b64:b64 }; });
+    })).then(function(pdfs){
+      var parts = [];
+      pdfs.forEach(function(pdf){
+        parts.push({ text: '--- Documento de soporte: ' + pdf.name + ' ---' });
+        parts.push({ inline_data: { mime_type:'application/pdf', data:pdf.b64 } });
+      });
+      return parts;
+    });
+  }
+
+  // Reintento óptimo: recorre modelos (instantáneo); si todos se agotan, espera y repite hasta 6 rondas
+  function geminiFetchConReintento(modelPreferido, payload, onEstado){
+    var key = getGeminiKey();
+    var MAX_RONDAS = 6;
+    var resto = CADENA_MODELOS.filter(function(m){ return m !== modelPreferido; });
+    var modelos = [modelPreferido].concat(resto);
+    function esCuota(status, data){
+      if(status === 429) return true;
+      var em = (data && data.error && data.error.message) || '';
+      return /quota|rate.?limit|exceeded/i.test(em);
+    }
+    function segundosEspera(data){
+      try {
+        var det = data && data.error && data.error.details;
+        if(det){ for(var i=0;i<det.length;i++){ var d=det[i];
+          if(d && /RetryInfo/i.test(d['@type']||'') && d.retryDelay){ var m=String(d.retryDelay).match(/([\d.]+)/); if(m) return Math.ceil(parseFloat(m[1])); } } }
+      } catch(e){}
+      var em = (data && data.error && data.error.message) || '';
+      var mm = em.match(/retry in\s+([\d.]+)\s*s/i);
+      if(mm) return Math.ceil(parseFloat(mm[1]));
+      return 20;
+    }
+    function llamar(model){
+      var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(key);
+      return fetch(url, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) })
+        .then(function(resp){ return resp.json().then(function(data){ return { ok:resp.ok, status:resp.status, data:data, model:model }; }); });
+    }
+    return new Promise(function(resolve, reject){
+      function ronda(nRonda){
+        var esperaSugerida = 20;
+        function probar(i){
+          if(i >= modelos.length){
+            if(nRonda >= MAX_RONDAS){ resolve({ ok:false, status:429, data:{ error:{ message:'Cuota agotada en todos los modelos tras ' + MAX_RONDAS + ' rondas.' } } }); return; }
+            var restante = esperaSugerida;
+            if(onEstado) onEstado('Todos los modelos con cuota agotada. Ronda ' + nRonda + '/' + (MAX_RONDAS-1) + ' — esperando ' + restante + 's…');
+            var tick = setInterval(function(){ restante-=1; if(restante>0 && onEstado){ onEstado('Todos los modelos con cuota agotada. Ronda ' + nRonda + '/' + (MAX_RONDAS-1) + ' — esperando ' + restante + 's…'); } }, 1000);
+            setTimeout(function(){ clearInterval(tick); ronda(nRonda+1); }, esperaSugerida*1000);
+            return;
+          }
+          var model = modelos[i];
+          if(onEstado) onEstado(i===0 && nRonda===1 ? 'Procesando con ' + model + '…' : 'Probando con ' + model + '…');
+          llamar(model).then(function(r){
+            if(r.ok){ resolve(r); return; }
+            if(esCuota(r.status, r.data)){ esperaSugerida = Math.max(esperaSugerida, segundosEspera(r.data)); probar(i+1); return; }
+            resolve(r);
+          }).catch(function(err){ reject(err); });
+        }
+        probar(0);
+      }
+      ronda(1);
+    });
+  }
+  function ajustarModeloSeleccionado(r){
+    if(r && r.ok && r.model){
+      var sel = document.getElementById('gemini-model');
+      if(sel && sel.value !== r.model && sel.querySelector('option[value="'+r.model+'"]')){
+        sel.value = r.model; try { localStorage.setItem('acm_gemini_model', r.model); } catch(e){}
+      }
+    }
+  }
+
+  // ---- datos capturados del proveedor (para verificación) ----
+  function datosProveedorParaIA(p){
+    var items = [];
+    state.items.forEach(function(item, idx){
+      var of = item.ofertas[p.id];
+      if(!of) return;
+      items.push({
+        no: idx+1,
+        descripcion: item.descripcion||'',
+        cantidad: Number(item.cantidad)||0,
+        oferto: of.estado==='oferto',
+        precioUnitario: of.estado==='oferto' ? round2(of.precioUnitario) : null,
+        cumpleTecnico: of.cumpleTecnico==='si',
+        observacion: of.observacion||''
+      });
+    });
+    return {
+      proveedor: p.nombre||'(sin nombre)',
+      rnc: p.rnc||'',
+      representante: p.representante||'',
+      credenciales: p.credenciales,
+      items: items
+    };
+  }
+
+  // ---- prompt de verificación ----
+  function buildPromptVerificacion(esperado){
+    return [
+      'Eres un asistente del Comité de Compras y Contrataciones de una institución pública (entorno de demostración, datos ficticios).',
+      'Se te entregan (1) uno o varios PDF que son los SOPORTES de un proveedor (RPE, DGII, TSS, declaración jurada, carta de compromiso, MIPYMES, oferta económica) y (2) los DATOS que un analista capturó manualmente.',
+      'Lee todos los soportes en conjunto. Compara los datos capturados contra ellos y reporta diferencias y confirmaciones. NO inventes: si algo no aparece en los soportes, márcalo "no_encontrado".',
+      '',
+      'Reglas:',
+      '- Montos por valor numérico (ignora RD$, comas). Tolerancia RD$1.00.',
+      '- "precioUnitario" es el precio unitario del ítem. Verifica que coincida con el PDF.',
+      '- Empareja ítems por número (no) y descripción. Reporta ítems capturados que no estén en el PDF y viceversa.',
+      '- "cumpleTecnico" es un juicio del analista; si el PDF aporta evidencia (marca, especificación, entrega) coméntalo, pero no lo declares tú como incumplimiento salvo evidencia clara.',
+      '- Para "credenciales" (RPE, DGII, TSS, Declaración Jurada, Carta Compromiso, MIPYMES): indica si en el PDF aparece o no el documento correspondiente. NO decidas cumple/no cumple; solo si el documento está presente o ausente en el soporte.',
+      '',
+      'DATOS CAPTURADOS (JSON):',
+      JSON.stringify(esperado, null, 2),
+      '',
+      'Responde ÚNICAMENTE con un objeto JSON válido, sin markdown:',
+      '{ "resumen":"una frase", "hallazgos":[ { "campo":"texto (ej. \'Ítem 3 - precio\', \'Credencial TSS\')", "estado":"coincide|difiere|no_encontrado", "valorCapturado":"...", "valorEnPDF":"...", "severidad":"ok|aviso|critico", "nota":"breve" } ] }',
+      'Usa "critico" para diferencias de precio; "aviso" para documentos no encontrados o datos menores; "ok" cuando coincide.'
+    ].join('\n');
+  }
+
+  // ---- prompt de extracción ----
+  function buildPromptExtraccion(){
+    return [
+      'Eres un asistente del Comité de Compras y Contrataciones de una institución pública (entorno de demostración, datos ficticios).',
+      'Se te entregan uno o varios PDF que son los soportes de UN proveedor en un proceso de compra menor (RPE, certificación DGII, certificación TSS, declaración jurada, carta de compromiso, certificación MIPYMES, y la oferta económica/técnica). Léelos TODOS en conjunto y extrae los datos en JSON para precargar un sistema. NO inventes: usa null / arreglo vacío si algo no aparece.',
+      '',
+      'Reglas:',
+      '- "precioUnitario": precio unitario del ítem tal como aparece en el PDF (sin dividir ni recalcular). Si el PDF muestra el precio con ITBIS incluido, indícalo en "preciosIncluyenItbis": true; si son netos, false; si no está claro, null.',
+      '- "cumpleTecnico": true solo si el PDF evidencia claramente que el ítem cumple lo requerido; si no hay forma de saberlo, usa null (el analista decide).',
+      '- "observacion": marca, modelo, plazo de entrega o garantía del ítem si constan.',
+      '- Para credenciales, indica SOLO si el documento aparece en el PDF (presente/ausente), como SUGERENCIA. No declares cumplimiento legal.',
+      '',
+      'Responde ÚNICAMENTE con un objeto JSON válido, sin markdown:',
+      '{',
+      '  "nombreProveedor": "razón social o null",',
+      '  "rnc": "RNC/cédula o null",',
+      '  "representante": "nombre del representante o null",',
+      '  "preciosIncluyenItbis": true|false|null,',
+      '  "credencialesPresentes": { "rpe":true|false|null, "dgii":true|false|null, "tss":true|false|null, "declaracionJurada":true|false|null, "cartaCompromiso":true|false|null, "mipymes":true|false|null },',
+      '  "items": [ { "no":0, "descripcion":"texto", "unidad":"Unidad/Caja", "cantidad":0, "precioUnitario":0, "cumpleTecnico":true|false|null, "observacion":"texto o vacío" } ]',
+      '}',
+      'En "no" pon el número de ítem/lote tal como aparece en el soporte si lo indica (1, 2, 3…); si no hay número, usa 0. Extrae la descripción completa del bien tal como figura en el documento.'
+    ].join('\n');
+  }
+
+  // ================= VERIFICACIÓN =================
+  function verificarProveedorContraPDF(p, soportes, resultEl){
+    var lista = normalizarSoportes(soportes);
+    resultEl.innerHTML = '<div class="ai-msg ai-loading">Analizando '+lista.length+' soporte(s) y comparando con lo capturado…</div>';
+    var esperado = datosProveedorParaIA(p);
+    var model = getGeminiModel();
+    soportesAParts(lista).then(function(pdfParts){
+      var partes = [ {text:buildPromptVerificacion(esperado)} ].concat(pdfParts);
+      var payload = { contents:[{ role:'user', parts: partes }], generationConfig:{ temperature:0, responseMimeType:'application/json' } };
+      return geminiFetchConReintento(model, payload, function(txt){ resultEl.innerHTML = '<div class="ai-msg ai-loading">' + escapeHtml(txt) + '</div>'; });
+    }).then(function(r){
+      if(!r.ok){ var em=(r.data&&r.data.error&&r.data.error.message)?r.data.error.message:('Error HTTP '+r.status); resultEl.innerHTML='<div class="ai-msg ai-warn">No se pudo verificar tras varios intentos: '+escapeHtml(em)+'</div>'; return; }
+      ajustarModeloSeleccionado(r);
+      var text=''; try{ text=r.data.candidates[0].content.parts.map(function(pt){return pt.text||'';}).join(''); }catch(e){ resultEl.innerHTML='<div class="ai-msg ai-warn">La IA no devolvió un resultado interpretable.</div>'; return; }
+      var parsed=null; try{ parsed=JSON.parse(text.replace(/```json/gi,'').replace(/```/g,'').trim()); }catch(e){ resultEl.innerHTML='<div class="ai-msg ai-warn">No se pudo interpretar la respuesta.</div><pre style="white-space:pre-wrap;font-size:11px;color:var(--slate);margin-top:6px;">'+escapeHtml(text.slice(0,1500))+'</pre>'; return; }
+      pintarHallazgos(resultEl, parsed);
+    }).catch(function(err){ resultEl.innerHTML='<div class="ai-msg ai-warn">Fallo de conexión con Gemini: '+escapeHtml(err.message||String(err))+'</div>'; });
+  }
+
+  function pintarHallazgos(resultEl, parsed){
+    var hall=(parsed&&parsed.hallazgos)||[];
+    var rank={critico:0,aviso:1,ok:2};
+    hall.sort(function(a,b){ return (rank[a.severidad]==null?3:rank[a.severidad])-(rank[b.severidad]==null?3:rank[b.severidad]); });
+    var nCrit=hall.filter(function(h){return h.severidad==='critico';}).length;
+    var nAviso=hall.filter(function(h){return h.severidad==='aviso';}).length;
+    var resumen=parsed&&parsed.resumen?parsed.resumen:'';
+    var banner=nCrit>0?'ai-warn':(nAviso>0?'ai-note':'ai-ok');
+    var html='<div class="ai-msg '+banner+'">'+(nCrit>0?('⚠ '+nCrit+' diferencia(s) crítica(s)'):nAviso>0?('● '+nAviso+' aviso(s)'):'✓ Todo coincide con el soporte')+(resumen?(' — '+escapeHtml(resumen)):'')+'</div>';
+    if(hall.length){
+      html+='<table class="ai-table"><thead><tr><th>Campo</th><th>Capturado</th><th>En el PDF</th><th>Estado</th></tr></thead><tbody>';
+      hall.forEach(function(h){
+        var cls=h.severidad==='critico'?'sev-crit':(h.severidad==='aviso'?'sev-avi':'sev-ok');
+        var et=h.estado==='coincide'?'Coincide':(h.estado==='difiere'?'Difiere':'No en PDF');
+        html+='<tr class="'+cls+'"><td>'+escapeHtml(h.campo||'')+(h.nota?('<div class="ai-nota">'+escapeHtml(h.nota)+'</div>'):'')+'</td><td>'+escapeHtml(String(h.valorCapturado==null?'':h.valorCapturado))+'</td><td>'+escapeHtml(String(h.valorEnPDF==null?'':h.valorEnPDF))+'</td><td><span class="ai-badge '+cls+'">'+et+'</span></td></tr>';
+      });
+      html+='</tbody></table><div class="ai-disclaimer">Resultado generado por IA. Las credenciales solo indican presencia/ausencia del documento en el soporte; el cumple/no cumple lo decides tú.</div>';
+    }
+    resultEl.innerHTML=html;
+  }
+
+  // ================= EXTRACCIÓN / PRECARGA =================
+  function extraerProveedorDesdePDF(p, soportes, resultEl){
+    var lista = normalizarSoportes(soportes);
+    resultEl.innerHTML='<div class="ai-msg ai-loading">Leyendo '+lista.length+' soporte(s) y extrayendo los datos…</div>';
+    var model=getGeminiModel();
+    soportesAParts(lista).then(function(pdfParts){
+      var partes = [ {text:buildPromptExtraccion()} ].concat(pdfParts);
+      var payload={ contents:[{ role:'user', parts: partes }], generationConfig:{ temperature:0, responseMimeType:'application/json' } };
+      return geminiFetchConReintento(model, payload, function(txt){ resultEl.innerHTML='<div class="ai-msg ai-loading">'+escapeHtml(txt)+'</div>'; });
+    }).then(function(r){
+      if(!r.ok){ var em=(r.data&&r.data.error&&r.data.error.message)?r.data.error.message:('Error HTTP '+r.status); resultEl.innerHTML='<div class="ai-msg ai-warn">No se pudo extraer tras varios intentos: '+escapeHtml(em)+'</div>'; return; }
+      ajustarModeloSeleccionado(r);
+      var text=''; try{ text=r.data.candidates[0].content.parts.map(function(pt){return pt.text||'';}).join(''); }catch(e){ resultEl.innerHTML='<div class="ai-msg ai-warn">La IA no devolvió un resultado interpretable.</div>'; return; }
+      var parsed=null; try{ parsed=JSON.parse(text.replace(/```json/gi,'').replace(/```/g,'').trim()); }catch(e){ resultEl.innerHTML='<div class="ai-msg ai-warn">No se pudo interpretar la respuesta.</div><pre style="white-space:pre-wrap;font-size:11px;color:var(--slate);margin-top:6px;">'+escapeHtml(text.slice(0,1500))+'</pre>'; return; }
+      previewExtraccion(p, parsed, resultEl);
+    }).catch(function(err){ resultEl.innerHTML='<div class="ai-msg ai-warn">Fallo de conexión con Gemini: '+escapeHtml(err.message||String(err))+'</div>'; });
+  }
+
+  function planExtraccion(p, ex){
+    ex=ex||{};
+    function vacioT(v){ return v===undefined||v===null||String(v).trim()===''; }
+    function vacioN(v){ return v===undefined||v===null||Number(v)===0; }
+    var campos=[];
+    if(!vacioT(ex.nombreProveedor) && vacioT(p.nombre)) campos.push({label:'Nombre del proveedor',val:String(ex.nombreProveedor).trim(),apply:function(v){p.nombre=v;}});
+    if(!vacioT(ex.rnc) && vacioT(p.rnc)) campos.push({label:'RNC / Cédula',val:String(ex.rnc).trim(),apply:function(v){p.rnc=v;}});
+    if(!vacioT(ex.representante) && vacioT(p.representante)) campos.push({label:'Representante',val:String(ex.representante).trim(),apply:function(v){p.representante=v;}});
+
+    // credenciales presentes → SUGERENCIA (no se aplican, solo se muestran)
+    var credSug=[];
+    var CL={rpe:'RPE',dgii:'DGII',tss:'TSS',declaracionJurada:'Declaración Jurada',cartaCompromiso:'Carta Compromiso',mipymes:'MIPYMES'};
+    var cp=ex.credencialesPresentes||{};
+    Object.keys(CL).forEach(function(k){ if(cp[k]===true) credSug.push([CL[k],'presente en el PDF']); else if(cp[k]===false) credSug.push([CL[k],'no aparece en el PDF']); });
+
+    // ítems: emparejar contra la LISTA MAESTRA (state.items) por número y por similitud tolerante.
+    // NUNCA se crean ítems: lo que no calza se reporta como "sinCalce".
+    function norm(s){
+      return String(s||'')
+        .toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g,'')   // quita tildes
+        .replace(/["""'']/g,' ')                            // comillas → espacio
+        .replace(/[.,;:()\/\-]/g,' ')                       // signos → espacio
+        .replace(/\s+/g,' ').trim();
+    }
+    var STOP={de:1,la:1,el:1,los:1,las:1,con:1,y:1,o:1,en:1,del:1,al:1,un:1,una:1,para:1,por:1,'a':1,'e':1};
+    // tokens de palabras (>=3 letras, sin stopwords)
+    function tokens(s){ return norm(s).split(' ').filter(function(w){ return w.length>2 && !STOP[w] && !/^\d+$/.test(w); }); }
+    // números/dimensiones: captura enteros y decimales (5, 2.8, 37, etc.) — distinguen ítems casi idénticos
+    function nums(s){
+      var m = String(s||'').match(/\d+(?:\.\d+)?/g);
+      return m ? m.map(function(x){ return x.replace(/\.0+$/,''); }) : [];
+    }
+    function jaccard(ta, tb){
+      if(!ta.length && !tb.length) return 0;
+      var setb={}; tb.forEach(function(w){ setb[w]=1; });
+      var comunes=0, vistos={};
+      ta.forEach(function(w){ if(setb[w] && !vistos[w]){ comunes++; vistos[w]=1; } });
+      var union={}; ta.concat(tb).forEach(function(w){ union[w]=1; });
+      var u=Object.keys(union).length;
+      return u? comunes/u : 0;
+    }
+    function similitud(a,b){
+      var simPal = jaccard(tokens(a), tokens(b));           // similitud de palabras
+      var na=nums(a), nb=nums(b);
+      var simNum = (na.length||nb.length) ? jaccard(na, nb) : 1; // similitud de dimensiones (1 si ninguno tiene)
+      // ponderación: las palabras dan el grueso, pero las dimensiones pesan y penalizan cuando no coinciden
+      return simPal*0.6 + simNum*0.4;
+    }
+    function mejorMatch(it){
+      // 1) por número de ítem si viene (1-based contra el orden de la lista)
+      var noItem = Number(it.no||it.numero||it.item);
+      if(noItem && state.items[noItem-1]) return { item:state.items[noItem-1], score:1, via:'número' };
+      // 2) por similitud (palabras + dimensiones)
+      var best=null, bestScore=0, second=0;
+      state.items.forEach(function(si){
+        var sc=similitud(it.descripcion, si.descripcion);
+        if(sc>bestScore){ second=bestScore; bestScore=sc; best=si; }
+        else if(sc>second){ second=sc; }
+      });
+      // si el mejor y el segundo están muy cerca, el emparejamiento es ambiguo → marcar aproximado
+      var ambiguo = best && (bestScore - second) < 0.12;
+      if(best && bestScore>=0.5 && !ambiguo) return { item:best, score:bestScore, via:'descripción' };
+      if(best && bestScore>=0.3) return { item:best, score:bestScore, via:'aproximado' };
+      return null;
+    }
+    var itemsPlan=[], sinCalce=[];
+    (Array.isArray(ex.items)?ex.items:[]).forEach(function(it){
+      if(!norm(it.descripcion) && !it.no) return;
+      var precio=vacioN(it.precioUnitario)?null:round2(it.precioUnitario);
+      var tec=(it.cumpleTecnico===true)?'si':(it.cumpleTecnico===false?'no':null);
+      var m=mejorMatch(it);
+      if(m){
+        var of=m.item.ofertas[p.id];
+        var yaLleno=of && of.estado==='oferto' && !vacioN(of.precioUnitario);
+        itemsPlan.push({ itemId:m.item.id, descripcion:m.item.descripcion, descPdf:it.descripcion, precio:precio, tec:tec, obs:it.observacion||'', saltado:yaLleno, via:m.via, score:m.score, dudoso:(m.via==='aproximado') });
+      } else {
+        sinCalce.push({ descripcion:it.descripcion||'(sin descripción)', precio:precio });
+      }
+    });
+    return { campos:campos, credSug:credSug, itemsPlan:itemsPlan, sinCalce:sinCalce, preciosIncluyenItbis:ex.preciosIncluyenItbis };
+  }
+
+  function previewExtraccion(p, ex, resultEl){
+    var plan=planExtraccion(p, ex);
+    var aRellenar=plan.itemsPlan.filter(function(i){return !i.saltado;}).length;
+    var nSalt=plan.itemsPlan.filter(function(i){return i.saltado;}).length;
+    var nDudoso=plan.itemsPlan.filter(function(i){return i.dudoso && !i.saltado;}).length;
+
+    if(!state.items.length){
+      resultEl.innerHTML='<div class="ai-msg ai-warn">No hay ítems en la lista. Primero importa los ítems del proceso con "Importar ítems desde Solicitud (JSON)" — la IA rellena sobre esa lista, no crea ítems.</div>'; return;
+    }
+    if(!plan.campos.length && !aRellenar && !plan.credSug.length && !plan.sinCalce.length){
+      resultEl.innerHTML='<div class="ai-msg ai-note">No hay nada que precargar: lo que la IA encontró ya está lleno o no calza con la lista. No se tocó nada.</div>'; return;
+    }
+
+    var html='<div class="ai-msg ai-note">Extraído de los soportes. Se emparejó contra la lista de ítems del proceso y se rellenará <strong>solo lo vacío</strong> ('+plan.campos.length+' campo(s), '+aRellenar+' ítem(s))'+(nSalt>0?('; '+nSalt+' ya tenían precio y no se tocan.'):'.')+' Revisa y aplica:</div>';
+    if(plan.preciosIncluyenItbis===true){ html+='<div class="ai-msg ai-warn">Aviso: los soportes parecen mostrar precios con ITBIS incluido. Este analizador usa el precio tal cual y aplica el ITBIS del proceso aparte — revisa que no quede duplicado.</div>'; }
+    if(nDudoso>0){ html+='<div class="ai-msg ai-warn">'+nDudoso+' ítem(s) se emparejaron de forma <strong>aproximada</strong> (marcados abajo) — verifícalos con cuidado antes de aplicar.</div>'; }
+
+    if(plan.campos.length){
+      html+='<table class="ai-table"><thead><tr><th>Campo</th><th>Se pondrá</th></tr></thead><tbody>';
+      plan.campos.forEach(function(a){ html+='<tr><td>'+escapeHtml(a.label)+'</td><td>'+escapeHtml(String(a.val))+'</td></tr>'; });
+      html+='</tbody></table>';
+    }
+    if(plan.credSug.length){
+      html+='<div class="ai-msg ai-note" style="margin-top:8px">Credenciales (SUGERENCIA — no se aplican; confirma tú el cumple/no cumple):</div>';
+      html+='<table class="ai-table"><thead><tr><th>Credencial</th><th>En el soporte</th></tr></thead><tbody>';
+      plan.credSug.forEach(function(c){ html+='<tr><td>'+escapeHtml(c[0])+'</td><td>'+escapeHtml(c[1])+'</td></tr>'; });
+      html+='</tbody></table>';
+    }
+    if(plan.itemsPlan.length){
+      html+='<div class="ai-msg ai-note" style="margin-top:8px">Emparejamiento con la lista del proceso:</div>';
+      html+='<table class="ai-table"><thead><tr><th>Ítem del proceso</th><th>Precio</th><th>Téc.</th><th>Empareje</th></tr></thead><tbody>';
+      plan.itemsPlan.forEach(function(it){
+        var estado=it.saltado?'<span class="ai-badge sev-avi">ya tiene precio</span>':(it.dudoso?'<span class="ai-badge sev-avi">aproximado</span>':'<span class="ai-badge sev-ok">'+escapeHtml(it.via)+'</span>');
+        var tec=it.tec==='si'?'Sí':(it.tec==='no'?'No':'—');
+        var descCorta=(it.descripcion||'').slice(0,70)+((it.descripcion||'').length>70?'…':'');
+        html+='<tr class="'+(it.saltado?'sev-avi':(it.dudoso?'sev-avi':''))+'"><td>'+escapeHtml(descCorta)+'</td><td>'+(it.precio==null?'—':fmtNum(it.precio))+'</td><td>'+(it.saltado?'—':tec)+'</td><td>'+estado+'</td></tr>';
+      });
+      html+='</tbody></table>';
+    }
+    if(plan.sinCalce.length){
+      html+='<div class="ai-msg ai-warn" style="margin-top:8px">⚠ '+plan.sinCalce.length+' línea(s) de los soportes NO calzan con ningún ítem del proceso (no se crearán; revísalas):</div>';
+      html+='<table class="ai-table"><thead><tr><th>Del soporte</th><th>Precio</th></tr></thead><tbody>';
+      plan.sinCalce.forEach(function(s){ html+='<tr class="sev-crit"><td>'+escapeHtml((s.descripcion||'').slice(0,90))+'</td><td>'+(s.precio==null?'—':fmtNum(s.precio))+'</td></tr>'; });
+      html+='</tbody></table>';
+    }
+    html+='<div class="ai-verify-actions" style="margin-top:.6rem;"><button type="button" class="btn small" data-role="ai-apply">Aplicar a la tarjeta</button><button type="button" class="btn secondary small" data-role="ai-cancel">Descartar</button></div>';
+    html+='<div class="ai-disclaimer">Datos extraídos por IA y emparejados contra la lista del proceso. La IA no crea ítems: lo que no calza se muestra arriba para tu revisión. Las credenciales son solo sugerencia. Revisa antes de aplicar.</div>';
+    resultEl.innerHTML=html;
+    resultEl.querySelector('[data-role="ai-cancel"]').addEventListener('click', function(){ resultEl.innerHTML='<div class="ai-msg ai-note">Precarga descartada. No se modificó nada.</div>'; });
+    resultEl.querySelector('[data-role="ai-apply"]').addEventListener('click', function(){
+      aplicarExtraccion(p, plan);
+      var card=document.getElementById('prov-card-'+p.id);
+      var nr=card?card.querySelector('[data-role="ai-result"]'):null;
+      var msg='<div class="ai-msg ai-ok">✓ Precarga aplicada ('+plan.campos.length+' campo(s), '+aRellenar+' ítem(s) rellenado(s)). Revisa la tarjeta y confirma las credenciales manualmente.'+(plan.sinCalce.length?(' '+plan.sinCalce.length+' línea(s) no calzaron y no se crearon.'):'')+'</div>';
+      if(nr) nr.innerHTML=msg;
+    });
+  }
+
+  function aplicarExtraccion(p, plan){
+    plan.campos.forEach(function(a){ a.apply(a.val); });
+    plan.itemsPlan.forEach(function(it){
+      if(it.saltado) return;
+      var target=state.items.filter(function(si){return si.id===it.itemId;})[0];
+      if(target){ syncItemOfertas(target); var of2=target.ofertas[p.id];
+        if(of2){ if(it.precio!=null){ of2.estado='oferto'; of2.precioUnitario=it.precio; } if(it.tec && (of2.cumpleTecnico===undefined||of2.cumpleTecnico==='si')){ of2.cumpleTecnico=it.tec; } if(it.obs && !of2.observacion){ of2.observacion=it.obs; } } }
+    });
+    renderProveedores(); renderItems(); renderReportPanels(); updateTotalBar();
+  }
+
+  // ================= EVALUACIÓN TÉCNICA GLOBAL (todos los oferentes en un PDF) =================
+
+  // normalización de nombres de proveedor para emparejar columnas de la matriz
+  function normNombre(s){
+    return String(s||'')
+      .toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+      .replace(/\b(srl|s\.r\.l|eirl|e\.i\.r\.l|sa|s\.a|sas|s\.a\.s|srls)\b/g,' ')
+      .replace(/[.,;:()\/\-&]/g,' ')
+      .replace(/\s+/g,' ').trim();
+  }
+  function tokensNombre(s){ return normNombre(s).split(' ').filter(function(w){ return w.length>1; }); }
+  function matchProveedorPorNombre(nombrePdf){
+    var tp = tokensNombre(nombrePdf);
+    if(!tp.length) return null;
+    var best=null, bestScore=0, second=0;
+    state.proveedores.forEach(function(p){
+      var tq = tokensNombre(p.nombre);
+      if(!tq.length) return;
+      var setq={}; tq.forEach(function(w){ setq[w]=1; });
+      var comunes=0, vistos={};
+      tp.forEach(function(w){ if(setq[w] && !vistos[w]){ comunes++; vistos[w]=1; } });
+      var union={}; tp.concat(tq).forEach(function(w){ union[w]=1; });
+      var sc = Object.keys(union).length ? comunes/Object.keys(union).length : 0;
+      if(sc>bestScore){ second=bestScore; bestScore=sc; best=p; }
+      else if(sc>second){ second=sc; }
+    });
+    var ambiguo = best && (bestScore - second) < 0.15;
+    if(best && bestScore>=0.34 && !ambiguo) return { prov:best, score:bestScore };
+    return null;
+  }
+
+  function buildPromptEvalTecnica(){
+    var listaItems = state.items.map(function(it, idx){ return (idx+1) + '. ' + (it.descripcion||'').replace(/\s+/g,' ').trim(); }).join('\n');
+    var listaProv = state.proveedores.map(function(p){ return '- ' + (p.nombre||'(sin nombre)'); }).join('\n');
+    return [
+      'Eres un asistente del Comité de Compras y Contrataciones de una institución pública (entorno de demostración, datos ficticios).',
+      'Se te entregan uno o varios PDF. AL MENOS UNO es la MATRIZ / INFORME DE EVALUACIÓN TÉCNICA que evalúa a VARIOS oferentes a la vez (una columna por oferente, con "Cumple", "No cumple", "No oferta", "No presenta" por cada ítem). También pueden venir ofertas individuales de proveedores como apoyo.',
+      'Tu tarea: leer la matriz y determinar, para CADA oferente y CADA ítem, si técnicamente CUMPLE o NO CUMPLE. La matriz manda; usa las ofertas solo como apoyo.',
+      '',
+      'ÍTEMS DEL PROCESO (numerados en el orden oficial):',
+      listaItems,
+      '',
+      'OFERENTES REGISTRADOS EN EL SISTEMA (usa estos nombres para "oferente"):',
+      listaProv,
+      '',
+      'Reglas:',
+      '- Empareja cada columna de la matriz con uno de los oferentes registrados arriba, por nombre (ignora SRL, EIRL, tildes, puntuación). Usa exactamente el nombre registrado en el campo "oferente".',
+      '- Empareja cada fila de la matriz con el número de ítem del proceso (1, 2, 3…) por descripción.',
+      '- Para cada par oferente×ítem devuelve "cumple": true (Cumple) o false. Trata "No cumple", "No oferta", "No cotiza", "No presenta" y celdas vacías/ausentes como false.',
+      '- Si un oferente de la matriz NO corresponde a ninguno registrado, inclúyelo igual con el nombre que trae el PDF (el sistema avisará que no calzó).',
+      '- No inventes ítems ni oferentes que no existan en el PDF.',
+      '',
+      'Responde ÚNICAMENTE con un objeto JSON válido, sin markdown:',
+      '{',
+      '  "resumen": "una frase",',
+      '  "evaluaciones": [',
+      '    { "oferente": "nombre tal como lo registré arriba", "items": [ { "no": 1, "cumple": true, "nota": "breve, ej. razón del no cumple" } ] }',
+      '  ]',
+      '}'
+    ].join('\n');
+  }
+
+  function refreshEtTag(){
+    var tag = document.getElementById('et-tag');
+    if(!tag) return;
+    var lista = state.pdfEvalTecnica || [];
+    if(!lista.length){ tag.innerHTML = 'Sin PDF cargado. Añade la matriz de evaluación técnica (y opcionalmente las ofertas).'; return; }
+    var chips = lista.map(function(item, i){
+      return '<span style="display:inline-block;background:#eef1f5;border-radius:4px;padding:1px 6px;margin:2px 4px 2px 0;">' +
+             escapeHtml(item.name) + ' <a href="#" data-role="et-del" data-idx="'+i+'" style="color:#8A2A1E;text-decoration:none;font-weight:bold;">×</a></span>';
+    }).join('');
+    tag.innerHTML = '<strong>PDF cargados ('+lista.length+'):</strong><br>' + chips;
+    tag.querySelectorAll('[data-role="et-del"]').forEach(function(a){
+      a.addEventListener('click', function(ev){ ev.preventDefault(); var idx=parseInt(a.getAttribute('data-idx'),10); state.pdfEvalTecnica.splice(idx,1); refreshEtTag(); });
+    });
+  }
+
+  function correrEvalTecnicaGlobal(){
+    var resultEl = document.getElementById('et-result');
+    if(!getGeminiKey()){ resultEl.innerHTML = '<div class="ai-msg ai-warn">Primero pega tu clave de API de Gemini arriba.</div>'; return; }
+    if(!state.proveedores.length){ resultEl.innerHTML = '<div class="ai-msg ai-warn">Agrega primero los proveedores (con su nombre) para poder emparejar las columnas de la matriz.</div>'; return; }
+    if(!state.items.length){ resultEl.innerHTML = '<div class="ai-msg ai-warn">No hay ítems en la lista. Importa los ítems del proceso antes de aplicar la evaluación técnica.</div>'; return; }
+    if(!(state.pdfEvalTecnica && state.pdfEvalTecnica.length)){ resultEl.innerHTML = '<div class="ai-msg ai-warn">Añade al menos el PDF de la matriz de evaluación técnica.</div>'; return; }
+    if(state.proveedores.some(function(p){ return !(p.nombre||'').trim(); })){ resultEl.innerHTML = '<div class="ai-msg ai-warn">Hay proveedores sin nombre. Ponle nombre a todos para poder emparejar las columnas de la matriz.</div>'; return; }
+
+    resultEl.innerHTML = '<div class="ai-msg ai-loading">Leyendo la matriz de evaluación técnica y repartiendo por oferente…</div>';
+    var model = getGeminiModel();
+    soportesAParts(state.pdfEvalTecnica).then(function(pdfParts){
+      var partes = [ {text:buildPromptEvalTecnica()} ].concat(pdfParts);
+      var payload = { contents:[{ role:'user', parts: partes }], generationConfig:{ temperature:0, responseMimeType:'application/json' } };
+      return geminiFetchConReintento(model, payload, function(txt){ resultEl.innerHTML = '<div class="ai-msg ai-loading">' + escapeHtml(txt) + '</div>'; });
+    }).then(function(r){
+      if(!r.ok){ var em=(r.data&&r.data.error&&r.data.error.message)?r.data.error.message:('Error HTTP '+r.status); resultEl.innerHTML='<div class="ai-msg ai-warn">No se pudo procesar tras varios intentos: '+escapeHtml(em)+'</div>'; return; }
+      ajustarModeloSeleccionado(r);
+      var text=''; try{ text=r.data.candidates[0].content.parts.map(function(pt){return pt.text||'';}).join(''); }catch(e){ resultEl.innerHTML='<div class="ai-msg ai-warn">La IA no devolvió un resultado interpretable.</div>'; return; }
+      var parsed=null; try{ parsed=JSON.parse(text.replace(/```json/gi,'').replace(/```/g,'').trim()); }catch(e){ resultEl.innerHTML='<div class="ai-msg ai-warn">No se pudo interpretar la respuesta.</div><pre style="white-space:pre-wrap;font-size:11px;color:var(--slate);margin-top:6px;">'+escapeHtml(text.slice(0,1500))+'</pre>'; return; }
+      aplicarEvalTecnicaGlobal(parsed, resultEl);
+    }).catch(function(err){ resultEl.innerHTML='<div class="ai-msg ai-warn">Fallo de conexión con Gemini: '+escapeHtml(err.message||String(err))+'</div>'; });
+  }
+
+  function aplicarEvalTecnicaGlobal(parsed, resultEl){
+    var evals = (parsed && parsed.evaluaciones) || [];
+    if(!evals.length){ resultEl.innerHTML='<div class="ai-msg ai-warn">La IA no devolvió evaluaciones. Verifica que el PDF sea la matriz de evaluación técnica.</div>'; return; }
+
+    var aplicados = [];   // {prov, filas:[{no,cumple,nota}]}
+    var sinCalce = [];    // nombres de la matriz que no calzaron con ningún proveedor
+    var provTocados = {};
+
+    evals.forEach(function(ev){
+      var m = matchProveedorPorNombre(ev.oferente);
+      if(!m){ sinCalce.push(ev.oferente || '(sin nombre)'); return; }
+      var p = m.prov;
+      provTocados[p.id] = true;
+      var filas = [];
+      (Array.isArray(ev.items)?ev.items:[]).forEach(function(it){
+        var no = Number(it.no);
+        if(!no || !state.items[no-1]) return;
+        var target = state.items[no-1];
+        syncItemOfertas(target);
+        var of = target.ofertas[p.id];
+        if(!of) return;
+        var cumple = (it.cumple===true);
+        // solo tocar el flag técnico; no forzamos estado de oferta aquí
+        of.cumpleTecnico = cumple ? 'si' : 'no';
+        filas.push({ no:no, cumple:cumple, nota:(it.nota||'') });
+      });
+      if(filas.length) aplicados.push({ prov:p, filas:filas });
+    });
+
+    renderProveedores(); renderItems(); renderReportPanels(); updateTotalBar();
+
+    // resumen visible de lo aplicado
+    var html='';
+    var totalFilas = aplicados.reduce(function(a,x){ return a + x.filas.length; }, 0);
+    if(!aplicados.length){
+      html += '<div class="ai-msg ai-warn">No se aplicó nada: ninguna columna de la matriz calzó con los proveedores registrados. Revisa que los nombres coincidan.</div>';
+    } else {
+      html += '<div class="ai-msg ai-ok">✓ Evaluación técnica aplicada a '+aplicados.length+' oferente(s), '+totalFilas+' celda(s) actualizada(s).'+(parsed.resumen?(' — '+escapeHtml(parsed.resumen)):'')+'</div>';
+      html += '<table class="ai-table"><thead><tr><th>Oferente</th><th>Ítem</th><th>Técnico</th><th>Nota</th></tr></thead><tbody>';
+      aplicados.forEach(function(a){
+        a.filas.forEach(function(f, i){
+          var cls = f.cumple ? 'sev-ok' : 'sev-crit';
+          var badge = f.cumple ? '<span class="ai-badge sev-ok">Cumple</span>' : '<span class="ai-badge sev-crit">No cumple</span>';
+          html += '<tr class="'+cls+'">'+(i===0?('<td rowspan="'+a.filas.length+'"><strong>'+escapeHtml(a.prov.nombre)+'</strong></td>'):'')+'<td>'+f.no+'</td><td>'+badge+'</td><td>'+escapeHtml(f.nota||'')+'</td></tr>';
+        });
+      });
+      html += '</tbody></table>';
+    }
+    if(sinCalce.length){
+      html += '<div class="ai-msg ai-warn" style="margin-top:8px">⚠ '+sinCalce.length+' columna(s) de la matriz NO calzaron con ningún proveedor registrado (no se aplicaron): '+escapeHtml(sinCalce.join('; '))+'. Verifica los nombres y vuelve a correr, o ajusta esos ítems a mano.</div>';
+    }
+    var noTocados = state.proveedores.filter(function(p){ return !provTocados[p.id]; });
+    if(noTocados.length){
+      html += '<div class="ai-msg ai-note" style="margin-top:8px">Sin cambios (no aparecieron en la matriz o no calzaron): '+escapeHtml(noTocados.map(function(p){return p.nombre;}).join('; '))+'.</div>';
+    }
+    html += '<div class="ai-disclaimer">Cumple/No cumple aplicado directo desde la matriz leída por IA. Revisa el resumen y corrige a mano cualquier celda si hiciera falta.</div>';
+    resultEl.innerHTML = html;
+  }
+
+  function wireEvalTecnicaGlobal(){
+    var addBtn = document.getElementById('et-add');
+    var fileInput = document.getElementById('et-file');
+    var runBtn = document.getElementById('et-run');
+    if(!addBtn || !fileInput || !runBtn) return;
+    addBtn.addEventListener('click', function(){ fileInput.click(); });
+    fileInput.addEventListener('change', function(){
+      var files = Array.prototype.slice.call(fileInput.files||[]);
+      files.forEach(function(f){ state.pdfEvalTecnica.push({ file:f, name:f.name }); });
+      fileInput.value='';
+      refreshEtTag();
+    });
+    runBtn.addEventListener('click', correrEvalTecnicaGlobal);
+    refreshEtTag();
+  }
+
+  init();
+  wireEvalTecnicaGlobal();
+
+})();
+</script>
+</body>
+</html>

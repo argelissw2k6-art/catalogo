@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Detector de Fraccionamiento · Compras en Claro (demo)</title>
+<meta name="robots" content="noindex">
+<style>
+  :root{
+    --verde:#3A7D7B; --verde-osc:#0F5257; --gris-bg:#F4F1EA; --borde:#E2DCCF;
+    --texto:#1E2A2B; --texto-2:#5F5E5A; --azul:#185FA5; --rojo:#A32D2D; --ambar:#854F0B;
+  }
+  *{box-sizing:border-box}
+  body{font-family:Arial,Helvetica,sans-serif;color:var(--texto);margin:0;background:#fff;line-height:1.5}
+  header{background:#fff;color:var(--texto);padding:20px 28px;border-bottom:1px solid var(--borde)}
+  header h1{color:var(--verde-osc)}
+  header h1{margin:0;font-size:20px;font-weight:600}
+  header p{margin:6px 0 0;font-size:13px;opacity:.9}
+  main{max-width:1180px;margin:0 auto;padding:24px 28px 60px}
+  .paso{border:1px solid var(--borde);border-radius:10px;padding:20px;margin-bottom:22px;background:#fff}
+  .paso h2{margin:0 0 4px;font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px}
+  .paso .num{background:var(--verde);color:#fff;width:24px;height:24px;border-radius:50%;
+    display:inline-flex;align-items:center;justify-content:center;font-size:13px;flex:0 0 auto}
+  .paso .desc{font-size:13px;color:var(--texto-2);margin:0 0 16px}
+  .campos{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .campos .ancho{grid-column:span 2}
+  .campos .todo{grid-column:1/-1}
+  label{display:block;font-size:12px;font-weight:600;margin-bottom:5px;color:var(--texto-2)}
+  input[type=text],input[type=number],input[type=date],select{
+    width:100%;padding:8px 10px;border:1px solid var(--borde);border-radius:6px;font-size:13px;
+    font-family:inherit;color:var(--texto)}
+  input:focus,select:focus{outline:2px solid var(--verde);border-color:var(--verde)}
+  .dropzone{border:2px dashed var(--borde);border-radius:8px;padding:26px;text-align:center;
+    cursor:pointer;transition:.15s;background:var(--gris-bg)}
+  .dropzone:hover,.dropzone.drag{border-color:var(--verde);background:#EAF3F2}
+  .dropzone strong{color:var(--verde-osc)}
+  .dropzone small{display:block;margin-top:6px;color:var(--texto-2);font-size:12px}
+  button{font-family:inherit;cursor:pointer;border:none;border-radius:6px;font-weight:600;font-size:13px}
+  .btn-primario{background:var(--verde);color:#fff;padding:11px 22px}
+  .btn-primario:hover{background:var(--verde-osc)}
+  .btn-primario:disabled{background:var(--borde);color:var(--texto-2);cursor:not-allowed}
+  .btn-sec{background:#fff;color:var(--texto);border:1px solid var(--borde);padding:7px 14px}
+  .btn-sec:hover{border-color:var(--verde);color:var(--verde-osc)}
+  .tabla-wrap{overflow-x:auto;border:1px solid var(--borde);border-radius:8px;margin-top:6px}
+  table{border-collapse:collapse;width:100%;font-size:12.5px}
+  th{background:var(--gris-bg);text-align:left;padding:8px 10px;font-weight:600;
+    border-bottom:2px solid var(--borde);white-space:nowrap}
+  td{padding:5px 8px;border-bottom:1px solid var(--borde);vertical-align:middle}
+  td.der,th.der{text-align:right;white-space:nowrap}
+  td input,td select{padding:6px 7px;font-size:12.5px}
+  .badge{display:inline-block;font-size:11px;padding:2px 9px;border-radius:10px;font-weight:600;white-space:nowrap}
+  .b-regular{background:#EAF3F2;color:var(--verde-osc)}
+  .b-presuncion{background:#FAEEDA;color:var(--ambar)}
+  .b-grave{background:#FCEBEB;color:var(--rojo)}
+  .b-gris{background:var(--gris-bg);color:var(--texto-2)}
+  .barra{display:flex;gap:12px;align-items:center;margin-top:16px;flex-wrap:wrap}
+  .aviso{font-size:12.5px;color:var(--ambar);background:#FAEEDA;border:1px solid #EF9F27;
+    border-radius:6px;padding:8px 12px;margin-top:12px}
+  .info{font-size:12.5px;color:var(--azul);background:#E6F1FB;border:1px solid #85B7EB;
+    border-radius:6px;padding:10px 14px;margin-bottom:14px}
+  .oculto{display:none}
+  .del{background:none;color:var(--rojo);font-size:16px;line-height:1;padding:2px 6px;border-radius:4px}
+  .del:hover{background:#FCEBEB}
+  .conteo{font-size:12.5px;color:var(--texto-2)}
+  .rubro{border:1px solid var(--borde);border-left:6px solid var(--verde);border-radius:8px;padding:14px 16px;margin-bottom:14px}
+  .rubro.presuncion{border-left-color:#EF9F27}
+  .rubro.grave{border-left-color:var(--rojo)}
+  .rubro h3{margin:0 0 8px;font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:8px 0 10px}
+  .kpi{background:var(--gris-bg);border-radius:6px;padding:8px 10px}
+  .kpi span{display:block;font-size:11px;color:var(--texto-2)}
+  .kpi b{font-size:14px}
+  .razon{font-size:13px;margin:6px 0}
+  tr.nueva td{background:#E6F1FB}
+  tr.excl td{color:#9a988f}
+  details summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--texto-2)}
+  .chk{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:400;color:var(--texto)}
+  .tabs{display:flex;gap:6px;margin-bottom:14px}
+  .tab{background:#fff;border:1px solid var(--borde);padding:7px 14px}
+  .tab.activo{background:var(--verde-osc);color:#fff;border-color:var(--verde-osc)}
+  .pie{font-size:11.5px;color:var(--texto-2);margin-top:10px}
+  @media print{
+    header,.no-print,.paso.no-print{display:none!important}
+    main{padding:0;max-width:none}
+    .paso{border:none;padding:0}
+    .rubro{break-inside:avoid}
+  }
+</style>
+<style>
+  .cc-demo-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#0F5257;color:#fff;
+    padding:8px 18px;font:13px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;border-bottom:3px solid #D9A441;position:relative;z-index:20}
+  .cc-demo-bar a.cc-brand{color:#fff;font-weight:700;text-decoration:none;letter-spacing:.03em;text-transform:uppercase;font-size:12px;
+    border-left:3px solid #D9A441;padding-left:8px}
+  .cc-demo-bar a.cc-brand:hover{text-decoration:underline}
+  .cc-demo-bar .cc-txt{flex:1;min-width:220px;opacity:.92}
+  .cc-demo-bar button{font:inherit;font-weight:700;background:#D9A441;color:#1E2A2B;border:none;border-radius:6px;padding:7px 14px;cursor:pointer}
+  .cc-demo-bar button:hover{background:#E6B65C}
+  @media print{.cc-demo-bar{display:none!important}}
+</style>
+<script src="../../datos/institucion.js"></script>
+<script>/* si el archivo se abre suelto, sin la carpeta datos/ */
+window.DEMO_INSTITUCION = window.DEMO_INSTITUCION || {"catalogo": {"nombre": "Compras en Claro"}, "institucion": {"nombre": "Instituto Nacional de Servicios Públicos Integrados", "siglas": "INSEPI", "direccion": "Av. Los Próceres Imaginarios núm. 100, Santo Domingo", "telefono": "809-000-0000", "correoCompras": "compras@insepi.demo", "web": "www.insepi.demo", "unidadCompras": "Departamento de Compras y Contrataciones"}};</script>
+</head>
+<body>
+<div class="cc-demo-bar" role="note"><a class="cc-brand" href="../../" title="Volver al catálogo">← Compras en Claro</a><span class="cc-txt">Demostración con datos ficticios del <b>INSEPI</b>. El ejemplo trae una base de solicitudes y una solicitud nueva que acumula por encima del umbral.</span><button type="button" id="cc-ejemplo">Cargar ejemplo</button></div>
+<header>
+  <h1>Detector de Fraccionamiento <span style="font-weight:400;opacity:.75;font-size:15px">v2</span></h1>
+  <p>Carga la base de solicitudes de compra (CSV o Excel), agrega una solicitud nueva y evalúa por rubro (clase UNSPSC) si el acumulado de los últimos 3 meses, dentro del mismo año, exige una modalidad de mayor cuantía. Funciona sin conexión.</p>
+</header>
+<main>
+
+  <!-- PASO 1 -->
+  <div class="paso no-print">
+    <h2><span class="num">1</span> Base de solicitudes</h2>
+    <p class="desc">Exportación de la lista de solicitudes de compra (una fila por ítem). Columnas usadas: <code>No_Solicitud</code>, <code>Codigo_Proceso</code>, <code>nombre Objeto</code>, <code>Fecha</code>, <code>Codigo_Rubro</code>, <code>Monto</code>, <code>MIPYME</code>, <code>Estado_Proceso</code> y, si existe, <code>Estado_Fraccionamiento</code>.</p>
+    <div class="dropzone" id="dz">
+      <strong>Arrastra aquí el CSV o Excel</strong> o haz clic para elegirlo
+      <small>.csv (separado por coma o punto y coma) o .xlsx (primera hoja)</small>
+    </div>
+    <input type="file" id="fBase" accept=".csv,.xlsx,.txt" class="oculto">
+    <div id="resBase" class="conteo" style="margin-top:10px"></div>
+    <div id="avisosBase"></div>
+  </div>
+
+  <!-- PASO 2 -->
+  <div class="paso no-print">
+    <h2><span class="num">2</span> Solicitud nueva, antes de subirla a la lista</h2>
+    <p class="desc">Escribe aquí la solicitud que todavía no está en la lista oficial, o carga sus ítems desde un CSV/Excel con las mismas columnas. Se compara contra la base del paso 1 y <b>no modifica la lista ni el archivo cargado</b>. Opcionalmente puedes elegir una solicitud que ya esté en la base para revisarla como si se estuviera creando.</p>
+    <div class="barra" style="margin:0 0 14px"><button class="btn-sec" id="btnCargarSol">Cargar ítems de la solicitud desde CSV/Excel</button><input type="file" id="fSol" accept=".csv,.xlsx,.txt" class="oculto"><span class="conteo" id="resSol"></span></div>
+    <div class="campos">
+      <div class="ancho">
+        <label for="selExistente">Revisar una solicitud que ya está en la base (opcional)</label>
+        <select id="selExistente" disabled><option value="">— Solicitud nueva (manual) —</option></select>
+      </div>
+      <div>
+        <label for="nSol">No. de solicitud</label>
+        <input type="text" id="nSol" placeholder="Ej. 381">
+      </div>
+      <div>
+        <label for="nFecha">Fecha de la solicitud</label>
+        <input type="date" id="nFecha">
+      </div>
+      <div class="ancho">
+        <label for="nProc">Código de proceso</label>
+        <input type="text" id="nProc" placeholder="Ej. INSEPI-DAF-CM-2026-0170">
+      </div>
+      <div>
+        <label for="nMod">Modalidad usada</label>
+        <select id="nMod">
+          <option value="0">Según el código</option>
+          <option value="1">Compra por debajo del umbral (CDU)</option>
+          <option value="2">Compra menor (CM)</option>
+          <option value="3">Comparación de precios (CP)</option>
+          <option value="4">Licitación pública (LPN)</option>
+        </select>
+      </div>
+      <div>
+        <label for="nMipyme">Dirigida a MIPYME</label>
+        <select id="nMipyme"><option>No</option><option>Sí</option></select>
+      </div>
+      <div class="todo">
+        <label for="nObj">Objeto</label>
+        <input type="text" id="nObj" placeholder="Objeto de la contratación">
+      </div>
+    </div>
+    <div class="tabla-wrap" style="margin-top:14px">
+      <table>
+        <thead><tr><th style="width:40px">#</th><th style="width:170px">Código rubro (clase UNSPSC)</th><th>Descripción del ítem</th><th class="der" style="width:170px">Monto RD$</th><th style="width:40px"></th></tr></thead>
+        <tbody id="tbItems"></tbody>
+      </table>
+    </div>
+    <div class="barra">
+      <button class="btn-sec" id="btnAddItem">+ Agregar ítem</button>
+      <span class="conteo" id="totItems"></span>
+    </div>
+
+    <details style="margin-top:16px">
+      <summary>Ajustes de la evaluación</summary>
+      <div class="campos" style="margin-top:12px">
+        <div>
+          <label for="oVentana">Ventana (meses hacia atrás)</label>
+          <input type="number" id="oVentana" value="3" min="1" max="12">
+        </div>
+        <div class="ancho" style="display:flex;flex-direction:column;justify-content:flex-end;gap:4px">
+          <label class="chk"><input type="checkbox" id="oAnio" checked> No cruzar al año anterior (la ventana empieza como máximo el 1 de enero)</label>
+          <label class="chk"><input type="checkbox" id="oMipyme" checked> Excluir procesos dirigidos a MIPYME (regla del flujo)</label>
+          <label class="chk"><input type="checkbox" id="oDesierto" checked> Excluir procesos desiertos o cancelados</label>
+          <label class="chk"><input type="checkbox" id="oAncla" checked> Cerrar la ventana en la última fecha de publicación del rubro, no en la fecha de la solicitud</label>
+        </div>
+        <div></div>
+        <div class="todo"><label>Umbrales de bienes y servicios (RD$, monto mínimo de cada modalidad)</label></div>
+        <div><label for="u2">Compra menor desde</label><input type="number" step="0.01" id="u2" value="268111.38"></div>
+        <div><label for="u3">Comparación de precios desde</label><input type="number" step="0.01" id="u3" value="2010835.38"></div>
+        <div><label for="u4">Licitación pública desde</label><input type="number" step="0.01" id="u4" value="6436757.51"></div>
+        <div><label for="uDesde">Vigentes desde</label><input type="date" id="uDesde" value="2026-04-01"></div>
+        <div><label for="uHasta">Vigentes hasta</label><input type="date" id="uHasta" value="2026-12-31"></div>
+        <div class="ancho conteo" style="align-self:end">Valores de referencia del período, publicados por el órgano rector de las compras públicas (cargados como ejemplo). Para otro período, escribe sus umbrales y fechas.</div>
+      </div>
+    </details>
+
+    <div class="barra">
+      <button class="btn-primario" id="btnEvaluar" disabled>Evaluar fraccionamiento</button>
+      <button class="btn-sec" id="btnLimpiar">Limpiar</button>
+      <button class="btn-sec" id="btnExpJson">Exportar JSON</button>
+      <button class="btn-sec" id="btnImpJson">Importar JSON</button>
+      <input type="file" id="fJson" accept=".json" class="oculto">
+    </div>
+  </div>
+
+  <!-- PASO 3 -->
+  <div class="paso" id="pasoRes">
+    <h2><span class="num">3</span> Resultado</h2>
+    <div class="tabs no-print">
+      <button class="tab activo" data-tab="tSol">Solicitud evaluada</button>
+      <button class="tab" data-tab="tAud">Auditoría de toda la base</button>
+    </div>
+    <div id="tSol">
+      <div id="resultado" class="conteo">Carga la base y la solicitud, luego pulsa «Evaluar fraccionamiento».</div>
+      <div class="barra no-print"><button class="btn-sec" id="btnImprimir" disabled>Imprimir / guardar PDF</button></div>
+    </div>
+    <div id="tAud" class="oculto">
+      <p class="desc">Recalcula cada ítem de la base con el estado que tenía la lista cuando se creó y lo compara con la columna <code>Estado_Fraccionamiento</code>. Sirve para validar la herramienta y para detectar ítems que hoy quedarían en otro estado.</p>
+      <div class="barra no-print" style="margin-top:0"><button class="btn-sec" id="btnAuditar" disabled>Auditar la base</button></div>
+      <div id="auditoria"></div>
+    </div>
+  </div>
+
+  <div class="pie">
+    Criterio: rubro = clase UNSPSC (tercer nivel). Se acumulan los montos del mismo rubro en procesos publicados dentro de los 3 meses anteriores al cierre de la ventana, sin cruzar al año anterior. El cierre de la ventana es la última fecha de publicación del rubro entre los procesos ya cargados, que puede ser posterior a la fecha de la solicitud evaluada. Los umbrales se aplican según la fecha de la solicitud. La regla de los 3 meses es un criterio interno de control de esta demostración.
+    <b>Grave</b>: dos o más procesos distintos y el acumulado exige una modalidad mayor que la usada. <b>Presunción</b>: dos o más procesos y el acumulado exige compra menor o superior, pero la modalidad usada alcanza. <b>Regular</b>: en otro caso, o si la solicitud es dirigida a MIPYME con la exclusión activa.
+    Resultado indicativo para revisión del Comité de Compras y Contrataciones.
+  </div>
+</main>
+
+<script>
+'use strict';
+/* ====================== Utilidades ====================== */
+const $ = id => document.getElementById(id);
+const MOD = {0:'No identificada',1:'Compra por debajo del umbral (CDU)',2:'Compra menor (CM)',3:'Comparación de precios (CP)',4:'Licitación pública (LPN)'};
+const MOD_CORTO = {0:'—',1:'CDU',2:'CM',3:'CP',4:'LPN'};
+const fmt = n => (Number(n)||0).toLocaleString('es-DO',{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc = s => String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm = s => String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const DIA = 86400000;
+function sello(){ const d=new Date(),p=n=>String(n).padStart(2,'0');
+  return `${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`; }
+function fechaTxt(t){ if(t==null||isNaN(t)) return ''; const d=new Date(t); return `${d.getUTCDate()}/${d.getUTCMonth()+1}/${d.getUTCFullYear()}`; }
+function fechaISO(t){ if(t==null||isNaN(t)) return ''; return new Date(t).toISOString().slice(0,10); }
+
+function parseMonto(v){
+  if(typeof v==='number') return v;
+  let s=String(v||'').replace(/[^\d.,\-]/g,'');
+  if(!s) return 0;
+  // 1,234.56 (formato de la lista) / 1.234,56 (formato europeo)
+  if(s.includes(',') && s.includes('.')){
+    if(s.lastIndexOf(',')>s.lastIndexOf('.')) s=s.replace(/\./g,'').replace(',','.'); else s=s.replace(/,/g,'');
+  } else if(s.includes(',')){
+    const partes=s.split(','); s = (partes.length===2 && partes[1].length!==3) ? s.replace(',','.') : s.replace(/,/g,'');
+  }
+  const n=parseFloat(s); return isNaN(n)?0:n;
+}
+// Devuelve milisegundos UTC (medianoche) o NaN
+function parseFecha(v){
+  if(v==null||v==='') return NaN;
+  if(typeof v==='number'){ // serial de Excel
+    return Math.round((v-25569))*DIA;
+  }
+  const s=String(v).trim();
+  let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if(m) return Date.UTC(+m[1],+m[2]-1,+m[3]);
+  m=s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/);
+  if(m){ let y=+m[3]; if(y<100) y+=2000; return Date.UTC(y,+m[2]-1,+m[1]); }  // d/m/aaaa
+  if(/^\d+(\.\d+)?$/.test(s)) return parseFecha(parseFloat(s));
+  return NaN;
+}
+// Fecha y hora de "Creado" (d/m/aaaa hh:mm AM/PM) para ordenar
+function parseCreado(v){
+  if(typeof v==='number') return (v-25569)*DIA;
+  const s=String(v||'').trim();
+  const m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{2})(?::\d{2})?\s*([AaPp])?/);
+  if(!m) return parseFecha(s);
+  let h=+m[4]; const ap=(m[6]||'').toLowerCase();
+  if(ap==='p'&&h<12) h+=12; if(ap==='a'&&h===12) h=0;
+  return Date.UTC(+m[3],+m[2]-1,+m[1],h,+m[5]);
+}
+function rubroClase(v){
+  const d=String(v||'').replace(/\D/g,'');
+  if(d.length<6) return '';
+  return d.slice(0,6)+'00';
+}
+function nivelPorCodigo(c){
+  const s=String(c||'').trim().toUpperCase();
+  for(const [k,n] of [['LPN',4],['CP',3],['CM',2],['CDU',1]]){
+    if(s.startsWith(k+'-') || s.includes('-'+k+'-')) return n;
+  }
+  return 0;
+}
+
+/* ====================== Lectura de CSV ====================== */
+function parseCSV(txt){
+  txt=txt.replace(/^﻿/,'');
+  const primera=txt.split(/\r?\n/,1)[0];
+  const sep=(primera.split(';').length>primera.split(',').length)?';':',';
+  const filas=[]; let fila=[], campo='', comillas=false;
+  for(let i=0;i<txt.length;i++){
+    const c=txt[i];
+    if(comillas){
+      if(c==='"'){ if(txt[i+1]==='"'){campo+='"';i++;} else comillas=false; }
+      else campo+=c;
+    } else if(c==='"') comillas=true;
+    else if(c===sep){ fila.push(campo); campo=''; }
+    else if(c==='\n'||c==='\r'){ if(c==='\r'&&txt[i+1]==='\n') i++; fila.push(campo); filas.push(fila); fila=[]; campo=''; }
+    else campo+=c;
+  }
+  if(campo!==''||fila.length){ fila.push(campo); filas.push(fila); }
+  return filas.filter(f=>f.some(x=>String(x).trim()!==''));
+}
+
+/* ====================== Lectura de XLSX (sin librerías) ====================== */
+async function inflar(datos){
+  const ds=new DecompressionStream('deflate-raw');
+  const stream=new Blob([datos]).stream().pipeThrough(ds);
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+async function leerZip(buf){
+  const dv=new DataView(buf), u8=new Uint8Array(buf);
+  let eocd=-1;
+  for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-65557);i--){ if(dv.getUint32(i,true)===0x06054b50){eocd=i;break;} }
+  if(eocd<0) throw new Error('El archivo no es un .xlsx válido.');
+  const n=dv.getUint16(eocd+10,true); let p=dv.getUint32(eocd+16,true);
+  const dec=new TextDecoder(); const archivos={};
+  for(let k=0;k<n;k++){
+    if(dv.getUint32(p,true)!==0x02014b50) break;
+    const metodo=dv.getUint16(p+10,true), tam=dv.getUint32(p+20,true);
+    const lnom=dv.getUint16(p+28,true), lext=dv.getUint16(p+30,true), lcom=dv.getUint16(p+32,true);
+    const off=dv.getUint32(p+42,true);
+    const nombre=dec.decode(u8.subarray(p+46,p+46+lnom));
+    archivos[nombre]={metodo,tam,off};
+    p+=46+lnom+lext+lcom;
+  }
+  return async nombre=>{
+    const a=archivos[nombre]; if(!a) return null;
+    const ini=a.off+30+dv.getUint16(a.off+26,true)+dv.getUint16(a.off+28,true);
+    const datos=u8.subarray(ini,ini+a.tam);
+    const bytes=a.metodo===0?datos:await inflar(datos);
+    return dec.decode(bytes);
+  };
+}
+function colIdx(ref){ const m=ref.match(/^[A-Z]+/); let n=0; for(const ch of m[0]) n=n*26+ch.charCodeAt(0)-64; return n-1; }
+async function parseXLSX(buf){
+  const leer=await leerZip(buf);
+  const xml=s=>new DOMParser().parseFromString(s,'application/xml');
+  const wb=xml(await leer('xl/workbook.xml'));
+  const hoja=wb.getElementsByTagName('sheet')[0];
+  const rid=hoja.getAttribute('r:id')||hoja.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id');
+  let ruta='xl/worksheets/sheet1.xml';
+  const relsTxt=await leer('xl/_rels/workbook.xml.rels');
+  if(relsTxt){
+    for(const r of xml(relsTxt).getElementsByTagName('Relationship')){
+      if(r.getAttribute('Id')===rid){ let t=r.getAttribute('Target'); ruta=t.startsWith('/')?t.slice(1):'xl/'+t.replace(/^\.\//,''); }
+    }
+  }
+  const compartidas=[];
+  const ssTxt=await leer('xl/sharedStrings.xml');
+  if(ssTxt){ for(const si of xml(ssTxt).getElementsByTagName('si')){ let t=''; for(const x of si.getElementsByTagName('t')) t+=x.textContent; compartidas.push(t);} }
+  const sh=xml(await leer(ruta));
+  const filas=[];
+  for(const row of sh.getElementsByTagName('row')){
+    const f=[];
+    for(const c of row.getElementsByTagName('c')){
+      const i=colIdx(c.getAttribute('r')), t=c.getAttribute('t');
+      const v=c.getElementsByTagName('v')[0]; let val='';
+      if(t==='s') val=compartidas[+(v&&v.textContent)]||'';
+      else if(t==='inlineStr'){ for(const x of c.getElementsByTagName('t')) val+=x.textContent; }
+      else if(t==='str'||t==='b'||t==='e') val=v?v.textContent:'';
+      else val=v? Number(v.textContent) : '';
+      f[i]=val;
+    }
+    for(let i=0;i<f.length;i++) if(f[i]===undefined) f[i]='';
+    filas.push(f);
+  }
+  return filas.filter(f=>f.some(x=>String(x).trim()!==''));
+}
+
+/* ====================== Base ====================== */
+const COLS = {
+  id:['id'], sol:['nosolicitud','numerosolicitud','solicitud'], proc:['codigoproceso','proceso'],
+  obj:['nombreobjeto','objeto'], item:['item'], fecha:['fecha'], rubro:['codigorubro','rubro'],
+  codItem:['codigoitem'], art:['descarticulo','articulo'], subclase:['descsubclase'],
+  monto:['monto','montototal'], mipyme:['mipyme'], estFr:['estadofraccionamiento'],
+  estProc:['estadoproceso'], creado:['creado']
+};
+let BASE=[];        // filas normalizadas
+let NUEVA=null;     // solicitud a evaluar
+let ULTIMO=null;    // último resultado
+
+function construirBase(filas){
+  const enc=filas[0].map(norm); const ix={};
+  for(const k in COLS){ ix[k]=enc.findIndex(h=>COLS[k].includes(h)); }
+  const faltan=['proc','fecha','monto'].filter(k=>ix[k]<0);
+  if(ix.rubro<0 && ix.codItem<0) faltan.push('rubro');
+  if(faltan.length) throw new Error('Faltan columnas obligatorias: '+faltan.join(', ')+'. Encabezados leídos: '+filas[0].join(' | '));
+  const g=(f,k)=>(ix[k]>=0 && f[ix[k]]!=null)?f[ix[k]]:'';
+  const out=[]; const avisos={sinRubro:0,sinFecha:0,rubroDerivado:0};
+  filas.slice(1).forEach((f,n)=>{
+    let rubro=rubroClase(g(f,'rubro'));
+    if(!rubro && g(f,'codItem')){ rubro=rubroClase(g(f,'codItem')); if(rubro) avisos.rubroDerivado++; }
+    const fecha=parseFecha(g(f,'fecha'));
+    if(!rubro) avisos.sinRubro++;
+    if(isNaN(fecha)) avisos.sinFecha++;
+    const idNum=parseFloat(g(f,'id'));
+    const creado=ix.creado>=0?parseCreado(g(f,'creado')):NaN;
+    out.push({
+      id: isNaN(idNum)? n+1 : idNum,
+      orden: !isNaN(creado)? creado : (isNaN(idNum)? n : idNum),
+      sol:String(g(f,'sol')).trim(), proc:String(g(f,'proc')).trim(), obj:String(g(f,'obj')).trim(),
+      item:String(g(f,'item')).trim(), fecha, rubro, art:String(g(f,'art')||g(f,'subclase')).trim(),
+      monto:parseMonto(g(f,'monto')), mipyme:/^s/i.test(String(g(f,'mipyme')).trim()),
+      estFr:String(g(f,'estFr')).trim(), estProc:String(g(f,'estProc')).trim()
+    });
+  });
+  // Si no hay "Creado" ni ID, el orden es el de la fila. Si hay ID pero no Creado, el orden es el ID.
+  return {filas:out, avisos, tieneEstFr: ix.estFr>=0};
+}
+
+async function cargarArchivo(file){
+  $('resBase').textContent='Leyendo '+file.name+'…'; $('avisosBase').innerHTML='';
+  try{
+    const buf=await file.arrayBuffer();
+    let filas;
+    if(/\.xlsx$/i.test(file.name)) filas=await parseXLSX(buf);
+    else filas=parseCSV(new TextDecoder('utf-8').decode(buf));
+    if(filas.length<2) throw new Error('El archivo no trae filas de datos.');
+    const r=construirBase(filas);
+    BASE=r.filas; BASE.tieneEstFr=r.tieneEstFr;
+    const sols=new Set(BASE.map(x=>x.sol)), rub=new Set(BASE.map(x=>x.rubro).filter(Boolean));
+    const fechas=BASE.map(x=>x.fecha).filter(x=>!isNaN(x));
+    $('resBase').innerHTML=`<b>${esc(file.name)}</b>: ${BASE.length} ítems, ${sols.size} solicitudes, ${rub.size} rubros. Fechas del ${fechaTxt(Math.min(...fechas))} al ${fechaTxt(Math.max(...fechas))}.`;
+    const av=[];
+    if(r.avisos.sinRubro) av.push(`${r.avisos.sinRubro} ítem(s) sin código de rubro: no se pueden acumular.`);
+    if(r.avisos.sinFecha) av.push(`${r.avisos.sinFecha} ítem(s) sin fecha legible: quedan fuera de la ventana.`);
+    if(r.avisos.rubroDerivado) av.push(`${r.avisos.rubroDerivado} ítem(s) sin Codigo_Rubro: se tomó la clase del Codigo_Item.`);
+    if(av.length) $('avisosBase').innerHTML='<div class="aviso">'+av.map(esc).join('<br>')+'</div>';
+    llenarSelector();
+    $('btnAuditar').disabled=false;
+    actualizarBoton();
+  }catch(e){
+    BASE=[]; $('resBase').innerHTML=''; $('avisosBase').innerHTML='<div class="aviso">No se pudo leer el archivo: '+esc(e.message)+'</div>';
+    $('selExistente').disabled=true; $('btnAuditar').disabled=true; actualizarBoton();
+  }
+}
+
+function llenarSelector(){
+  const s=$('selExistente'); const mapa=new Map();
+  for(const x of BASE){ const k=x.sol+'||'+x.proc; if(!mapa.has(k)) mapa.set(k,x); }
+  const lista=[...mapa.values()].sort((a,b)=>(parseFloat(b.sol)||0)-(parseFloat(a.sol)||0));
+  s.innerHTML='<option value="">— Solicitud nueva (manual) —</option>'+lista.map(x=>
+    `<option value="${esc(x.sol+'||'+x.proc)}">Sol. ${esc(x.sol)} · ${esc(x.proc)} · ${esc((x.obj||'').slice(0,70))}</option>`).join('');
+  s.disabled=false;
+}
+
+/* ====================== Ítems de la solicitud ====================== */
+function filaItem(it={}){
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td class="n"></td>
+    <td><input type="text" class="iRubro" placeholder="8 dígitos" value="${esc(it.rubro||'')}"></td>
+    <td><input type="text" class="iDesc" value="${esc(it.desc||'')}"></td>
+    <td><input type="text" class="iMonto" style="text-align:right" value="${it.monto!=null&&it.monto!==''?esc(fmt(it.monto)):''}"></td>
+    <td><button class="del" title="Quitar">×</button></td>`;
+  tr.querySelector('.del').onclick=()=>{ tr.remove(); renumerar(); };
+  tr.querySelectorAll('input').forEach(i=>i.addEventListener('input',renumerar));
+  tr.querySelector('.iMonto').addEventListener('blur',e=>{ const v=e.target.value.trim(); if(v) e.target.value=fmt(parseMonto(v)); });
+  $('tbItems').appendChild(tr); renumerar();
+}
+function renumerar(){
+  let tot=0; [...$('tbItems').rows].forEach((r,i)=>{ r.querySelector('.n').textContent=i+1; tot+=parseMonto(r.querySelector('.iMonto').value); });
+  $('totItems').textContent=$('tbItems').rows.length?`Total de la solicitud: RD$ ${fmt(tot)}`:'';
+  actualizarBoton();
+}
+function leerItems(){
+  return [...$('tbItems').rows].map(r=>({
+    rubroOrig:r.querySelector('.iRubro').value.trim(),
+    rubro:rubroClase(r.querySelector('.iRubro').value),
+    desc:r.querySelector('.iDesc').value.trim(),
+    monto:parseMonto(r.querySelector('.iMonto').value)
+  })).filter(x=>x.rubroOrig||x.desc||x.monto);
+}
+function actualizarBoton(){
+  $('btnEvaluar').disabled=!(BASE.length && $('tbItems').rows.length);
+}
+
+$('selExistente').onchange=()=>{
+  const k=$('selExistente').value; if(!k) return;
+  const [sol,proc]=k.split('||');
+  const filas=BASE.filter(x=>x.sol===sol && x.proc===proc);
+  const x=filas[0];
+  $('nSol').value=sol; $('nProc').value=proc; $('nObj').value=x.obj;
+  $('nFecha').value=fechaISO(x.fecha); $('nMipyme').value=x.mipyme?'Sí':'No'; $('nMod').value='0';
+  $('tbItems').innerHTML='';
+  filas.forEach(f=>filaItem({rubro:f.rubro,desc:f.art,monto:f.monto}));
+};
+
+/* ====================== Motor de evaluación ====================== */
+function opciones(){
+  return {
+    ventana:Math.max(1,parseInt($('oVentana').value)||3), mismoAnio:$('oAnio').checked,
+    exclMipyme:$('oMipyme').checked, exclDesierto:$('oDesierto').checked, anclaUltima:$('oAncla').checked,
+    u2:parseFloat($('u2').value)||268111.38, u3:parseFloat($('u3').value)||2010835.38,
+    u4:parseFloat($('u4').value)||6436757.51,
+    desde:parseFecha($('uDesde').value), hasta:parseFecha($('uHasta').value)
+  };
+}
+function sumarMeses(fecha,n){
+  const d=new Date(fecha); let y=d.getUTCFullYear(), m=d.getUTCMonth()+n;
+  while(m>11){ m-=12; y++; }
+  const ultimo=new Date(Date.UTC(y,m+1,0)).getUTCDate();
+  return Date.UTC(y,m,Math.min(d.getUTCDate(),ultimo));
+}
+// Inicio de la ventana: N meses de calendario antes del cierre (ancla), sin cruzar
+// el 1 de enero del año de la solicitud, y sin dejar fuera a la propia solicitud.
+function inicioVentana(ancla,fechaSol,o){
+  const d=new Date(ancla); let y=d.getUTCFullYear(), m=d.getUTCMonth()-o.ventana;
+  while(m<0){ m+=12; y--; }
+  const ultimo=new Date(Date.UTC(y,m+1,0)).getUTCDate();
+  let ini=Date.UTC(y,m,Math.min(d.getUTCDate(),ultimo));
+  if(o.mismoAnio) ini=Math.max(ini,Date.UTC(new Date(fechaSol).getUTCFullYear(),0,1));
+  return Math.min(ini,fechaSol);
+}
+// ¿Esta fila de la base es de la misma solicitud que se está evaluando?
+function esPropia(x,sol){
+  const p=String(sol.proc||'').trim().toUpperCase(), n=String(sol.sol||'').trim();
+  if(p) return String(x.proc||'').trim().toUpperCase()===p;
+  if(n) return String(x.sol||'').trim()===n;
+  return false;
+}
+function umbralesAplican(fecha,o){
+  if(isNaN(fecha)) return false;
+  if(!isNaN(o.desde) && fecha<o.desde) return false;
+  if(!isNaN(o.hasta) && fecha>o.hasta) return false;
+  return true;
+}
+function nivelExigido(acum,o){ return acum>=o.u4?4: acum>=o.u3?3: acum>=o.u2?2:1; }
+
+/* Evalúa un rubro de una solicitud.
+   historicas: filas de la base que ya existían.
+   nuevas: ítems de la solicitud (del mismo rubro). */
+function evaluarRubro(sol, rubro, nuevas, historicas, o){
+  const delRubro=historicas.filter(x=>x.rubro===rubro);
+  // 1) Exclusiones que no dependen de la ventana
+  const motivoDuro = x => {
+    if(o.exclDesierto && x.estProc) return x.estProc;
+    if(o.exclMipyme && x.mipyme) return 'MIPYME';
+    if(isNaN(x.fecha)) return 'Sin fecha';
+    return null;
+  };
+  const vivas=[], excluidas=[];
+  for(const x of delRubro){ const m=motivoDuro(x); if(m) excluidas.push({...x,motivo:m}); else vivas.push(x); }
+  // 2) Cierre de la ventana: última fecha de publicación del rubro entre lo ya cargado.
+  //    El tope evita que una publicación muy posterior deje fuera a la propia solicitud.
+  let ancla=sol.fecha, anclaProc='';
+  if(o.anclaUltima && !isNaN(sol.fecha)){
+    const tope=sumarMeses(sol.fecha,o.ventana);
+    for(const x of vivas) if(x.fecha>ancla && x.fecha<=tope){ ancla=x.fecha; anclaProc=x.proc; }
+  }
+  const ini = isNaN(sol.fecha)? NaN : inicioVentana(ancla,sol.fecha,o);
+  // 3) Reparto por ventana
+  const cuentan=[];
+  for(const x of vivas){
+    if(isNaN(sol.fecha)){ cuentan.push(x); continue; }
+    if(x.fecha<ini || x.fecha>ancla) excluidas.push({...x,motivo:'Fuera de ventana'}); else cuentan.push(x);
+  }
+  excluidas.sort((a,b)=>(b.fecha||0)-(a.fecha||0));
+  const montoNuevo=nuevas.reduce((s,x)=>s+x.monto,0);
+  const solCuenta = !(o.exclMipyme && sol.mipyme);
+  const acumulado=cuentan.reduce((s,x)=>s+x.monto,0) + (solCuenta?montoNuevo:0);
+  const procesos=new Set(cuentan.map(x=>x.proc.toUpperCase())); if(solCuenta) procesos.add((sol.proc||'(solicitud nueva)').toUpperCase());
+  const usado=sol.nivel||nivelPorCodigo(sol.proc);
+  const exigido=nivelExigido(acumulado,o);
+  let estado='Regular', razon;
+  if(!solCuenta){
+    razon='La solicitud es dirigida a MIPYME y la exclusión de MIPYME está activa: no se evalúa.';
+  } else if(procesos.size>=2 && exigido>=2){
+    if(usado && exigido>usado){ estado='Grave'; razon=`Con ${procesos.size} procesos distintos del rubro en la ventana, el acumulado de RD$ ${fmt(acumulado)} exige ${MOD[exigido]} y se está usando ${MOD[usado]}. Posible elusión de la modalidad de mayor cuantía.`; }
+    else if(!usado){ estado='Presunción'; razon=`El código de proceso no permite identificar la modalidad usada. El acumulado de RD$ ${fmt(acumulado)} en ${procesos.size} procesos exige ${MOD[exigido]}. Indica la modalidad usada para precisar el resultado.`; }
+    else { estado='Presunción'; razon=`El rubro se repite en ${procesos.size} procesos distintos dentro de la ventana. El acumulado de RD$ ${fmt(acumulado)} exige ${MOD[exigido]} y la modalidad usada (${MOD[usado]}) alcanza, pero la repetición amerita revisión.`; }
+  } else if(procesos.size<2){
+    razon=`No hay otros procesos del mismo rubro en la ventana (${fechaTxt(ini)} al ${fechaTxt(ancla)}).`+ (exigido>usado&&usado?` Ojo: el monto de la propia solicitud exige ${MOD[exigido]}.`:'');
+  } else {
+    razon=`Hay ${procesos.size} procesos del rubro en la ventana, pero el acumulado (RD$ ${fmt(acumulado)}) no alcanza el umbral de compra menor.`;
+  }
+  const faltante = exigido<4 ? ({1:o.u2,2:o.u3,3:o.u4}[exigido]-acumulado) : 0;
+  const umbralOk=umbralesAplican(sol.fecha,o);
+  return {umbralOk,ini,ancla,anclaProc,rubro,estado,razon,acumulado,montoNuevo,procesos:[...procesos],usado,exigido,cuentan,excluidas,nuevas,faltante,solCuenta};
+}
+
+function evaluarSolicitud(){
+  const o=opciones();
+  const items=leerItems();
+  const sol={
+    sol:$('nSol').value.trim(), proc:$('nProc').value.trim(), obj:$('nObj').value.trim(),
+    fecha:parseFecha($('nFecha').value), mipyme:$('nMipyme').value==='Sí', nivel:parseInt($('nMod').value)||0
+  };
+  const errores=[];
+  if(isNaN(sol.fecha)) errores.push('Indica la fecha de la solicitud.');
+  const malos=items.filter(x=>!x.rubro); if(malos.length) errores.push(`${malos.length} ítem(s) sin código de rubro válido (se necesitan al menos 6 dígitos).`);
+  if(!items.length) errores.push('Agrega al menos un ítem.');
+  if(errores.length){ $('resultado').innerHTML='<div class="aviso">'+errores.map(esc).join('<br>')+'</div>'; return; }
+
+  // Base histórica: si la solicitud viene de la base, solo lo que existía antes de ella.
+  // En cualquier caso, nunca se incluyen las filas de la propia solicitud.
+  let historicas=BASE; let modo='nueva'; let dedup=0;
+  const k=$('selExistente').value;
+  if(k){
+    const [s,p]=k.split('||');
+    const propias=BASE.filter(x=>x.sol===s && x.proc===p);
+    if(propias.length && s===sol.sol && p===sol.proc){
+      const corte=Math.min(...propias.map(x=>x.orden));
+      historicas=BASE.filter(x=>!(x.sol===s && x.proc===p) && x.orden<corte);
+      modo='existente';
+    }
+  }
+  if(modo==='nueva'){
+    const antes=historicas.length;
+    historicas=historicas.filter(x=>!esPropia(x,sol));
+    dedup=antes-historicas.length;
+  }
+  const porRubro=new Map();
+  for(const it of items){ if(!porRubro.has(it.rubro)) porRubro.set(it.rubro,[]); porRubro.get(it.rubro).push(it); }
+  const res=[...porRubro.entries()].map(([r,its])=>evaluarRubro(sol,r,its,historicas,o));
+  const orden={Grave:0,'Presunción':1,Regular:2};
+  res.sort((a,b)=>orden[a.estado]-orden[b.estado]);
+  ULTIMO={sol,items,opciones:o,modo,dedup,resultados:res,fechaEvaluacion:new Date().toISOString()};
+  pintarResultado(ULTIMO);
+}
+
+function badge(e){ const c=e==='Grave'?'b-grave':e==='Presunción'?'b-presuncion':e==='Regular'?'b-regular':'b-gris'; return `<span class="badge ${c}">${esc(e)}</span>`; }
+
+function pintarResultado(R){
+  const {sol,opciones:o,resultados:res}=R;
+  const peor=res.length?res[0].estado:'Regular';
+  const anioSol=isNaN(sol.fecha)?null:new Date(sol.fecha).getUTCFullYear();
+  let h=`<div class="info"><b>Solicitud ${esc(sol.sol||'(sin número)')}</b> · ${esc(sol.proc||'(sin código)')} · ${fechaTxt(sol.fecha)}<br>${esc(sol.obj)}<br>
+    Resultado general: ${badge(peor)} &nbsp; Modalidad usada: <b>${esc(MOD[sol.nivel||nivelPorCodigo(sol.proc)])}</b>${sol.mipyme?' · Dirigida a MIPYME':''}<br>
+    <span class="conteo">Ventana: ${o.ventana} meses${o.mismoAnio?', sin cruzar el año':''}, cerrada en ${o.anclaUltima?'la última fecha de publicación de cada rubro':'la fecha de la solicitud'} · ${o.exclMipyme?'sin':'con'} MIPYME · ${o.exclDesierto?'sin':'con'} desiertos/cancelados · umbrales vigentes ${fechaTxt(o.desde)} – ${fechaTxt(o.hasta)}${R.modo==='existente'?' · comparada contra la base anterior a su creación':''}</span></div>`;
+  if(R.dedup) h+=`<div class="aviso">La solicitud ${esc(sol.sol||'')} ${esc(sol.proc||'')} ya estaba cargada en la base: se descartaron ${R.dedup} fila(s) propias del histórico para no contarla dos veces.</div>`;
+  if(!umbralesAplican(sol.fecha,o)) h+=`<div class="aviso">La fecha de la solicitud (${fechaTxt(sol.fecha)}) está fuera de la vigencia de los umbrales cargados (${fechaTxt(o.desde)} – ${fechaTxt(o.hasta)}). El resultado no es válido hasta que escribas en «Ajustes» los umbrales que regían en esa fecha.</div>`;
+  for(const r of res){
+    const cls=r.estado==='Grave'?'grave':r.estado==='Presunción'?'presuncion':'';
+    h+=`<div class="rubro ${cls}"><h3>Rubro ${esc(r.rubro)} ${badge(r.estado)}${r.umbralOk?'':' <span class="badge b-gris">umbral no vigente</span>'}</h3>
+      <div class="kpis">
+        <div class="kpi"><span>Acumulado en la ventana${r.umbralOk?'':' (umbral no verificado)'}</span><b>RD$ ${fmt(r.acumulado)}</b></div>
+        <div class="kpi"><span>De esta solicitud</span><b>RD$ ${fmt(r.montoNuevo)}</b></div>
+        <div class="kpi"><span>Procesos distintos</span><b>${r.procesos.length}</b></div>
+        <div class="kpi"><span>Modalidad exigida / usada</span><b>${MOD_CORTO[r.exigido]} / ${MOD_CORTO[r.usado]}</b></div>
+        <div class="kpi"><span>Ventana</span><b>${fechaTxt(r.ini)} – ${fechaTxt(r.ancla)}</b></div>
+      </div>
+      <p class="razon">${esc(r.razon)}</p>
+      ${r.ancla>sol.fecha?`<p class="conteo">El cierre de la ventana se movió al ${fechaTxt(r.ancla)} por la publicación de ${esc(r.anclaProc||'otro proceso del rubro')}, posterior a la fecha de esta solicitud.</p>`:''}
+      ${r.faltante>0&&r.solCuenta?`<p class="conteo">Faltan RD$ ${fmt(r.faltante)} para alcanzar el umbral de ${esc(MOD[r.exigido+1])}.</p>`:''}
+      <div class="tabla-wrap"><table><thead><tr><th>Fecha</th><th>Proceso</th><th>Sol.</th><th>Ítem / artículo</th><th>MIPYME</th><th>Estado proceso</th><th class="der">Monto RD$</th></tr></thead><tbody>`;
+    for(const x of r.nuevas) h+=`<tr class="nueva"><td>${fechaTxt(sol.fecha)}</td><td>${esc(sol.proc)}</td><td>${esc(sol.sol)}</td><td>${esc(x.desc)}</td><td>${sol.mipyme?'Sí':'No'}</td><td>Solicitud evaluada</td><td class="der">${fmt(x.monto)}</td></tr>`;
+    for(const x of [...r.cuentan].sort((a,b)=>b.fecha-a.fecha)) h+=`<tr><td>${fechaTxt(x.fecha)}</td><td>${esc(x.proc)}</td><td>${esc(x.sol)}</td><td>${esc(x.art)}</td><td>${x.mipyme?'Sí':'No'}</td><td>${esc(x.estProc||'—')}</td><td class="der">${fmt(x.monto)}</td></tr>`;
+    for(const x of r.excluidas) h+=`<tr class="excl"><td>${fechaTxt(x.fecha)}</td><td>${esc(x.proc)}</td><td>${esc(x.sol)}</td><td>${esc(x.art)}</td><td>${x.mipyme?'Sí':'No'}</td><td>No suma: ${esc(x.motivo)}</td><td class="der">${fmt(x.monto)}</td></tr>`;
+    h+=`</tbody></table></div>`;
+    // Acumulado del ejercicio (informativo)
+    const anio=anioSol;
+    if(anio){
+      const delAnio=BASE.filter(x=>x.rubro===r.rubro && !isNaN(x.fecha) && new Date(x.fecha).getUTCFullYear()===anio && !(o.exclDesierto&&x.estProc) && !(o.exclMipyme&&x.mipyme) && !(R.modo==='existente'&&x.sol===sol.sol&&x.proc===sol.proc));
+      const tot=delAnio.reduce((s,x)=>s+x.monto,0)+(r.solCuenta?r.montoNuevo:0);
+      h+=`<p class="conteo" style="margin-top:8px">Informativo: acumulado del rubro en el ejercicio ${anio} (toda la base, mismos filtros): RD$ ${fmt(tot)} en ${new Set(delAnio.map(x=>x.proc)).size+(r.solCuenta?1:0)} proceso(s).</p>`;
+    }
+    h+=`</div>`;
+  }
+  $('resultado').innerHTML=h;
+  $('btnImprimir').disabled=false;
+  $('pasoRes').scrollIntoView({behavior:'smooth'});
+}
+
+/* ====================== Auditoría de toda la base ====================== */
+function auditar(){
+  const o=opciones();
+  const filas=[...BASE].sort((a,b)=>a.orden-b.orden);
+  const matriz={}; const dif=[]; let fueraVig=0;
+  for(const x of filas){
+    if(x.estProc && o.exclDesierto){ continue; }
+    if(!x.rubro) continue;
+    const hist=filas.filter(y=>y.orden<=x.orden && y!==x && !(y.sol===x.sol && y.proc===x.proc && y.rubro===x.rubro && y.orden===x.orden && y.id===x.id));
+    // la propia solicitud: los ítems hermanos creados a la vez cuentan como parte de la solicitud
+    const hermanos=hist.filter(y=>y.sol===x.sol && y.proc===x.proc && y.rubro===x.rubro);
+    const otras=hist.filter(y=>!(y.sol===x.sol && y.proc===x.proc && y.rubro===x.rubro));
+    const sol={sol:x.sol,proc:x.proc,fecha:x.fecha,mipyme:x.mipyme,nivel:0};
+    const r=evaluarRubro(sol,x.rubro,[x,...hermanos.filter(h=>!(o.exclDesierto&&h.estProc))].map(y=>({monto:y.monto})),otras,o);
+    if(!r.umbralOk) fueraVig++;
+    const k=(x.estFr||'(vacío)')+' → '+r.estado; matriz[k]=(matriz[k]||0)+1;
+    if(BASE.tieneEstFr && x.estFr && x.estFr!==r.estado) dif.push({x,r});
+  }
+  let h='<div class="tabla-wrap" style="max-width:520px"><table><thead><tr><th>Estado en la lista → calculado</th><th class="der">Ítems</th></tr></thead><tbody>';
+  for(const k of Object.keys(matriz).sort()) h+=`<tr><td>${esc(k)}</td><td class="der">${matriz[k]}</td></tr>`;
+  h+='</tbody></table></div>';
+  if(fueraVig) h+=`<div class="aviso">${fueraVig} ítem(s) tienen fecha fuera de la vigencia de los umbrales cargados (${fechaTxt(o.desde)} – ${fechaTxt(o.hasta)}): se calcularon con esos umbrales igualmente, pero su resultado no es concluyente.</div>`;
+  if(!BASE.tieneEstFr) h+='<div class="aviso">La base no trae la columna Estado_Fraccionamiento: solo se muestra el estado calculado.</div>';
+  if(dif.length){
+    h+=`<p class="razon" style="margin-top:14px"><b>${dif.length} ítem(s) con estado distinto.</b> Causas posibles: otro proceso del rubro se declaró desierto o cancelado (o se borró de la lista) después de que corrió el flujo; el rubro se volvió a publicar después, lo que mueve el cierre de la ventana y cambia el estado al recalcular hoy; o el ítem se volvió a cargar. El estado guardado en la lista es la foto del día en que corrió el flujo, así que una diferencia no significa necesariamente un error. Revisa el detalle evaluando esa solicitud en la pestaña anterior.</p>
+    <div class="tabla-wrap"><table><thead><tr><th>ID</th><th>Fecha</th><th>Proceso</th><th>Rubro</th><th class="der">Acumulado</th><th class="der">Procesos</th><th>Exigida / usada</th><th>En la lista</th><th>Calculado</th></tr></thead><tbody>`;
+    for(const {x,r} of dif) h+=`<tr><td>${esc(x.id)}</td><td>${fechaTxt(x.fecha)}</td><td>${esc(x.proc)}</td><td>${esc(x.rubro)}</td><td class="der">${fmt(r.acumulado)}</td><td class="der">${r.procesos.length}</td><td>${MOD_CORTO[r.exigido]} / ${MOD_CORTO[r.usado]}</td><td>${badge(x.estFr)}</td><td>${badge(r.estado)}${r.umbralOk?'':' <span class="badge b-gris">umbral no vigente</span>'}</td></tr>`;
+    h+='</tbody></table></div>';
+  } else if(BASE.tieneEstFr) h+='<p class="razon" style="margin-top:14px">Todos los ítems coinciden con el estado registrado en la lista.</p>';
+  $('auditoria').innerHTML=h;
+}
+
+/* ====================== JSON ====================== */
+function descargar(nombre,contenido,tipo){
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([contenido],{type:tipo})); a.download=nombre;
+  document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},500);
+}
+function estadoActual(){
+  return { tipo:'DetectorFraccionamiento', version:1,
+    solicitud:{ sol:$('nSol').value, proc:$('nProc').value, obj:$('nObj').value, fecha:$('nFecha').value, mipyme:$('nMipyme').value, modalidad:$('nMod').value,
+      items:leerItems().map(x=>({rubro:x.rubroOrig,desc:x.desc,monto:x.monto})) },
+    opciones:opciones(),
+    resultado: ULTIMO? ULTIMO.resultados.map(r=>({rubro:r.rubro,estado:r.estado,razon:r.razon,acumulado:r.acumulado,procesos:r.procesos,modalidadExigida:MOD[r.exigido],modalidadUsada:MOD[r.usado],
+      lineas:r.cuentan.map(x=>({id:x.id,fecha:fechaTxt(x.fecha),proceso:x.proc,solicitud:x.sol,articulo:x.art,monto:x.monto}))})) : null
+  };
+}
+$('btnExpJson').onclick=()=>{
+  const ref=($('nSol').value||'manual').replace(/[^\w\-]/g,'_');
+  descargar(`Fraccionamiento_Sol${ref}_${sello()}.json`, JSON.stringify(estadoActual(),null,2),'application/json');
+};
+$('btnImpJson').onclick=()=>$('fJson').click();
+$('fJson').onchange=async e=>{
+  const f=e.target.files[0]; if(!f) return; e.target.value='';
+  try{
+    const d=JSON.parse(await f.text());
+    if(d.tipo!=='DetectorFraccionamiento') throw new Error('No es un JSON de este detector.');
+    const s=d.solicitud||{};
+    $('selExistente').value=''; $('nSol').value=s.sol||''; $('nProc').value=s.proc||''; $('nObj').value=s.obj||'';
+    $('nFecha').value=s.fecha||''; $('nMipyme').value=s.mipyme||'No'; $('nMod').value=s.modalidad||'0';
+    $('tbItems').innerHTML=''; (s.items||[]).forEach(filaItem); if(!(s.items||[]).length) filaItem();
+    const o=d.opciones||{};
+    if(o.ventana && o.ventana<=12) $('oVentana').value=o.ventana; if('mismoAnio' in o) $('oAnio').checked=o.mismoAnio;
+    if('exclMipyme' in o) $('oMipyme').checked=o.exclMipyme;
+    if('exclDesierto' in o) $('oDesierto').checked=o.exclDesierto;
+    if('anclaUltima' in o) $('oAncla').checked=o.anclaUltima;
+    ['u2','u3','u4'].forEach(k=>{ if(o[k]) $(k).value=o[k]; }); if(o.desde) $('uDesde').value=fechaISO(o.desde); if(o.hasta) $('uHasta').value=fechaISO(o.hasta);
+    $('resultado').innerHTML='Datos cargados. '+(BASE.length?'Pulsa «Evaluar fraccionamiento».':'Carga la base para evaluar.');
+  }catch(err){ alertar('No se pudo importar: '+err.message); }
+};
+function alertar(t){ $('resultado').innerHTML='<div class="aviso">'+esc(t)+'</div>'; }
+
+/* ====================== Cargar la solicitud nueva desde archivo ====================== */
+$('btnCargarSol').onclick=()=>$('fSol').click();
+$('fSol').onchange=async e=>{
+  const file=e.target.files[0]; if(!file) return; e.target.value='';
+  try{
+    const buf=await file.arrayBuffer();
+    const filas=/\.xlsx$/i.test(file.name)? await parseXLSX(buf) : parseCSV(new TextDecoder('utf-8').decode(buf));
+    if(filas.length<2) throw new Error('El archivo no trae filas de datos.');
+    const enc=filas[0].map(norm);
+    // La solicitud nueva puede no traer código de proceso ni fecha todavía
+    if(!enc.some(h=>COLS.proc.includes(h))) filas[0].push('Codigo_Proceso');
+    if(!enc.some(h=>COLS.fecha.includes(h))) filas[0].push('Fecha');
+    if(!enc.some(h=>COLS.monto.includes(h))) throw new Error('Falta la columna Monto.');
+    const items=construirBase(filas).filas.filter(x=>x.rubro||x.monto);
+    if(!items.length) throw new Error('No encontré ítems con rubro o monto.');
+    const x=items[0];
+    $('selExistente').value='';
+    if(x.sol) $('nSol').value=x.sol; if(x.proc) $('nProc').value=x.proc; if(x.obj) $('nObj').value=x.obj;
+    if(!isNaN(x.fecha)) $('nFecha').value=fechaISO(x.fecha);
+    $('nMipyme').value=x.mipyme?'Sí':'No';
+    $('tbItems').innerHTML=''; items.forEach(f=>filaItem({rubro:f.rubro,desc:f.art,monto:f.monto}));
+    const sols=new Set(items.map(y=>y.sol+'|'+y.proc));
+    $('resSol').textContent=`${items.length} ítem(s) cargados de ${file.name}.`+(sols.size>1?' Ojo: el archivo trae más de una solicitud; se evalúan juntas con los datos de la primera.':'')+' Completa lo que falte y pulsa «Evaluar fraccionamiento».';
+  }catch(err){ $('resSol').textContent='No se pudo leer: '+err.message; }
+};
+
+/* ====================== Eventos ====================== */
+const dz=$('dz');
+dz.onclick=()=>$('fBase').click();
+$('fBase').onchange=e=>{ if(e.target.files[0]) cargarArchivo(e.target.files[0]); e.target.value=''; };
+dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('drag');});
+dz.addEventListener('dragleave',()=>dz.classList.remove('drag'));
+dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('drag'); if(e.dataTransfer.files[0]) cargarArchivo(e.dataTransfer.files[0]);});
+$('btnAddItem').onclick=()=>filaItem();
+$('btnEvaluar').onclick=evaluarSolicitud;
+$('btnAuditar').onclick=auditar;
+$('btnLimpiar').onclick=()=>{
+  $('selExistente').value=''; ['nSol','nProc','nObj','nFecha'].forEach(k=>$(k).value=''); $('nMipyme').value='No'; $('nMod').value='0';
+  $('tbItems').innerHTML=''; filaItem(); ULTIMO=null; $('resultado').textContent='Carga la base y la solicitud, luego pulsa «Evaluar fraccionamiento».'; $('btnImprimir').disabled=true;
+};
+$('btnImprimir').onclick=()=>{
+  const t=document.title; document.title=`Fraccionamiento_Sol${($('nSol').value||'manual').replace(/[^\w\-]/g,'_')}_${sello()}`;
+  window.print(); setTimeout(()=>document.title=t,1000);
+};
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('activo',x===b));
+  ['tSol','tAud'].forEach(id=>$(id).classList.toggle('oculto',id!==b.dataset.tab));
+});
+filaItem();
+
+/* ====================== Ejemplo de 1 clic (demo) ======================
+   Base ficticia de solicitudes del INSEPI (también en ejemplos/base_solicitudes_demo.csv) y una
+   solicitud nueva de compra menor que, sumada a dos compras del mismo rubro, exige comparación de precios. */
+const EJEMPLO_BASE_CSV = "ID,No_Solicitud,Codigo_Proceso,nombre Objeto,Fecha,Codigo_Rubro,Desc_Articulo,Monto,MIPYME,Estado_Proceso,Estado_Fraccionamiento,Creado\n1,301,INSEPI-DAF-CDU-2026-0088,Adquisición de material gastable de oficina,12/8/2026,44121701,Bolígrafos azules (caja de 12),\"18,500.00\",No,,Regular,12/8/2026 9:11 AM\n2,301,INSEPI-DAF-CDU-2026-0088,Adquisición de material gastable de oficina,12/8/2026,14111507,Papel bond 8½ x 11 (resma),\"46,200.00\",No,,Regular,12/8/2026 9:12 AM\n3,305,INSEPI-DAF-CM-2026-0094,Mantenimiento preventivo de vehículos de la flota,28/8/2026,78181507,Mantenimiento preventivo de vehículos,\"412,000.00\",No,,Regular,28/8/2026 9:13 AM\n4,312,INSEPI-DAF-CM-2026-0101,Adquisición de computadoras para el Área de Servicio al Ciudadano,15/9/2026,43211507,Computadora de escritorio,\"1,250,000.00\",No,,Regular,15/9/2026 9:14 AM\n5,318,INSEPI-DAF-CDU-2026-0105,Adquisición de artículos de limpieza,2/10/2026,47131810,Detergente líquido (galón),\"38,900.00\",No,,Regular,2/10/2026 9:15 AM\n6,318,INSEPI-DAF-CDU-2026-0105,Adquisición de artículos de limpieza,2/10/2026,47131502,Paños de microfibra,\"12,400.00\",No,,Regular,2/10/2026 9:16 AM\n7,321,INSEPI-DAF-CDU-2026-0109,Adquisición de marcadores y resaltadores,9/10/2026,44121708,Marcadores permanentes,\"40,150.00\",No,,Regular,9/10/2026 9:17 AM\n8,324,INSEPI-DAF-CM-2026-0112,Adquisición de laptops para supervisores de campo,20/10/2026,43211503,Laptop 14 pulgadas,\"690,000.00\",No,,Presunción,20/10/2026 9:18 AM\n9,327,INSEPI-DAF-CM-2026-0115,Adquisición de impresoras multifuncionales,27/10/2026,43212105,Impresora multifuncional láser,\"535,000.00\",No,Desierto,,27/10/2026 9:19 AM\n10,330,INSEPI-DAF-CM-2026-0118,Adquisición de monitores (proceso dirigido a MIPYME),4/11/2026,43211902,Monitor LED 24 pulgadas,\"610,000.00\",Sí,,Regular,4/11/2026 9:20 AM\n11,333,INSEPI-DAF-CM-2026-0121,Servicio de mantenimiento correctivo de vehículos,10/11/2026,78181507,Mantenimiento correctivo de vehículos,\"298,000.00\",No,,Presunción,10/11/2026 9:21 AM\n12,336,INSEPI-DAF-CDU-2026-0124,Adquisición de agua purificada,13/11/2026,50202301,Botellón de agua de 5 galones,\"27,600.00\",No,,Regular,13/11/2026 9:22 AM\n";
+const EJEMPLO_NUEVA = {"sol": "339", "proc": "INSEPI-DAF-CM-2026-0127", "obj": "Adquisición de laptops y útiles de escritura para la Dirección de Planificación", "fecha": "2026-11-25", "mod": "2", "mipyme": "No", "items": [{"rubro": "43211503", "desc": "Laptop 15 pulgadas, 16 GB RAM", "monto": 480000}, {"rubro": "44121701", "desc": "Bolígrafos negros (caja de 12)", "monto": 35000}]};
+$('cc-ejemplo').onclick = async () => {
+  const file = new File([EJEMPLO_BASE_CSV], 'base_solicitudes_demo.csv', {type:'text/csv'});
+  await cargarArchivo(file);
+  const n = EJEMPLO_NUEVA;
+  $('selExistente').value=''; $('nSol').value=n.sol; $('nProc').value=n.proc; $('nObj').value=n.obj;
+  $('nFecha').value=n.fecha; $('nMod').value=n.mod; $('nMipyme').value=n.mipyme;
+  $('tbItems').innerHTML=''; n.items.forEach(filaItem);
+  evaluarSolicitud();
+};
+</script>
+</body>
+</html>
