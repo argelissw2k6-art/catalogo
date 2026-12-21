@@ -1,0 +1,1854 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verificador de actas con insumos · Compras en Claro</title>
+<script src="../../datos/institucion.js"></script>
+<style>
+:root{
+  --tinta:#15202b; --tinta2:#4a5a6a; --linea:#d9e0e7; --fondo:#f4f6f8; --panel:#fff;
+  --azul:#13406b; --azul2:#1d5c96; --alta:#9b1c1c; --media:#9a6212; --baja:#2b5c3f; --info:#2a4a73;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--tinta);font:15px/1.5 "Segoe UI",system-ui,Arial,sans-serif}
+header{background:var(--azul);color:#fff;padding:18px 26px}
+header h1{margin:0;font-size:19px;font-weight:600;letter-spacing:.2px}
+header p{margin:4px 0 0;font-size:13px;opacity:.85}
+main{max-width:1180px;margin:0 auto;padding:22px 20px 60px}
+.panel{background:var(--panel);border:1px solid var(--linea);border-radius:6px;padding:18px 20px;margin-bottom:18px}
+.panel h2{margin:0 0 14px;font-size:15px;font-weight:600;color:var(--azul);text-transform:uppercase;letter-spacing:.6px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+label.campo{display:block;font-size:13px;font-weight:600;margin-bottom:5px;color:var(--tinta2)}
+input[type=file],input[type=text],input[type=number],textarea,select{
+  width:100%;padding:8px 10px;border:1px solid var(--linea);border-radius:4px;font:inherit;background:#fff}
+textarea{min-height:70px;resize:vertical;font-size:13px}
+.zona{border:2px dashed var(--linea);border-radius:6px;padding:16px;text-align:center;background:#fafcfe}
+.zona.ok{border-color:var(--baja);background:#f3faf6}
+.lista{margin:10px 0 0;padding:0;list-style:none;font-size:13px;text-align:left}
+.lista li{padding:3px 0;border-bottom:1px dotted var(--linea);display:flex;justify-content:space-between;gap:10px}
+.lista li span.rol{color:var(--tinta2);font-size:12px;white-space:nowrap}
+button{background:var(--azul2);color:#fff;border:0;border-radius:4px;padding:10px 18px;font:600 14px/1 inherit;cursor:pointer}
+button:hover{background:var(--azul)}
+button.sec{background:#fff;color:var(--azul2);border:1px solid var(--azul2)}
+button.sec:hover{background:#eef4fa}
+button:disabled{background:#b9c4ce;cursor:not-allowed}
+.fila{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chip{border:1px solid var(--linea);border-radius:14px;padding:5px 12px;font-size:13px;cursor:pointer;background:#fff;user-select:none}
+.chip.on{background:var(--azul2);color:#fff;border-color:var(--azul2)}
+#estado{font-size:13px;color:var(--tinta2);margin-top:10px;min-height:18px}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:4px}
+th,td{border:1px solid var(--linea);padding:7px 9px;vertical-align:top;text-align:left}
+th{background:#eef2f6;font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.4px}
+td.sev{white-space:nowrap;font-weight:700;font-size:12px}
+.s-alta{color:var(--alta)} .s-media{color:var(--media)} .s-baja{color:var(--baja)} .s-info{color:var(--info)}
+tr.alta td{background:#fdf4f4} tr.media td{background:#fdf9f1}
+.resumen{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.tarjeta{flex:1;min-width:120px;border:1px solid var(--linea);border-radius:6px;padding:12px 14px;background:#fff}
+.tarjeta b{display:block;font-size:24px;line-height:1.1}
+.tarjeta span{font-size:12px;color:var(--tinta2);text-transform:uppercase;letter-spacing:.5px}
+code{background:#eef2f6;padding:1px 5px;border-radius:3px;font-size:12px}
+.nota{font-size:12.5px;color:var(--tinta2);margin-top:8px}
+details{margin-top:10px}summary{cursor:pointer;font-weight:600;font-size:13px;color:var(--azul2)}
+.oculto{display:none}
+.aviso{border-left:4px solid var(--media);background:#fdf9f1;padding:10px 12px;font-size:13px;margin-top:10px;border-radius:0 4px 4px 0}
+</style>
+<style>
+  .cc-demo-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#0F5257;color:#fff;
+    padding:8px 18px;font:13px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;border-bottom:3px solid #D9A441;position:relative;z-index:20}
+  .cc-demo-bar a.cc-brand{color:#fff;font-weight:700;text-decoration:none;letter-spacing:.03em;text-transform:uppercase;font-size:12px;
+    border-left:3px solid #D9A441;padding-left:8px}
+  .cc-demo-bar a.cc-brand:hover{text-decoration:underline}
+  .cc-demo-bar .cc-txt{flex:1;min-width:220px;opacity:.92}
+  .cc-demo-bar button{font:inherit;font-weight:700;background:#D9A441;color:#1E2A2B;border:none;border-radius:6px;padding:7px 14px;cursor:pointer}
+  .cc-demo-bar button:hover{background:#E6B65C}
+  @media print{.cc-demo-bar{display:none!important}}
+</style>
+
+</head>
+<body>
+<div class="cc-demo-bar" role="note"><a class="cc-brand" href="../../" title="Volver al catálogo">← Compras en Claro</a><span class="cc-txt">Demostración con datos ficticios del <b>INSEPI</b>. El ejemplo carga un acta de inicio de expediente con errores a propósito y el requerimiento que la sostiene, y corre el análisis.</span><button type="button" id="cc-ejemplo">Cargar ejemplo</button></div>
+<header>
+  <h1>Verificador de actas con insumos</h1>
+  <p>Comité de Compras y Contrataciones &middot; cotejo de acta, soportes y pliego de condiciones</p>
+</header>
+
+<main>
+
+<div class="panel">
+  <h2>1. Documentos</h2>
+  <div class="grid">
+    <div>
+      <label class="campo" for="fActa">Acta (.docx) o carpeta comprimida (.zip)</label>
+      <div class="zona" id="zActa">
+        <input type="file" id="fActa" accept=".docx,.zip">
+        <ul class="lista" id="lActa"></ul>
+      </div>
+      <p class="nota">Si subes el .zip del expediente aquí, saca el acta y los insumos de una sola vez.</p>
+    </div>
+    <div>
+      <label class="campo" for="fIns">Insumos y pliego (.pdf, .docx, .zip — varios)</label>
+      <div class="zona" id="zIns">
+        <input type="file" id="fIns" accept=".pdf,.docx,.zip" multiple>
+        <ul class="lista" id="lIns"></ul>
+      </div>
+      <p class="nota">Acepta la carpeta comprimida tal como la bajas de OneDrive. El pliego se detecta solo por el nombre o el contenido; si no lo reconoce, márcalo en la lista.</p>
+    </div>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>2. Tipo de acta</h2>
+  <p class="nota" style="margin-top:0">Se detecta del título; puedes corregirlo. Un acta puede ser de varios tipos a la vez.</p>
+  <div class="chips" id="chips"></div>
+</div>
+
+<div class="panel">
+  <h2>3. Parámetros</h2>
+  <div class="grid">
+    <div>
+      <label class="campo" for="pAnio">Año del proceso</label>
+      <input type="number" id="pAnio" value="2026">
+      <label class="campo" for="pUmbral" style="margin-top:12px">Umbral de licitación pública, bienes y servicios (RD$)</label>
+      <input type="text" id="pUmbral" value="6436757.51">
+      <label class="campo" for="pUmbralObras" style="margin-top:12px">Umbral de licitación pública, obras (RD$)</label>
+      <input type="text" id="pUmbralObras" value="406713345.70">
+    </div>
+    <div>
+      <label class="campo" for="pFeriados">Feriados y asueto (uno por línea, AAAA-MM-DD)</label>
+      <textarea id="pFeriados">2026-01-01
+2026-01-05
+2026-01-26
+2026-02-27
+2026-04-03
+2026-05-01
+2026-06-04
+2026-08-16
+2026-09-24
+2026-11-06
+2026-12-25
+2027-01-01
+2027-01-06
+2027-01-21
+2027-01-25
+2027-02-27</textarea>
+      <p class="nota">Agrega aquí el asueto de fin de año si aplica; el cómputo del artículo 66 lo descuenta.</p>
+    </div>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>4. Análisis</h2>
+  <div class="fila">
+    <button id="btnAnalizar" disabled>Analizar</button>
+    <button id="btnWord" class="sec" disabled>Exportar informe a Word</button>
+    <button id="btnLimpiar" class="sec">Limpiar</button>
+  </div>
+  <div id="estado"></div>
+</div>
+
+<div class="panel oculto" id="panelRes">
+  <h2>Informe de revisión</h2>
+  <div class="resumen" id="resumen"></div>
+  <div id="tabla"></div>
+</div>
+
+<div class="panel">
+  <h2>5. Revisión asistida (opcional)</h2>
+  <p class="nota" style="margin-top:0">Módulo independiente. Las reglas de arriba corren siempre y su resultado no depende de este paso.</p>
+  <div class="grid">
+    <div>
+      <label class="campo" for="apiKey">Clave de API (Google Gemini)</label>
+      <input type="text" id="apiKey" placeholder="Se guarda solo en este navegador">
+    </div>
+    <div>
+      <label class="campo" for="modelo">Modelo</label>
+      <input type="text" id="modelo" list="modelos" value="gemini-4-hydrogen" spellcheck="false">
+      <datalist id="modelos">
+        <option value="gemini-4-hydrogen">gemini-4-hydrogen</option>
+        <option value="gemini-3.8-flash">gemini-3.8-flash</option>
+        <option value="gemini-3.6-flash">gemini-3.6-flash</option>
+        <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
+      </datalist>
+      <p class="nota">Puedes escribir cualquier nombre de modelo. Con el botón de al lado se trae la lista real de tu cuenta.</p>
+    </div>
+  </div>
+  <div class="fila" style="margin-top:12px">
+    <button id="btnIA" class="sec" disabled>Revisar redacción y coherencia</button>
+    <button id="btnModelos" class="sec">Actualizar lista de modelos</button>
+    <span id="estadoIA" class="nota"></span>
+  </div>
+  <div id="salidaIA" class="oculto" style="margin-top:14px"></div>
+</div>
+
+</main>
+
+<script>
+/* ============================ carga de librerías ============================ */
+const CDN = {
+  mammoth: [
+    'https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js',
+    'https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js',
+    'https://unpkg.com/mammoth@1.6.0/mammoth.browser.min.js'
+  ],
+  pdfjs: [
+    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
+    'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js',
+    'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js'
+  ],
+  worker: [
+    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',
+    'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js',
+    'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.worker.min.js'
+  ],
+  jszip: [
+    'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',
+    'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js',
+    'https://unpkg.com/jszip@3.10.1/dist/jszip.min.js'
+  ]
+};
+function cargarScript(urls, test){
+  return new Promise((res, rej) => {
+    let i = 0;
+    (function intentar(){
+      if (test()) return res(Math.max(0, i - 1));
+      if (i >= urls.length) return rej(new Error('No se pudo cargar la librería'));
+      const n = i++;
+      const s = document.createElement('script');
+      s.src = urls[n];
+      s.onload = () => test() ? res(n) : intentar();
+      s.onerror = intentar;
+      document.head.appendChild(s);
+    })();
+  });
+}
+let libsListas = false;
+async function asegurarLibs(){
+  if (libsListas) return;
+  await cargarScript(CDN.mammoth, () => !!window.mammoth);
+  const idx = await cargarScript(CDN.pdfjs, () => !!window.pdfjsLib);
+  /* el worker debe salir del mismo espejo que cargó pdf.js */
+  window.pdfjsLib.GlobalWorkerOptions.workerSrc = CDN.worker[idx] || CDN.worker[0];
+  libsListas = true;
+}
+let zipListo = false;
+async function asegurarZip(){
+  if (zipListo) return;
+  await cargarScript(CDN.jszip, () => !!window.JSZip);
+  zipListo = true;
+}
+
+/* ============================ utilidades ============================ */
+const $ = s => document.querySelector(s);
+const norm = s => (s||'').normalize('NFD').replace(/[̀-ͯ]/g,'')
+  .replace(/[‘’]/g,"'").replace(/[“”]/g,'"')
+  .toLowerCase().replace(/\s+/g,' ').trim();
+const esc = s => (s==null?'':String(s)).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const recorte = (s,n) => { s=(s||'').replace(/\s+/g,' ').trim(); return s.length>n ? s.slice(0,n)+'…' : s; };
+
+const MESES = {enero:1,febrero:2,marzo:3,abril:4,mayo:5,junio:6,julio:7,agosto:8,septiembre:9,setiembre:9,octubre:10,noviembre:11,diciembre:12};
+const DIAS  = ['domingo','lunes','martes','miercoles','jueves','viernes','sabado'];
+const NUMPAL = {primero:1,uno:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12,
+  trece:13,catorce:14,quince:15,dieciseis:16,diecisiete:17,dieciocho:18,diecinueve:19,veinte:20,veintiuno:21,
+  veintidos:22,veintitres:23,veinticuatro:24,veinticinco:25,veintiseis:26,veintisiete:27,veintiocho:28,
+  veintinueve:29,treinta:30};
+
+/* --- números en palabras → dígitos (para montos escritos en letras) --- */
+const UNID = {cero:0,un:1,uno:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,
+  doce:12,trece:13,catorce:14,quince:15,dieciseis:16,diecisiete:17,dieciocho:18,diecinueve:19,veinte:20,
+  veintiun:21,veintiuno:21,veintidos:22,veintitres:23,veinticuatro:24,veinticinco:25,veintiseis:26,
+  veintisiete:27,veintiocho:28,veintinueve:29,treinta:30,cuarenta:40,cincuenta:50,sesenta:60,setenta:70,
+  ochenta:80,noventa:90,cien:100,ciento:100,doscientos:200,trescientos:300,cuatrocientos:400,quinientos:500,
+  seiscientos:600,setecientos:700,ochocientos:800,novecientos:900};
+function palabrasANumero(txt){
+  const pal = norm(txt).replace(/-/g,' ').split(/\s+/).filter(p => p && p !== 'y' && p !== 'de');
+  if (!pal.length) return null;
+  let total = 0, parcial = 0, visto = false;
+  for (const p of pal){
+    if (p === 'millon' || p === 'millones'){ total += (parcial || 1) * 1e6; parcial = 0; visto = true; continue; }
+    if (p === 'mil'){ parcial = (parcial || 1) * 1000; visto = true; continue; }
+    if (UNID[p] !== undefined){ parcial += UNID[p]; visto = true; continue; }
+    return null;
+  }
+  if (!visto) return null;
+  return total + parcial;
+}
+
+/* --- fechas --- */
+const RE_FECHA = new RegExp(
+  '(?:(lunes|martes|mi[eé]rcoles|jueves|viernes|s[áa]bado|domingo)\\s*,?\\s*)?' +
+  '(?:el\\s+)?([a-záéíóúñ]+|\\d{1,2})\\s*' +
+  '(?:\\(\\s*(\\d{1,2})\\s*(?:ero|do|er|º|°)?\\s*\\))?' +
+  '\\s+de\\s+(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)' +
+  '\\s*(?:de[l]?\\s+)?(?:a[ñn]o\\s+)?(?:[a-záéíóúñ\\s]{0,30}?\\(\\s*(\\d{4})\\s*\\)|(\\d{4}))', 'gi');
+
+function extraerFechas(texto){
+  const out = []; let m; RE_FECHA.lastIndex = 0;
+  while ((m = RE_FECHA.exec(texto)) !== null){
+    const diaTxt = norm(m[2]);
+    let dia = m[3] ? parseInt(m[3],10) : (/^\d+$/.test(diaTxt) ? parseInt(diaTxt,10) : NUMPAL[diaTxt]);
+    const mes = MESES[norm(m[4])];
+    const anio = parseInt(m[5] || m[6], 10);
+    if (!dia || !mes || !anio) continue;
+    out.push({dia, mes, anio, diaSemana: m[1] ? norm(m[1]) : null,
+      texto: m[0].replace(/\s+/g,' ').trim(), indice: m.index,
+      iso: `${anio}-${String(mes).padStart(2,'0')}-${String(dia).padStart(2,'0')}`});
+  }
+  return out;
+}
+function extraerFechasNumericas(texto){
+  const out = []; const re = /\b(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})\b/g; let m;
+  while ((m = re.exec(texto)) !== null){
+    const dia = +m[1], mes = +m[2], anio = +m[3];
+    if (mes < 1 || mes > 12) continue;
+    out.push({dia, mes, anio, texto: m[0], indice: m.index,
+      iso: `${anio}-${String(mes).padStart(2,'0')}-${String(dia).padStart(2,'0')}`});
+  }
+  return out;
+}
+const aDate = f => new Date(Date.UTC(f.anio, f.mes-1, f.dia));
+function diaSemanaReal(f){ return DIAS[aDate(f).getUTCDay()]; }
+function habilesEntre(desdeISO, hastaISO, feriados){
+  let c = 0;
+  let d = new Date(desdeISO + 'T00:00:00Z');
+  const fin = new Date(hastaISO + 'T00:00:00Z');
+  while (d < fin){
+    const dow = d.getUTCDay();
+    const iso = d.toISOString().slice(0,10);
+    if (dow !== 0 && dow !== 6 && !feriados.has(iso)) c++;
+    d = new Date(d.getTime() + 86400000);
+  }
+  return c;
+}
+
+/* --- montos --- */
+function extraerMontos(texto){
+  const out = []; const re = /RD\$\s*([\d.,]+)/g; let m;
+  while ((m = re.exec(texto)) !== null){
+    const v = aNumero(m[1]);
+    if (v !== null) out.push({valor: v, texto: m[0], indice: m.index});
+  }
+  return out;
+}
+function aNumero(s){
+  if (s == null) return null;
+  s = String(s).trim().replace(/\s/g,'');
+  // formato dominicano: 1.234.567,89  ó  1,234,567.89
+  const comas = (s.match(/,/g)||[]).length, puntos = (s.match(/\./g)||[]).length;
+  let limpio;
+  if (comas && puntos) limpio = s.lastIndexOf(',') > s.lastIndexOf('.')
+      ? s.replace(/\./g,'').replace(',','.') : s.replace(/,/g,'');
+  else if (comas) limpio = comas > 1 ? s.replace(/,/g,'') : (/,\d{1,2}$/.test(s) ? s.replace(',','.') : s.replace(/,/g,''));
+  else limpio = puntos > 1 ? s.replace(/\./g,'') : s;
+  const v = parseFloat(limpio);
+  return isNaN(v) ? null : v;
+}
+const fmt = n => n==null ? '—' : n.toLocaleString('es-DO',{minimumFractionDigits:2, maximumFractionDigits:2});
+
+/* --- citas textuales --- */
+function extraerCitas(texto){
+  const out = []; const re = /[“"]([^”"]{40,})[”"]/g; let m;
+  while ((m = re.exec(texto)) !== null) out.push({texto: m[1], indice: m.index});
+  return out;
+}
+/* trozos de la cita, saltando los (…) que marcan omisión */
+function trozosDeCita(cita){
+  return cita.split(/\(\s*(?:\.{3}|…)\s*\)|…/).map(t => t.replace(/\s+/g,' ').trim()).filter(t => t.length >= 45);
+}
+
+/* --- nombres propios --- */
+const PARTICULAS = new Set(['de','del','la','las','los','y','e']);
+function extraerNombres(texto){
+  const re = /\b([A-ZÁÉÍÓÚÑ][a-záéíóúñ]+\.?(?:\s+(?:de|del|la|las|los|y)\s+|\s+)(?:[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+\.?(?:\s+(?:de|del|la|las|los|y)\s+|\s+)?){1,3})/g;
+  const vistos = new Map(); let m;
+  while ((m = re.exec(texto)) !== null){
+    const n = m[1].replace(/\s+/g,' ').trim().replace(/[.,;]$/,'');
+    const palabras = n.split(' ').filter(p => !PARTICULAS.has(norm(p)));
+    if (palabras.length < 2 || palabras.length > 5) continue;
+    if (/^(Poder|Consejo|Comit|Direcci|Gerencia|Suprema|Palacio|Juzgado|Ley|Resoluci|Reglamento|Acta|Distrito|Santo|Repúbl|Constituci|Manual|Oficina|Registro|Secretar|Tribunal|Cámara|Centro)/i.test(n)) continue;
+    const k = norm(n);
+    if (!vistos.has(k)) vistos.set(k, {nombre: n, indice: m.index});
+  }
+  return [...vistos.values()];
+}
+
+/* ============================ lectura de archivos ============================ */
+async function leerDocx(file){ return leerDocxBuf(file.name, await file.arrayBuffer()); }
+async function leerPdf(file){ return leerPdfBuf(file.name, await file.arrayBuffer()); }
+
+async function leerDocxBuf(nombre, buf){
+  const r = await window.mammoth.convertToHtml({arrayBuffer: buf});
+  const cont = document.createElement('div');
+  cont.innerHTML = r.value;
+  const parrafos = [];
+  cont.querySelectorAll('p,h1,h2,h3,h4,li').forEach(el => {
+    const t = el.textContent.replace(/\s+/g,' ').trim();
+    if (t) parrafos.push(t);
+  });
+  const tablas = [];
+  cont.querySelectorAll('table').forEach(tb => {
+    const filas = [];
+    tb.querySelectorAll('tr').forEach(tr => {
+      const celdas = [...tr.querySelectorAll('td,th')].map(td => td.textContent.replace(/\s+/g,' ').trim());
+      filas.push(celdas);
+    });
+    tablas.push(filas);
+  });
+  const rt = await window.mammoth.extractRawText({arrayBuffer: buf});
+  return {parrafos, tablas, texto: rt.value.replace(/\r/g,''), nombre};
+}
+async function leerPdfBuf(nombre, buf){
+  const doc = await window.pdfjsLib.getDocument({data: buf}).promise;
+  const paginas = [];
+  for (let i = 1; i <= doc.numPages; i++){
+    const pg = await doc.getPage(i);
+    const tc = await pg.getTextContent();
+    paginas.push(tc.items.map(it => it.str).join(' ').replace(/\s+/g,' ').trim());
+  }
+  return {nombre, paginas, texto: paginas.join('\n'), numPaginas: doc.numPages,
+    pagsSinTexto: paginas.map((p,i) => p.length < 120 ? i+1 : null).filter(Boolean)};
+}
+
+/* --- carpetas comprimidas: devuelve las entradas útiles, en orden de nombre --- */
+async function abrirZip(file){
+  await asegurarZip();
+  const zip = await window.JSZip.loadAsync(await file.arrayBuffer());
+  const entradas = [];
+  zip.forEach((ruta, ent) => {
+    if (ent.dir) return;
+    const base = ruta.split('/').pop();
+    if (!base || base.startsWith('.') || base.startsWith('~$')) return;
+    if (/(^|\/)__MACOSX\//.test(ruta)) return;
+    if (!/\.(pdf|docx)$/i.test(base)) return;
+    entradas.push({ruta, base, ent});
+  });
+  entradas.sort((a,b) => a.base.localeCompare(b.base, 'es', {numeric:true}));
+  return entradas;
+}
+
+/* ============================ tipos de acta ============================ */
+const TIPOS = [
+  {id:'inicio',       etiqueta:'Inicio de expediente',      re:/inicio del? expediente/i},
+  {id:'preliminares', etiqueta:'Informes preliminares',     re:/informes? preliminar/i},
+  {id:'definitivos',  etiqueta:'Informes definitivos',      re:/informes? definitiv/i},
+  {id:'enmienda',     etiqueta:'Enmienda',                  re:/enmienda|adenda/i},
+  {id:'perito',       etiqueta:'Cambio de perito',          re:/cambio de perito|sustituci[oó]n de perito/i},
+  {id:'adjudicacion', etiqueta:'Adjudicación',              re:/adjudicaci[oó]n/i},
+  {id:'desierto',     etiqueta:'Declaratoria de desierto',  re:/desierto/i},
+  {id:'unico',        etiqueta:'Proveedor único',           re:/proveedor [uú]nico|exclusividad/i}
+];
+function detectarTipos(acta){
+  const cab = (acta.parrafos.slice(0,6).join(' ') + ' ' + acta.parrafos.slice(0,14).join(' ')).slice(0,1400);
+  const set = new Set();
+  TIPOS.forEach(t => { if (t.re.test(cab)) set.add(t.id); });
+  if (!set.size) set.add('inicio');
+  return set;
+}
+
+/* ============================ motor de reglas ============================ */
+const REGLAS = [];
+const R = (id, tipos, severidad, titulo, fn) => REGLAS.push({id, tipos, severidad, titulo, fn});
+/* tipos: null = aplica a todas */
+
+const SEV_ORDEN = {alta:0, media:1, baja:2, info:3};
+
+/* ---------- TRANSVERSALES ---------- */
+
+R('T01', null, 'alta', 'Texto truncado al inicio de párrafo', ctx => {
+  const h = [];
+  const truncados = /^(oscientos|eintiocho|eintiuno|eintidos|eintitres|rimero|egundo|ercero|uarto|uinto|exto|eptimo|ctavo|oveno|ecimo)\b/i;
+  ctx.acta.parrafos.forEach(p => {
+    if (/^[b-zA-ZñÑ]\s+\p{L}/u.test(p) && !/^(a|e|y|o|u|El|La|Lo|Un)\s/i.test(p))
+      h.push({ubicacion:'Párrafo', encontrado: recorte(p,110),
+        problema:'El párrafo empieza con una letra suelta: se perdió texto al armar el documento.',
+        sugerencia:'Reconstruir el inicio de la frase.'});
+    if (truncados.test(p.trim()))
+      h.push({ubicacion:'Párrafo', encontrado: recorte(p,110),
+        problema:'Palabra truncada al inicio.', sugerencia:'Corregir la palabra completa.'});
+  });
+  /* truncamientos dentro del texto, tras "(" o entre comillas */
+  const re = /\b(oscientos|eintiocho|eintiuno|eintidos|eintitres|eintisiete|eintinueve)\b/gi; let m;
+  while ((m = re.exec(ctx.acta.texto)) !== null)
+    h.push({ubicacion:'Cuerpo', encontrado: recorte(ctx.acta.texto.slice(Math.max(0,m.index-60), m.index+60),130),
+      problema:`Número escrito en letras truncado: «${m[1]}».`,
+      sugerencia:'Escribir el número completo (doscientos, veintiocho, etc.).'});
+  return h;
+});
+
+R('T02', null, 'alta', 'Cita entrecomillada truncada o sin cerrar', ctx => {
+  const h = [];
+  ctx.acta.parrafos.forEach(p => {
+    const ab = (p.match(/[“]/g)||[]).length, ce = (p.match(/[”]/g)||[]).length;
+    if (ab !== ce)
+      h.push({ubicacion:'Párrafo', encontrado: recorte(p,110),
+        problema:`Comillas desbalanceadas (${ab} de apertura, ${ce} de cierre).`,
+        sugerencia:'Cerrar la cita o eliminar la comilla sobrante.'});
+    const rota = p.match(/[“"]\s*(?:de|para|y|en|con|la|el)\s[^”"]{0,25}[”"]/);
+    if (rota)
+      h.push({ubicacion:'Párrafo', encontrado: recorte(rota[0],90),
+        problema:'La cita empieza a media frase: parece un fragmento cortado.',
+        sugerencia:'Reponer el texto completo del documento citado.'});
+  });
+  return h;
+});
+
+R('T03', null, 'alta', 'Cita textual que no aparece en los insumos', ctx => {
+  if (!ctx.insumos.length) return [];
+  const h = [];
+  const corpus = ctx.insumosNorm;
+  extraerCitas(ctx.acta.texto).forEach(c => {
+    const trozos = trozosDeCita(c.texto);
+    if (!trozos.length) return;
+    const noHallados = trozos.filter(t => !corpus.includes(norm(t)));
+    if (noHallados.length === trozos.length)
+      h.push({ubicacion:'Cita', encontrado: recorte(c.texto,160),
+        problema:'Texto entrecomillado que no se encuentra literal en ninguno de los insumos cargados.',
+        sugerencia:'Verificar la transcripción contra el documento original o retirar las comillas.'});
+    else if (noHallados.length)
+      h.push({ubicacion:'Cita', encontrado: recorte(noHallados[0],160),
+        problema:'Un fragmento de la cita no aparece literal en los insumos (el resto sí).',
+        sugerencia:'Cotejar ese fragmento con el documento de origen.'});
+  });
+  return h;
+});
+
+R('T04', null, 'alta', 'Cuadro de aprobación incompleto o con personas ajenas', ctx => {
+  const h = [];
+  const enc = ctx.acta.parrafos.find(p => /con la presencia de/i.test(p)) || '';
+  if (!enc) return h;
+  const comparecientes = extraerNombres(enc).map(n => n.nombre);
+  let cuadro = null;
+  ctx.acta.tablas.forEach(t => {
+    const plano = norm(t.flat().join(' '));
+    if (/cuadro de aprobacion|miembro ccc/.test(plano)) cuadro = t;
+  });
+  if (!cuadro) return h;
+  const enCuadro = [];
+  cuadro.forEach(f => f.forEach(c => {
+    if (/cuadro de aprobaci|miembro ccc|fecha aprobaci/i.test(c)) return;
+    extraerNombres(c).forEach(n => enCuadro.push(n.nombre));
+  }));
+  const normSet = a => new Set(a.map(x => norm(x)));
+  const sc = normSet(enCuadro), sp = normSet(comparecientes);
+  const faltan = comparecientes.filter(n => !sc.has(norm(n)));
+  const sobran = enCuadro.filter(n => !sp.has(norm(n)));
+  if (faltan.length)
+    h.push({ubicacion:'Cuadro de aprobación', encontrado:`${enCuadro.length} fila(s): ${enCuadro.join('; ')||'—'}`,
+      problema:`Comparecen ${comparecientes.length} y faltan en el cuadro: ${faltan.join('; ')}.`,
+      sugerencia:'Agregar una fila por cada compareciente del encabezado.'});
+  if (sobran.length)
+    h.push({ubicacion:'Cuadro de aprobación', encontrado: sobran.join('; '),
+      problema:'Hay personas en el cuadro que no comparecen en el encabezado: probable arrastre de otra acta.',
+      sugerencia:'Sustituir por los miembros que efectivamente sesionaron.'});
+  return h;
+});
+
+R('T05', null, 'alta', 'Texto oficial del artículo 2, Párrafo II de la Ley 47-25', ctx => {
+  const h = [], t = ctx.actaNorm;
+  if (!/47-25/.test(t)) return h;
+  if (/los entes indicados en el numeral 3\)/.test(t))
+    h.push({ubicacion:'Considerando (Ley 47-25)', encontrado:'«Los entes indicados en el numeral 3)…»',
+      problema:'El texto oficial dice "Los entes y órganos indicados en el numeral 3)".',
+      sugerencia:'Los entes y órganos indicados en el numeral 3) de este artículo…'});
+  if (/establecidos en la presente ley, para adaptarse/.test(t))
+    h.push({ubicacion:'Considerando (Ley 47-25)', encontrado:'«…establecidos en la presente ley, para adaptarse…»',
+      problema:'El texto oficial no lleva coma antes de "para adaptarse".',
+      sugerencia:'…establecidos en la presente ley para adaptarse a sus necesidades institucionales específicas.'});
+  const ctxLey = t.match(/ley\s*(?:n[uú]m\.?)?\s*47-25[^.]{0,120}/);
+  if (ctxLey && !/promulgada/.test(ctxLey[0]))
+    h.push({ubicacion:'Considerando (Ley 47-25)', encontrado: recorte(ctxLey[0],120),
+      problema:'La Ley 47-25 se promulgó; no se dice "publicada", "aprobada" ni solo "de fecha".',
+      sugerencia:'Ley núm. 47-25, de Contrataciones Públicas, promulgada en fecha veintiocho (28) de julio de dos mil veinticinco (2025).'});
+  return h;
+});
+
+R('T06', null, 'media', 'Constitución: fórmula y fecha', ctx => {
+  const h = [], t = ctx.actaNorm;
+  if (!/constitucion de la republica/.test(t)) return h;
+  const frag = t.match(/constitucion de la republica[^.]{0,140}/)[0];
+  if (!/proclamada/.test(frag))
+    h.push({ubicacion:'Considerando (Constitución)', encontrado: recorte(frag,130),
+      problema:'La Constitución se proclamó.', sugerencia:'…proclamada en fecha veintisiete (27) de octubre de dos mil veinticuatro (2024).'});
+  if (/proclamada|de fecha/.test(frag) && !/27|veintisiete/.test(frag))
+    h.push({ubicacion:'Considerando (Constitución)', encontrado: recorte(frag,130),
+      problema:'No aparece la fecha de proclamación.', sugerencia:'27 de octubre de 2024.'});
+  return h;
+});
+
+R('T07', null, 'alta', 'Normativa del gobierno central citada como aplicable', ctx => {
+  const h = [], t = ctx.actaNorm;
+  let m; const re = /340-06/g;
+  while ((m = re.exec(t)) !== null){
+    const around = t.slice(Math.max(0, m.index-140), m.index+140);
+    if (/derog|transitori/.test(around)) continue;
+    h.push({ubicacion:'Considerando', encontrado: recorte(around,160),
+      problema:'La Ley 340-06 solo cabe mencionarse como derogada o por el régimen transitorio; no como norma aplicable: fue derogada por la Ley núm. 47-25.',
+      sugerencia:'Sustituir por la Ley núm. 47-25, de Contrataciones Públicas, y su reglamento de aplicación.'});
+  }
+  const re2 = /ley\s*(?:n[uú]m\.?)?\s*47-25[^.]{0,60}art[ií]culo\s*(\d+)|art[ií]culo\s*(\d+)\s*de la ley\s*(?:n[uú]m\.?)?\s*47-25/g;
+  while ((m = re2.exec(t)) !== null){
+    const art = m[1] || m[2];
+    continue; /* demo INSEPI: la Ley 47-25 se aplica directamente */
+    h.push({ubicacion:'Considerando', encontrado: recorte(t.slice(Math.max(0,m.index-80), m.index+120),160),
+      problema:`Se invoca el artículo ${art} de la Ley 47-25 como norma sustantiva. En los documentos del Consejo la 47-25 se nombra por la potestad reglamentaria (artículo 2, numeral 3 y Párrafo II).`,
+      sugerencia:'Sostener la regla en la Resolución 01-2023 [art. por confirmar] o en la normativa interna.'});
+  }
+  return h;
+});
+
+R('T08', null, 'media', 'Publicación: "días hábiles" contra el artículo 66', ctx => {
+  const h = [];
+  if (/dos \(2\) d[ií]as h[áa]biles consecutivos/i.test(ctx.acta.texto))
+    h.push({ubicacion:'Ordinal de publicación', encontrado:'«por dos (2) días hábiles consecutivos»',
+      problema:'El artículo 66 de la Resolución 01-2023 dice "por el término de dos (2) días consecutivos", sin "hábiles".',
+      sugerencia:'…la publicación de la convocatoria en dos (2) periódicos de amplia circulación nacional, por dos (2) días consecutivos.'});
+  return h;
+});
+
+R('T09', null, 'alta', 'Día de la semana que no corresponde a la fecha', ctx => {
+  const h = [];
+  extraerFechas(ctx.acta.texto).forEach(f => {
+    if (!f.diaSemana) return;
+    const real = diaSemanaReal(f);
+    if (norm(f.diaSemana) !== real)
+      h.push({ubicacion:'Fecha', encontrado: f.texto,
+        problema:`El ${f.iso} fue ${real}, no ${f.diaSemana}.`,
+        sugerencia:`Corregir a "${real}".`});
+  });
+  return h;
+});
+
+R('T10', null, 'media', 'Número en letras que no coincide con el dígito', ctx => {
+  const h = [];
+  const re = /\b([a-záéíóúñ]+)\s*\(\s*(\d{1,4})\s*(?:ero|do|er|º|°)?\s*\)/gi; let m;
+  while ((m = re.exec(ctx.acta.texto)) !== null){
+    const pal = norm(m[1]);
+    if (NUMPAL[pal] === undefined) continue;
+    if (NUMPAL[pal] !== parseInt(m[2],10))
+      h.push({ubicacion:'Cuerpo', encontrado: m[0],
+        problema:`"${m[1]}" equivale a ${NUMPAL[pal]} y el paréntesis dice ${m[2]}.`,
+        sugerencia:'Igualar la cifra y la palabra.'});
+  }
+  return h;
+});
+
+R('T11', null, 'alta', 'Monto en letras que no coincide con la cifra', ctx => {
+  const h = [];
+  const re = /([a-záéíóúñ\s]{15,180}?)\s*(?:pesos dominicanos|pesos)\s*(?:con\s*(\d{2})\/100)?\s*\(\s*RD\$\s*([\d.,]+)\s*\)/gi; let m;
+  while ((m = re.exec(ctx.acta.texto)) !== null){
+    const letras = palabrasANumero(m[1].replace(/^.*?(?:de|por)\s+/i,''));
+    const cent = m[2] ? parseInt(m[2],10)/100 : 0;
+    const cifra = aNumero(m[3]);
+    if (letras === null || cifra === null) continue;
+    if (Math.abs((letras + cent) - cifra) > 0.009)
+      h.push({ubicacion:'Monto', encontrado: recorte(m[0],150),
+        problema:`En letras dice ${fmt(letras+cent)} y en cifras RD$${fmt(cifra)}.`,
+        sugerencia:'Igualar ambas expresiones del monto.'});
+  }
+  return h;
+});
+
+R('T12', null, 'media', 'Nombre de persona que no figura así en los insumos', ctx => {
+  if (!ctx.insumos.length) return [];
+  const h = [], corpus = ctx.insumosNorm;
+  const inicio = ctx.acta.texto.indexOf('decide');
+  extraerNombres(ctx.acta.texto).forEach(n => {
+    const k = norm(n.nombre);
+    if (k.split(' ').length < 3) return;
+    if (corpus.includes(k)) return;
+    const apellidos = k.split(' ').filter(p => !PARTICULAS.has(p));
+    const parcial = apellidos.filter(a => a.length > 3 && corpus.includes(a)).length;
+    h.push({ubicacion:'Nombre', encontrado: n.nombre,
+      problema: parcial ? 'El nombre completo no aparece así en los insumos, aunque sí parte de sus apellidos: puede estar mezclado con el de otra persona.'
+                        : 'El nombre no aparece en ninguno de los insumos cargados.',
+      sugerencia:'Cotejar con la firma del documento de origen.'});
+  });
+  return h;
+});
+
+R('T13', null, 'baja', 'Concordancia y erratas recurrentes', ctx => {
+  const pares = [
+    [/la notari[oa] publico/gi, 'la notaria pública'],
+    [/notari[oa] publica/g, 'notaria pública'],
+    [/quien instrumento el acto/gi, 'quien instrumentó el acto'],
+    [/constituyo en definitivo/gi, 'constituyó en definitivo'],
+    [/directora de administrativa/gi, 'directora administrativa'],
+    [/director de administrativa/gi, 'director administrativo'],
+    [/informe[^.]{0,40}elaborada por/gi, 'informe … elaborado por'],
+    [/analista sr(?!\.)/gi, 'analista sr.'],
+    [/dependencias del insepi/g, 'dependencias del INSEPI'],
+    [/sedes del insepi/g, 'sedes del INSEPI'],
+    [/\bToatal\b/gi, 'Total'],
+    [/\bsecci[óo]n ordinaria\b/gi, 'sesión ordinaria'],
+    [/dos \(2\) mayo/gi, 'dos (2) de mayo']
+  ];
+  const h = [];
+  pares.forEach(([re, sug]) => {
+    const m = ctx.acta.texto.match(re);
+    if (m) h.push({ubicacion:'Redacción', encontrado:`«${m[0]}»${m.length>1?` (${m.length} veces)`:''}`,
+      problema:'Errata o falta de concordancia.', sugerencia:`Debe decir: ${sug}`});
+  });
+  return h;
+});
+
+R('T14', null, 'media', 'Sesión ordinaria y extraordinaria en la misma acta', ctx => {
+  const t = ctx.actaNorm;
+  const ord = /conocio en sesion ordinaria/.test(t), ext = /conocio en sesion extraordinaria/.test(t);
+  const quoOrd = /quorum para conocer de la sesion ordinaria/.test(t), quoExt = /quorum para conocer de la sesion extraordinaria/.test(t);
+  if ((ext && quoOrd) || (ord && quoExt))
+    return [{ubicacion:'Encabezado', encontrado: ext ? 'CONOCIÓ en sesión extraordinaria / quórum de la sesión ordinaria' : 'CONOCIÓ en sesión ordinaria / quórum de la sesión extraordinaria',
+      problema:'El encabezado y el párrafo de quórum califican la sesión de forma distinta.',
+      sugerencia:'Dejar una sola calificación en ambos párrafos.'}];
+  return [];
+});
+
+R('T15', null, 'media', 'Quórum declarado contra comparecientes con voto', ctx => {
+  const enc = ctx.acta.parrafos.find(p => /con la presencia de/i.test(p));
+  if (!enc) return [];
+  const nombres = extraerNombres(enc);
+  const sinVoto = (enc.match(/sin voto/gi)||[]).length;
+  const conVoto = nombres.length - sinVoto;
+  if (conVoto < 4)
+    return [{ubicacion:'Encabezado', encontrado:`${nombres.length} compareciente(s), ${sinVoto} sin voto`,
+      problema:'El artículo 20 exige al menos cuatro miembros con voz y voto.',
+      sugerencia:'Verificar la integración del quórum antes de publicar.'}];
+  return [];
+});
+
+/* ---------- INICIO DE EXPEDIENTE ---------- */
+
+R('I01', ['inicio'], 'alta', 'Fecha de un insumo distinta a la del documento', ctx => {
+  const h = [];
+  const mapa = [
+    {clave:/especificaciones t[eé]cnicas/i, archivo:/especificacion/i, etiqueta:'Especificaciones técnicas'},
+    {clave:/recomendaci[oó]n de peritos|carta de peritos/i, archivo:/perito/i, etiqueta:'Carta de recomendación de peritos'},
+    {clave:/estudio previo/i, archivo:/estudio previo/i, etiqueta:'Informe de estudio previo'},
+    {clave:/certificaci[oó]n de existencia de fondos/i, archivo:/certificaci/i, etiqueta:'Certificación de existencia de fondos'},
+    {clave:/dictamen/i, archivo:/dictamen/i, etiqueta:'Dictamen legal'}
+  ];
+  mapa.forEach(def => {
+    const ins = ctx.insumos.find(i => def.archivo.test(i.nombre));
+    if (!ins) return;
+    const fechasDoc = [...extraerFechas(ins.paginas.slice(0,2).join(' ')),
+                       ...extraerFechasNumericas(ins.paginas.slice(0,2).join(' '))];
+    if (!fechasDoc.length) return;
+    const isoDoc = new Set(fechasDoc.map(f => f.iso));
+    const parr = ctx.acta.parrafos.find(p => def.clave.test(p) && /de fecha/i.test(p));
+    if (!parr) return;
+    const fechasActa = extraerFechas(parr);
+    if (!fechasActa.length) return;
+    const coincide = fechasActa.some(f => isoDoc.has(f.iso));
+    if (!coincide)
+      h.push({ubicacion: def.etiqueta,
+        encontrado:`El acta dice: ${fechasActa.map(f=>f.texto).join(' / ')}`,
+        problema:`El documento está fechado ${[...isoDoc].join(' o ')}.`,
+        sugerencia:'Corregir la fecha en el considerando y en el ordinal que lo aprueba.'});
+  });
+  return h;
+});
+
+R('I02', ['inicio'], 'alta', 'Monto del acta contra certificación y requerimiento', ctx => {
+  const h = [];
+  const cert = ctx.insumos.find(i => /certificaci/i.test(i.nombre));
+  const req  = ctx.insumos.find(i => /requerimiento|solicitud/i.test(i.nombre));
+  const montosActa = extraerMontos(ctx.acta.texto).map(m => m.valor);
+  if (!montosActa.length) return h;
+  const mayorActa = Math.max(...montosActa);
+  const totalDe = ins => {
+    if (!ins) return null;
+    const v = extraerMontos(ins.texto).map(x => x.valor);
+    return v.length ? Math.max(...v) : null;
+  };
+  const tc = totalDe(cert), tr = totalDe(req);
+  if (tc !== null && Math.abs(tc - mayorActa) > 0.01)
+    h.push({ubicacion:'Monto', encontrado:`Acta: RD$${fmt(mayorActa)}`,
+      problema:`La certificación de fondos totaliza RD$${fmt(tc)}.`, sugerencia:'Igualar el monto o explicar la diferencia.'});
+  if (tr !== null && tc !== null && Math.abs(tc - tr) > 0.01)
+    h.push({ubicacion:'Monto', encontrado:`Requerimiento: RD$${fmt(tr)} / Certificación: RD$${fmt(tc)}`,
+      problema:'El requerimiento y la certificación no coinciden.', sugerencia:'Reconciliar en origen antes de aprobar.'});
+  return h;
+});
+
+R('I03', ['inicio'], 'media', 'Modalidad contra el umbral del año', ctx => {
+  const h = [];
+  const montos = extraerMontos(ctx.acta.texto).map(m => m.valor);
+  if (!montos.length) return h;
+  const monto = Math.max(...montos);
+  const esObra = /obra|construcci[oó]n|remodelaci[oó]n/i.test(ctx.acta.texto.slice(0,3000));
+  const umbral = esObra ? ctx.params.umbralObras : ctx.params.umbral;
+  const esLPN = /licitaci[oó]n p[uú]blica/i.test(ctx.acta.texto);
+  if (esLPN && monto < umbral)
+    h.push({ubicacion:'Modalidad', encontrado:`Monto RD$${fmt(monto)} con licitación pública`,
+      problema:`El umbral de licitación pública configurado es RD$${fmt(umbral)}.`,
+      sugerencia:'Verificar la modalidad contra el acta de equivalencias del año.'});
+  return h;
+});
+
+R('I04', ['inicio'], 'alta', 'Firmantes de las especificaciones omitidos en el acta', ctx => {
+  const esp = ctx.insumos.find(i => /especificacion/i.test(i.nombre));
+  if (!esp) return [];
+  const colaFirmas = esp.paginas.slice(-2).join(' ');
+  const idx = colaFirmas.search(/elaborad|preparad|firmad/i);
+  if (idx < 0) return [];
+  const bloque = colaFirmas.slice(idx, idx + 900);
+  const firmantes = extraerNombres(bloque);
+  const h = [];
+  firmantes.forEach(f => {
+    if (!ctx.actaNorm.includes(norm(f.nombre)))
+      h.push({ubicacion:'Especificaciones técnicas', encontrado: f.nombre,
+        problema:'Firma las especificaciones pero el acta no lo menciona entre quienes las elaboraron.',
+        sugerencia:'Incluirlo en el considerando y en el ordinal que aprueba las especificaciones.'});
+  });
+  return h;
+});
+
+R('I05', ['inicio'], 'alta', 'No se designa a los peritos que elaboraron las especificaciones', ctx => {
+  const disp = ctx.dispositiva;
+  if (!disp) return [];
+  const designa = /DESIGNAR/i.test(disp);
+  const elab = /elaboraci[oó]n de las especificaciones|elaboraron las especificaciones|responsables de la elaboraci[oó]n/i.test(disp);
+  if (designa && !elab)
+    return [{ubicacion:'Ordinal de designación', encontrado:'Solo se designan peritos evaluadores.',
+      problema:'El artículo 19, párrafo II, numeral 1 manda designar, en este mismo acto, a los peritos para la elaboración de las especificaciones técnicas.',
+      sugerencia:'Agregar esa designación al ordinal, o un ordinal aparte.'}];
+  return [];
+});
+
+R('I06', ['inicio','preliminares'], 'alta', 'Peritos designados para evaluar lo económico', ctx => {
+  const h = [];
+  if (!/peritos[^.]{0,120}ofertas t[eé]cnicas y econ[oó]micas/i.test(ctx.acta.texto)) return h;
+  let quien = null;
+  if (ctx.pliego){
+    const m = ctx.pliego.texto.match(/CRITERIO DE EVALUACI[ÓO]N OFERTA ECON[ÓO]MICA([\s\S]{0,420})/i);
+    if (m && /Comit[ée] de Compras y Contrataciones evaluar[áa]/i.test(m[1])) quien = 'el Comité';
+    else if (m && /peritos/i.test(m[1])) quien = 'los peritos';
+  }
+  h.push({ubicacion:'Ordinal de designación',
+    encontrado:'«peritos técnicos evaluadores de las ofertas técnicas y económicas»',
+    problema: quien === 'el Comité'
+      ? 'El pliego establece que la oferta económica la evalúa el Comité de Compras y Contrataciones, no los peritos. Además, el artículo 19, párrafo II, numeral 1 solo cubre las ofertas técnicas.'
+      : 'El artículo 19, párrafo II, numeral 1 solo contempla peritos para evaluar las ofertas técnicas.',
+    sugerencia:'Limitar la designación a las ofertas técnicas, o sostener la parte económica en otro artículo [por confirmar] y alinear el pliego.'});
+  return h;
+});
+
+R('I07', ['inicio'], 'media', 'Insumos anteriores al requerimiento que los origina', ctx => {
+  const h = [];
+  const pReq = ctx.acta.parrafos.find(p => /requerimiento de compras/i.test(p));
+  if (!pReq) return h;
+  const fReq = extraerFechas(pReq)[0];
+  if (!fReq) return h;
+  ctx.acta.parrafos.forEach(p => {
+    if (!/especificaciones t[eé]cnicas|estudio previo|recomendaci[oó]n de peritos/i.test(p)) return;
+    const f = extraerFechas(p)[0];
+    if (f && aDate(f) < aDate(fReq)){
+      const dias = Math.round((aDate(fReq) - aDate(f)) / 86400000);
+      h.push({ubicacion:'Cronología', encontrado: recorte(p,120),
+        problema:`Documento fechado ${f.iso}, ${dias} días antes del requerimiento (${fReq.iso}) que el acta presenta como su origen.`,
+        sugerencia:'Explicar la secuencia o corregir las fechas.'});
+    }
+  });
+  return h;
+});
+
+R('I08', ['inicio'], 'media', 'Fecha del pliego confundida con la del dictamen', ctx => {
+  const p = ctx.acta.parrafos.find(x => /propuesta de pliego[\s\S]{0,160}dictamen/i.test(x));
+  if (!p) return [];
+  const fCons = extraerFechas(p);
+  const ord = ctx.acta.parrafos.find(x => /^(QUINTO|CUARTO|SEXTO)\s*:\s*APROBAR[\s\S]{0,120}pliego/i.test(x));
+  if (!ord) return [];
+  const fOrd = extraerFechas(ord)[0];
+  if (!fOrd || !fCons.length) return [];
+  if (!fCons.some(f => f.iso === fOrd.iso))
+    return [{ubicacion:'Considerando del pliego',
+      encontrado:`Considerando: ${fCons.map(f=>f.iso).join(' / ')} · Ordinal: ${fOrd.iso}`,
+      problema:'El considerando atribuye una fecha al pliego distinta de la que aprueba el ordinal.',
+      sugerencia:'Separar la fecha del pliego de la del dictamen en el considerando.'}];
+  return [];
+});
+
+R('I09', ['inicio'], 'media', 'Objeto entrecomillado distinto al de los insumos', ctx => {
+  const h = [];
+  const citas = extraerCitas(ctx.acta.texto).filter(c => /adquisici[oó]n|contrataci[oó]n|servicio/i.test(c.texto) && c.texto.length < 180);
+  if (!citas.length || !ctx.insumos.length) return h;
+  const vistos = new Set();
+  citas.forEach(c => {
+    const k = norm(c.texto);
+    if (vistos.has(k)) return; vistos.add(k);
+    if (!ctx.insumosNorm.includes(k))
+      h.push({ubicacion:'Objeto del proceso', encontrado:`“${recorte(c.texto,120)}”`,
+        problema:'El objeto, escrito entre comillas, no coincide literal con el título que traen los insumos.',
+        sugerencia:'Transcribir el objeto tal como figura en las especificaciones técnicas y el pliego.'});
+  });
+  return h;
+});
+
+/* ---------- INFORMES PRELIMINARES ---------- */
+
+R('P01', ['preliminares','definitivos'], 'alta', 'Año equivocado en la fecha de un informe', ctx => {
+  const h = [];
+  ctx.acta.parrafos.forEach(p => {
+    if (!/informe/i.test(p)) return;
+    extraerFechas(p).forEach(f => {
+      if (f.anio !== ctx.params.anio && f.anio !== ctx.params.anio + 1 && !/ley|resoluci|constituci|reglamento/i.test(p))
+        h.push({ubicacion:'Informe', encontrado: f.texto,
+          problema:`Año ${f.anio} en un proceso del ${ctx.params.anio}.`,
+          sugerencia:`Verificar: probablemente ${ctx.params.anio}.`});
+    });
+  });
+  return h;
+});
+
+R('P02', ['preliminares','definitivos'], 'alta', 'Subsanación pedida sobre aspectos no subsanables', ctx => {
+  const h = [];
+  if (!/subsanar|subsanaci[oó]n/i.test(ctx.acta.texto)) return h;
+  if (!ctx.pliego) {
+    h.push({ubicacion:'Subsanación', encontrado:'No se cargó el pliego.',
+      problema:'Sin el pliego no se puede verificar qué es subsanable y qué no.',
+      sugerencia:'Cargar el pliego de condiciones del proceso.'}); return h;
+  }
+  const m = ctx.pliego.texto.match(/SUBSANACI[ÓO]N DE OFERTAS T[ÉE]CNICAS([\s\S]{0,600})/i);
+  const soloCredenciales = m && /credenciales/i.test(m[1]) && !/t[eé]cnic[ao]s? ser[áa]n subsanables/i.test(m[1]);
+  if (soloCredenciales && /subsanar[\s\S]{0,200}ofertas t[eé]cnicas/i.test(ctx.acta.texto))
+    h.push({ubicacion:'Ordinal de subsanación',
+      encontrado:'Se ordena subsanar lo señalado en los informes de credenciales y de ofertas técnicas.',
+      problema:'El pliego limita la subsanación a la documentación relativa a las credenciales. Del lado técnico solo es subsanable lo que el propio pliego marque como tal.',
+      sugerencia:'Precisar por cuál concepto se llama a cada oferente y citar el punto del pliego que lo declara subsanable.'});
+  return h;
+});
+
+R('P03', ['preliminares','definitivos','adjudicacion'], 'alta', 'Exclusión global con adjudicación por ítem o lote', ctx => {
+  const h = [];
+  const porItem = ctx.pliego && /adjudicaci[oó]n ser[áa] decidida por ([íi]tem|lotes?|[ÍI]TEMS)/i.test(ctx.pliego.texto)
+               || /adjudicaci[oó]n ser[áa] decidida por ([íi]tem|lotes?|[ÍI]TEMS)/i.test(ctx.acta.texto);
+  if (!porItem) return h;
+  if (/no cumplen en aspectos t[eé]cnicos|no ser[áa] requerido solicitar subsanaci[oó]n/i.test(ctx.acta.texto))
+    h.push({ubicacion:'Motivación', encontrado: recorte((ctx.acta.parrafos.find(p => /no ser[áa] requerido solicitar subsanaci[oó]n/i.test(p))||''),200),
+      problema:'El proceso se adjudica por ítem o lote, pero el acta aparta oferentes del proceso completo. Un oferente que incumple en un renglón puede seguir vivo en los demás.',
+      sugerencia:'Resolver renglón por renglón y dejar constancia de en cuáles queda cada oferente.'});
+  return h;
+});
+
+R('P04', ['preliminares','definitivos'], 'alta', 'Criterio evaluado con un umbral distinto al del pliego', ctx => {
+  const h = [];
+  if (!ctx.pliego) return h;
+  const mp = ctx.pliego.texto.match(/Experiencia del oferente[^.]{0,120}?por lo menos\s+(\w+)\s*\((\d+)\)\s*(a[ñn]os?)/i);
+  if (!mp) return h;
+  const exigido = parseInt(mp[2],10);
+  const informes = ctx.insumos.filter(i => /evaluaci|informe/i.test(i.nombre));
+  informes.forEach(ins => {
+    const re = /Experiencia del oferente[^.]{0,140}?por lo menos\s+\w+\s*\((\d+)\)\s*a[ñn]os?/gi; let m;
+    const vistos = new Set();
+    while ((m = re.exec(ins.texto)) !== null){
+      const v = parseInt(m[1],10);
+      if (v !== exigido && !vistos.has(v)){
+        vistos.add(v);
+        h.push({ubicacion:`Informe: ${ins.nombre}`, encontrado:`La matriz exige ${v} año(s) de experiencia`,
+          problema:`El pliego exige ${exigido} año(s). El criterio se evaluó contra un umbral distinto.`,
+          sugerencia:'Devolver el informe a los peritos para rehacer esa columna con el umbral del pliego.'});
+      }
+    }
+  });
+  return h;
+});
+
+R('P05', ['preliminares','definitivos'], 'alta', 'Perito que firma sin designación previa', ctx => {
+  const h = [];
+  const fSesion = extraerFechas(ctx.acta.parrafos[1] || '')[0];
+  const pSust = ctx.acta.parrafos.find(p => /sustitu|cambio de perito/i.test(p));
+  if (!pSust || !fSesion) return h;
+  const nuevo = extraerNombres(pSust).map(n => n.nombre);
+  const informes = ctx.insumos.filter(i => /evaluaci|informe/i.test(i.nombre));
+  nuevo.forEach(n => {
+    const firma = informes.find(i => norm(i.texto).includes(norm(n)) && /perito/i.test(i.texto));
+    if (!firma) return;
+    const fInf = extraerFechas(firma.paginas.slice(0,2).join(' '))[0] || extraerFechasNumericas(firma.paginas.slice(0,2).join(' '))[0];
+    if (fInf && aDate(fInf) < aDate(fSesion))
+      h.push({ubicacion:'Sustitución de perito', encontrado:`${n} firma el informe del ${fInf.iso}`,
+        problema:`El Comité aprueba su designación en esta acta, de fecha ${fSesion.iso}: la actuación es anterior a la designación.`,
+        sugerencia:'Dejar constancia expresa de que el Comité convalida la actuación ya realizada.'});
+  });
+  return h;
+});
+
+R('P06', ['preliminares','definitivos'], 'media', 'Se declara cumplimiento total en ítems no ofertados', ctx => {
+  const h = [];
+  const pCumplen = ctx.acta.parrafos.find(p => /cumplen con los requerimientos (de credenciales|t[eé]cnicos)/i.test(p));
+  if (!pCumplen) return h;
+  const nombres = extraerNombres(pCumplen).map(n => n.nombre);
+  const corpus = ctx.insumosNorm;
+  nombres.forEach(n => {
+    const k = norm(n);
+    const i = corpus.indexOf(k);
+    if (i < 0) return;
+    const al = corpus.slice(i, i + 420);
+    if (/no oferto|no present[oó] oferta|no ofert[oó]/.test(al))
+      h.push({ubicacion:'Motivación', encontrado: n,
+        problema:'El acta lo declara conforme sin precisar ítems, pero los informes registran renglones en los que no ofertó.',
+        sugerencia:'Indicar en qué ítems o lotes cumple.'});
+  });
+  return h;
+});
+
+/* ---------- ENMIENDA ---------- */
+
+R('E01', ['enmienda'], 'alta', 'Numeral enmendado que no corresponde al pliego', ctx => {
+  if (!ctx.pliego) return [];
+  const m = ctx.acta.texto.match(/numeral\s+(\d{1,2})\s*(?:["“]?\s*cronograma|del procedimiento)/i);
+  if (!m) return [];
+  const n = m[1];
+  const cuerpo = new RegExp('^\\s*' + n + '\\.\\s*CRONOGRAMA', 'mi');
+  if (cuerpo.test(ctx.pliego.texto)) return [];
+  const real = (ctx.pliego.texto.match(/^\s*(\d{1,2})\.\s*CRONOGRAMA/mi) || [])[1];
+  return [{ubicacion:'Ordinal de enmienda', encontrado:`numeral ${n}`,
+    problema: real ? `En el cuerpo del pliego el cronograma es el numeral ${real}.`
+                   : 'No se encontró ese numeral como cronograma en el cuerpo del pliego.',
+    sugerencia:'Verificar contra el cuerpo del pliego, no contra el índice.'}];
+});
+
+R('E02', ['enmienda'], 'alta', 'Cronograma aprobado con fechas ya vencidas', ctx => {
+  const h = [];
+  const fSesion = extraerFechas(ctx.acta.parrafos[1] || '')[0];
+  if (!fSesion) return h;
+  const tabla = ctx.acta.tablas.find(t => norm(t.flat().join(' ')).includes('periodo de ejecucion'));
+  if (!tabla) return h;
+  const futuras = ['notificacion de oferentes habilitados','apertura oferta economica','adjudicacion',
+    'aprobacion del informe definitivo','recepcion de subsanaciones','notificacion de errores'];
+  tabla.forEach(fila => {
+    const act = norm(fila[0] || '');
+    if (!futuras.some(f => act.includes(f))) return;
+    const f = extraerFechas(fila.join(' '))[0];
+    if (f && aDate(f) < aDate(fSesion))
+      h.push({ubicacion:'Cronograma', encontrado:`${fila[0]} → ${f.iso}`,
+        problema:`La actividad queda fechada antes de la sesión que aprueba la enmienda (${fSesion.iso}).`,
+        sugerencia:'Reprogramar esa actividad a una fecha posterior.'});
+  });
+  return h;
+});
+
+R('E03', ['enmienda'], 'alta', 'No se ordena publicar la enmienda en los mismos medios', ctx => {
+  if (!/art[ií]culo 75/i.test(ctx.acta.texto)) return [];
+  const disp = ctx.dispositiva || '';
+  if (/mismos medios|peri[oó]dicos|diarios de circulaci[oó]n/i.test(disp)) return [];
+  return [{ubicacion:'Parte dispositiva', encontrado:'Solo se ordena notificar y publicar el acta en transparencia.',
+    problema:'El acta transcribe el artículo 75, párrafo II, que manda publicar las adendas o enmiendas en los mismos medios en que se difundió el original.',
+    sugerencia:'Agregar un ordinal que ordene la publicación de la enmienda en los mismos periódicos de la convocatoria.'}];
+});
+
+R('E04', ['enmienda'], 'media', 'Solicitud de enmienda sin identificar', ctx => {
+  if (!/solicitud de enmienda/i.test(ctx.acta.texto)) return [];
+  const p = ctx.acta.parrafos.find(x => /solicitud de enmienda/i.test(x));
+  if (p && /de fecha/i.test(p) && extraerFechas(p).length) return [];
+  return [{ubicacion:'Considerando', encontrado:'«la solicitud de enmienda al cronograma»',
+    problema:'No se identifica la solicitud con fecha ni autor.',
+    sugerencia:'Citar la solicitud con su fecha y quién la realiza, como documento revisado.'}];
+});
+
+/* ---------- ADJUDICACIÓN ---------- */
+
+R('A01', ['adjudicacion'], 'alta', 'Monto de la motivación distinto al del dispositivo', ctx => {
+  const h = [];
+  const pMot = ctx.acta.parrafos.find(p => /procede adjudicar/i.test(p));
+  if (!pMot) return h;
+  const mMot = extraerMontos(pMot);
+  if (!mMot.length) return h;
+  const montoMot = mMot[mMot.length-1].valor;
+  const disp = ctx.dispositiva || '';
+  const tablaAdj = ctx.acta.tablas.find(t => norm(t.flat().join(' ')).includes('monto total adjudicado'));
+  let montoDisp = null;
+  if (tablaAdj){
+    const ultima = tablaAdj[tablaAdj.length-1] || [];
+    const v = extraerMontos(ultima.join(' ')).map(x => x.valor);
+    if (v.length) montoDisp = Math.max(...v);
+    else {
+      const nums = ultima.map(c => aNumero(c)).filter(x => x !== null && x > 1000);
+      if (nums.length) montoDisp = Math.max(...nums);
+    }
+  }
+  if (montoDisp === null){
+    const v = extraerMontos(disp).map(x => x.valor);
+    if (v.length) montoDisp = Math.max(...v);
+  }
+  if (montoDisp !== null && Math.abs(montoDisp - montoMot) > 0.01)
+    h.push({ubicacion:'Motivación / parte dispositiva',
+      encontrado:`Motivación: RD$${fmt(montoMot)} · Dispositivo: RD$${fmt(montoDisp)}`,
+      problema:`El acta adjudica dos montos distintos. Diferencia: RD$${fmt(Math.abs(montoDisp-montoMot))}.`,
+      sugerencia:'Dejar un solo monto, el que arroja el análisis de las propuestas económicas.'});
+  return h;
+});
+
+R('A02', ['adjudicacion'], 'alta', 'Monto adjudicado tomado del techo presupuestario', ctx => {
+  const h = [];
+  const analisis = ctx.insumos.find(i => /an[aá]lisis/i.test(i.nombre));
+  if (!analisis) return h;
+  const t = norm(analisis.texto);
+  const idx = t.search(/total consolidado|toatal consolidado|consolidado/);
+  if (idx < 0) return h;
+  const cons = extraerMontos(analisis.texto.slice(Math.max(0, idx-200), idx+300)).map(m => m.valor);
+  const montosActa = extraerMontos(ctx.acta.texto).map(m => m.valor);
+  cons.forEach(c => {
+    if (montosActa.some(m => Math.abs(m - c) < 0.01))
+      h.push({ubicacion:'Motivación', encontrado:`RD$${fmt(c)}`,
+        problema:'Ese monto aparece en el análisis económico como suma de las certificaciones presupuestarias (techo disponible), no como monto de la oferta.',
+        sugerencia:'Adjudicar por el total ofertado; el excedente presupuestario no se adjudica.'});
+  });
+  return h;
+});
+
+R('A03', ['adjudicacion'], 'alta', 'La tabla de adjudicación no suma el total', ctx => {
+  const h = [];
+  const tabla = ctx.acta.tablas.find(t => norm(t.flat().join(' ')).includes('monto total adjudicado'));
+  if (!tabla || tabla.length < 3) return h;
+  const porLote = new Map();
+  let total = null;
+  tabla.forEach((fila, i) => {
+    const plano = norm(fila.join(' '));
+    const nums = fila.map(c => aNumero((c||'').replace(/RD\$/g,''))).filter(x => x !== null && x > 1000);
+    if (/monto total adjudicado/.test(plano) && i === tabla.length-1){
+      if (nums.length) total = Math.max(...nums);
+      return;
+    }
+    const lote = (fila[1] || fila[0] || '').trim();
+    if (!lote || !nums.length) return;
+    porLote.set(lote, Math.max(...nums));
+  });
+  if (total === null || !porLote.size) return h;
+  const suma = [...porLote.values()].reduce((a,b) => a+b, 0);
+  if (Math.abs(suma - total) > 1)
+    h.push({ubicacion:'Tabla de adjudicación', encontrado:`Suma de lotes: RD$${fmt(suma)} · Total declarado: RD$${fmt(total)}`,
+      problema:'La suma de los montos por lote no coincide con el total.',
+      sugerencia:'Revisar la tabla; puede haber un lote repetido o un monto mal copiado.'});
+  return h;
+});
+
+R('A04', ['adjudicacion'], 'alta', 'Garantía de mantenimiento vence antes del cierre de la contratación', ctx => {
+  const h = [];
+  const analisis = ctx.insumos.find(i => /an[aá]lisis/i.test(i.nombre));
+  if (!analisis) return h;
+  const mv = analisis.texto.match(/vencimiento[^0-9]{0,40}(\d{1,2}\s+de\s+\w+\s+de\s+\d{4})/i);
+  if (!mv) return h;
+  const fVen = extraerFechas(mv[1])[0];
+  const fSesion = extraerFechas(ctx.acta.parrafos[1] || '')[0];
+  if (!fVen || !fSesion) return h;
+  let d = new Date(fSesion.iso + 'T00:00:00Z');
+  d = new Date(d.getTime() + 5*86400000);               // notificación: hasta 5 días
+  let n = 0;
+  while (n < 10){                                        // suscripción: 10 días hábiles
+    d = new Date(d.getTime() + 86400000);
+    const dow = d.getUTCDay(), iso = d.toISOString().slice(0,10);
+    if (dow !== 0 && dow !== 6 && !ctx.params.feriados.has(iso)) n++;
+  }
+  const limite = d.toISOString().slice(0,10);
+  const margen = Math.round((aDate(fVen) - d) / 86400000);
+  if (margen < 10)
+    h.push({ubicacion:'Garantía de mantenimiento',
+      encontrado:`Vence ${fVen.iso}; la firma del contrato puede llegar al ${limite}`,
+      problema: margen < 0
+        ? 'La ventana de notificación y suscripción termina después de que expira la garantía.'
+        : `Quedan ${margen} día(s) de margen. Cualquier atraso en la notificación deja la adjudicación sin garantía vigente.`,
+      sugerencia:'Notificar de inmediato o requerir la prórroga de la garantía.'});
+  return h;
+});
+
+R('A05', ['adjudicacion'], 'media', 'Falta el Reporte de Lugares Ocupados', ctx => {
+  if (!/art[ií]culo 104/i.test(ctx.acta.texto)) return [];
+  if (/lugares ocupados/i.test(ctx.dispositiva || '')) return [];
+  return [{ubicacion:'Parte dispositiva', encontrado:'Se cita el artículo 104 sin acompañar el reporte.',
+    problema:'El artículo 104 exige que el acto de adjudicación contenga el informe técnico que justifica la decisión y el Reporte de Lugares Ocupados.',
+    sugerencia:'Anexar el reporte o explicar por qué no procede.'}];
+});
+
+R('A06', ['adjudicacion'], 'media', 'Oferente único sin motivación', ctx => {
+  if (!/solo se recibi[oó] oferta|[uú]nico oferente|un \(1\) oferente/i.test(ctx.acta.texto)) return [];
+  if (/desierto|oferta [uú]nica[^.]{0,80}(procede|v[aá]lida|admisible)/i.test(ctx.acta.texto)) return [];
+  return [{ubicacion:'Motivación', encontrado:'Se deja constancia de que solo se recibió una oferta.',
+    problema:'La motivación no explica por qué procede adjudicar con un solo oferente ni por qué no cabe declarar desierto.',
+    sugerencia:'Agregar un considerando con la base del pliego o del Reglamento que lo sustente.'}];
+});
+
+R('A07', ['adjudicacion'], 'media', 'Incidencia narrada sin ordinal que la resuelva', ctx => {
+  const h = [];
+  const pErr = ctx.acta.parrafos.find(p => /error material|discrepancia de forma|error en el (nombre|formulario)/i.test(p));
+  if (!pErr) return h;
+  const disp = ctx.dispositiva || '';
+  if (/RECTIFICAR|SUBSANAR|CORREGIR|HACER CONSTAR/i.test(disp)) return h;
+  h.push({ubicacion:'Parte dispositiva', encontrado: recorte(pErr,170),
+    problema:'La incidencia se narra en los considerandos pero ningún ordinal la resuelve.',
+    sugerencia:'Agregar un ordinal que rectifique expresamente, sobre todo si el error está en un documento publicado por la institución.'});
+  return h;
+});
+
+/* ---------- PLIEGO E INSUMOS ---------- */
+
+R('L01', null, 'alta', 'Marcadores de plantilla sin reemplazar', ctx => {
+  const h = [];
+  [...ctx.insumos, ctx.acta].forEach(doc => {
+    if (!doc) return;
+    const t = doc.texto || '';
+    const marcas = [...new Set((t.match(/INSEPI-[A-Z]{3}-[A-Z]{2,4}-\d{4}-XXXX|XX-\d{4}|\[fecha\]|\[FECHA\]|\[indicar[^\]]*\]/g) || []))];
+    if (marcas.length)
+      h.push({ubicacion: doc.nombre || 'Acta', encontrado: marcas.slice(0,4).join(' · ') + (marcas.length>4?' …':''),
+        problema:`Quedan ${marcas.length} marcador(es) de plantilla sin reemplazar.`,
+        sugerencia:'Sustituir por la referencia y la fecha reales antes de publicar o dictaminar.'});
+  });
+  return h;
+});
+
+R('L02', null, 'alta', 'Índice del pliego corrido respecto del cuerpo', ctx => {
+  if (!ctx.pliego) return [];
+  const h = [];
+  const toc = [...ctx.pliego.texto.matchAll(/^\s*(\d{1,2})\.\s+([A-ZÁÉÍÓÚÑ][^\n]{4,70}?)\s*\.{4,}\s*\d+\s*$/gm)]
+    .map(m => ({n: +m[1], t: m[2].trim()}));
+  if (toc.length < 8) return [];
+  const dup = new Map();
+  toc.forEach(e => dup.set(e.n, (dup.get(e.n)||0)+1));
+  const repetidos = [...dup.entries()].filter(([,c]) => c > 1).map(([n]) => n);
+  if (repetidos.length)
+    h.push({ubicacion:`Índice: ${ctx.pliego.nombre}`, encontrado:`Numeral(es) repetido(s): ${repetidos.join(', ')}`,
+      problema:'El índice repite un numeral, de modo que toda la numeración posterior queda corrida respecto del cuerpo.',
+      sugerencia:'Renumerar el índice. Mientras tanto, citar siempre contra el cuerpo del pliego.'});
+  return h;
+});
+
+R('L03', null, 'alta', 'Referencia cruzada interna del pliego que no corresponde', ctx => {
+  if (!ctx.pliego) return [];
+  const h = [], t = ctx.pliego.texto;
+  const secc = new Map();
+  [...t.matchAll(/^\s*(\d{1,2})\.\s+([A-ZÁÉÍÓÚÑ][^\n]{4,80})$/gm)].forEach(m => {
+    if (!secc.has(norm(m[2]))) secc.set(norm(m[2]), +m[1]);
+  });
+  const buscar = frag => { for (const [k,v] of secc) if (k.includes(frag)) return v; return null; };
+  const sobreA = buscar('documentacion para presentar en el sobre a');
+  const sobreB = buscar('documentacion para presentar sobre b');
+  const mEco = t.match(/CRITERIO DE EVALUACI[ÓO]N OFERTA ECON[ÓO]MICA[\s\S]{0,400}?numeral\s+(\d{1,2})/i);
+  if (mEco && sobreB && +mEco[1] !== sobreB)
+    h.push({ubicacion:`Pliego, criterio de evaluación económica`, encontrado:`remite al numeral ${mEco[1]}`,
+      problema:`La documentación de la oferta económica está en el numeral ${sobreB}.`,
+      sugerencia:`Corregir la referencia al numeral ${sobreB}.`});
+  const mCrit = [...t.matchAll(/requerida en el numeral\s+(\d{1,2})\s*\.?\s*([ABC])?/gi)];
+  mCrit.forEach(m => {
+    const n = +m[1], letra = (m[2]||'').toUpperCase();
+    if (letra && sobreA && n !== sobreA)
+      h.push({ubicacion:`Pliego, criterios de evaluación`, encontrado:`numeral ${n}.${letra}`,
+        problema:`Las secciones A, B y C están en el numeral ${sobreA}.`,
+        sugerencia:`Corregir a ${sobreA}.${letra}.`});
+  });
+  return h;
+});
+
+R('L04', null, 'alta', 'Año equivocado en un hito del pliego', ctx => {
+  if (!ctx.pliego) return [];
+  const h = [];
+  const cron = ctx.pliego.texto.match(/CRONOGRAMA[\s\S]{0,2600}/i);
+  if (!cron) return h;
+  const anios = extraerFechas(cron[0]).map(f => f.anio);
+  if (!anios.length) return h;
+  const anioCron = anios.sort((a,b) =>
+    anios.filter(v=>v===b).length - anios.filter(v=>v===a).length)[0];
+  const hitos = /(?:entregar|entrega de) la muestra f[ií]sica[\s\S]{0,220}|dep[oó]sito de[\s\S]{0,180}/gi;
+  let m;
+  while ((m = hitos.exec(ctx.pliego.texto)) !== null){
+    extraerFechas(m[0]).forEach(f => {
+      if (f.anio !== anioCron)
+        h.push({ubicacion:`Pliego: ${ctx.pliego.nombre}`, encontrado: f.texto,
+          problema:`El cronograma del proceso corre en ${anioCron} y este hito quedó fechado en ${f.anio}.`,
+          sugerencia:`Corregir el año a ${anioCron}.`});
+    });
+  }
+  return h;
+});
+
+R('L05', null, 'alta', 'Texto de obras arrastrado a una compra de bienes o servicios', ctx => {
+  const h = [];
+  const docs = ctx.pliego ? [ctx.pliego] : ctx.insumos;
+  const patrones = [
+    [/cubicaciones peri[oó]dicas/i, 'cubicaciones periódicas por partidas ejecutadas'],
+    [/amortizaci[oó]n del avance inicial/i, 'amortización del avance inicial'],
+    [/Direcci[oó]n de Infraestructura F[ií]sica/i, 'supervisión de la Dirección de Infraestructura Física'],
+    [/partidas ejecutadas/i, 'partidas ejecutadas']
+  ];
+  docs.forEach(d => {
+    const esObra = /licitaci[oó]n[\s\S]{0,200}(obra|construcci[oó]n|remodelaci[oó]n)/i.test(d.texto.slice(0,3000));
+    if (esObra) return;
+    patrones.forEach(([re, etiqueta]) => {
+      const m = d.texto.match(re);
+      if (m) h.push({ubicacion:`${d.nombre}`, encontrado: recorte(d.texto.slice(Math.max(0, d.texto.search(re)-90), d.texto.search(re)+150),190),
+        problema:`Arrastre de un pliego de obras: «${etiqueta}». No hay pagos parciales ni avance inicial en este proceso.`,
+        sugerencia:'Eliminar el párrafo y dejar únicamente la forma de pago que corresponde.'});
+    });
+  });
+  return h;
+});
+
+R('L06', null, 'media', 'Forma de pago con texto duplicado o contradictorio', ctx => {
+  if (!ctx.pliego) return [];
+  const m = ctx.pliego.texto.match(/FORMA (?:Y CONDICI[ÓO]N )?DE PAGO([\s\S]{0,700})/i);
+  if (!m) return [];
+  const frag = m[1];
+  const veces = (norm(frag).match(/credito de treinta \(30\) dias|plazo de credito de treinta \(30\) dias/g) || []).length;
+  if (veces > 1)
+    return [{ubicacion:`Pliego, forma de pago`, encontrado: recorte(frag,200),
+      problema:'El plazo de crédito aparece dos veces en la misma oración.',
+      sugerencia:'Dejar una sola mención del plazo.'}];
+  return [];
+});
+
+R('L07', null, 'media', 'Anexo prefechado con un año que ya no corresponde', ctx => {
+  if (!ctx.pliego) return [];
+  const h = [];
+  const m = ctx.pliego.texto.match(/DECLARACI[ÓO]N JURADA[\s\S]{0,900}?a[ñn]o\s+([a-záéíóúñ\s]{6,30})\s*\((\d{4})\)/i);
+  if (!m) return h;
+  const cron = ctx.pliego.texto.match(/CRONOGRAMA[\s\S]{0,2600}/i);
+  const anios = cron ? extraerFechas(cron[0]).map(f => f.anio) : [];
+  const anioMax = anios.length ? Math.max(...anios) : null;
+  if (anioMax && +m[2] < anioMax)
+    h.push({ubicacion:'Pliego, anexo de declaración jurada', encontrado:`prefechado en ${m[2]}`,
+      problema:`Las ofertas se presentan en ${anioMax}.`,
+      sugerencia:'Dejar el año en blanco para que lo complete el oferente.'});
+  return h;
+});
+
+R('L08', null, 'alta', 'Plazo de convocatoria menor a 30 días hábiles', ctx => {
+  const fuente = ctx.pliego || ctx.acta;
+  if (!fuente) return [];
+  const cron = fuente.texto.match(/CRONOGRAMA[\s\S]{0,2600}/i);
+  if (!cron) return [];
+  const bloque = cron[0];
+  const mPub = bloque.match(/Publicaci[oó]n[^\n]{0,220}/i);
+  const mAp  = bloque.match(/Apertura de ofertas t[eé]cnicas[^\n]{0,220}|Recepci[oó]n de ofertas t[eé]cnicas[^\n]{0,260}/i);
+  if (!mPub || !mAp) return [];
+  const fPub = extraerFechas(mPub[0]);
+  const fAp  = extraerFechas(mAp[0]);
+  if (!fPub.length || !fAp.length) return [];
+  const ultimaPub = fPub.sort((a,b) => aDate(b) - aDate(a))[0];
+  const apertura = fAp.sort((a,b) => aDate(a) - aDate(b))[0];
+  const desde = new Date(aDate(ultimaPub).getTime() + 86400000).toISOString().slice(0,10);
+  const habiles = habilesEntre(desde, apertura.iso, ctx.params.feriados);
+  if (habiles < 30)
+    return [{ubicacion:'Cronograma', encontrado:`Última publicación ${ultimaPub.iso}, apertura ${apertura.iso}`,
+      problema:`Son ${habiles} días hábiles de anticipación; el artículo 66 exige un mínimo de 30, computados desde el día siguiente a la última publicación.`,
+      sugerencia:`Mover la apertura al menos ${30 - habiles} día(s) hábil(es) más adelante, y revisar si hay asueto que descontar.`}];
+  return [{ubicacion:'Cronograma', encontrado:`${habiles} días hábiles entre la publicación y la apertura`,
+    problema:'Cumple el artículo 66.', sugerencia:'—', severidad:'info'}];
+});
+
+R('L09', null, 'media', 'Páginas de insumo sin texto legible', ctx => {
+  const h = [];
+  ctx.insumos.forEach(i => {
+    if (i.pagsSinTexto && i.pagsSinTexto.length)
+      h.push({ubicacion: i.nombre, encontrado:`Página(s) ${i.pagsSinTexto.join(', ')} de ${i.numPaginas}`,
+        problema:'Sin texto extraíble: probablemente escaneadas. El cotejo automático no las cubre.',
+        sugerencia:'Revisarlas a la vista.'});
+  });
+  return h;
+});
+
+R('T16', null, 'baja', 'Cita textual alterada respecto del original', ctx => {
+  if (!ctx.insumos.length) return [];
+  const h = [], crudo = ctx.insumos.map(i => i.texto).join(' \n ');
+  extraerCitas(ctx.acta.texto).forEach(c => {
+    trozosDeCita(c.texto).forEach(t => {
+      const plano = t.replace(/\s+/g,' ').trim();
+      if (!ctx.insumosNorm.includes(norm(plano))) return;      // ya lo reporta T03
+      if (crudo.replace(/\s+/g,' ').includes(plano)) return;    // coincide literal
+      h.push({ubicacion:'Cita', encontrado: recorte(plano,140),
+        problema:'El fragmento existe en los insumos pero con otras mayúsculas, acentos o puntuación.',
+        sugerencia:'Transcribir la cita tal cual aparece en el documento de origen, o marcar la alteración.'});
+    });
+  });
+  return h;
+});
+
+R('I10', ['inicio','preliminares','definitivos','adjudicacion'], 'media', 'Documento citado que no está en el expediente cargado', ctx => {
+  if (!ctx.insumos.length) return [];
+  const h = [];
+  const claves = [
+    [/informe de estudio previo/i, /estudio previo/i, 'Informe de estudio previo'],
+    [/dictamen de la direcci[oó]n legal|dictamen legal/i, /dictamen/i, 'Dictamen legal'],
+    [/certificaci[oó]n de existencia de fondos/i, /certificaci/i, 'Certificación de existencia de fondos'],
+    [/requerimiento de compras/i, /requerimiento|solicitud/i, 'Requerimiento de compras'],
+    [/especificaciones t[eé]cnicas/i, /especificacion/i, 'Especificaciones técnicas'],
+    [/acto notarial/i, /notarial|acto/i, 'Acto notarial'],
+    [/pliego de condiciones/i, /pliego/i, 'Pliego de condiciones']
+  ];
+  claves.forEach(([enActa, enArchivo, etiqueta]) => {
+    if (!enActa.test(ctx.acta.texto)) return;
+    if (ctx.insumos.some(i => enArchivo.test(i.nombre))) return;
+    h.push({ubicacion:'Documentos revisados', encontrado: etiqueta,
+      problema:'El acta declara haberlo revisado y no está entre los insumos cargados.',
+      sugerencia:'Cargarlo para poder cotejar fecha, autoría y contenido, o verificar que conste en el expediente.'});
+  });
+  return h;
+});
+
+R('L10', null, 'media', 'Anexo anunciado en el cuerpo que no figura en la lista de anexos', ctx => {
+  if (!ctx.pliego) return [];
+  const h = [], t = ctx.pliego.texto;
+  const mLista = t.match(/^\s*\d{1,2}\.\s*ANEXOS([\s\S]{0,900})/mi);
+  if (!mLista) return h;
+  const lista = norm(mLista[1]);
+  const re = /Anexo\s*:\s*([^\n.]{4,70})/gi; let m;
+  const vistos = new Set();
+  while ((m = re.exec(t)) !== null){
+    const nombre = m[1].replace(/\s+/g,' ').trim();
+    const k = norm(nombre);
+    if (!k || vistos.has(k)) continue; vistos.add(k);
+    const palabras = k.split(' ').filter(p => p.length > 4);
+    if (palabras.some(p => lista.includes(p))) continue;
+    h.push({ubicacion:'Pliego, anexos', encontrado:`«Anexo: ${nombre}»`,
+      problema:'El cuerpo del pliego lo anuncia como anexo y la lista de anexos no lo incluye.',
+      sugerencia:'Agregarlo a la lista de anexos y publicarlo junto con el pliego.'});
+  }
+  return h;
+});
+
+R('L11', null, 'alta', 'Criterio de evaluación sin jurado ni método de consolidación', ctx => {
+  if (!ctx.pliego) return [];
+  const h = [], t = ctx.pliego.texto;
+  const pruebas = [
+    [/M[ÉE]TODO DE DEGUSTACI[ÓO]N[\s\S]{0,1400}/i, 'degustación'],
+    [/PRUEBA DE CAMPO[\s\S]{0,1200}/i, 'prueba de campo'],
+    [/DEMOSTRACI[ÓO]N (?:T[ÉE]CNICA|DEL PRODUCTO)[\s\S]{0,1200}/i, 'demostración técnica']
+  ];
+  pruebas.forEach(([re, etiqueta]) => {
+    const m = t.match(re);
+    if (!m) return;
+    const bloque = m[0];
+    const tieneJurado = /perito|comit[ée] de compras|evaluador|jurado|panel|comisi[oó]n/i.test(bloque);
+    const tieneActa = /acta|formulario de resultado|se documentar[áa]|consolidar/i.test(bloque);
+    if (tieneJurado && tieneActa) return;
+    h.push({ubicacion:`Pliego, ${etiqueta}`, encontrado: recorte(bloque,190),
+      problema:`La ${etiqueta} decide la habilitación técnica, pero el pliego no define ${!tieneJurado ? 'quién la realiza' : ''}${!tieneJurado && !tieneActa ? ' ni ' : ''}${!tieneActa ? 'cómo se consolida y documenta el resultado' : ''}.`,
+      sugerencia:'Identificar al jurado, cómo se selecciona, cómo se promedian las valoraciones y en qué documento se hace constar.'});
+  });
+  return h;
+});
+
+R('L12', null, 'alta', 'El pliego se contradice sobre quién evalúa la oferta económica', ctx => {
+  if (!ctx.pliego) return [];
+  const t = ctx.pliego.texto;
+  const mCrit = t.match(/^\s*\d{1,2}\.\s*CRITERIOS DE EVALUACI[ÓO]N\s*$([\s\S]{0,2200})/mi);
+  const mEco  = t.match(/CRITERIO DE EVALUACI[ÓO]N OFERTA ECON[ÓO]MICA([\s\S]{0,400})/i);
+  if (!mCrit || !mEco) return [];
+  const peritosTodo = /remitir[áa] las propuestas a los peritos|los peritos designados, quienes proceder[áa]n a evaluar/i.test(mCrit[1])
+                      && /Documentaci[oó]n Econ[oó]mica/i.test(mCrit[1]);
+  const comiteEco = /Comit[ée] de Compras y Contrataciones evaluar[áa] [úu]nicamente las ofertas econ[oó]micas/i.test(mEco[1]);
+  if (peritosTodo && comiteEco)
+    return [{ubicacion:'Pliego', encontrado:'Criterios de evaluación vs. criterio de evaluación de la oferta económica',
+      problema:'El numeral de criterios remite todas las propuestas a los peritos, con una fila de documentación económica, y el numeral económico reserva esa evaluación al Comité.',
+      sugerencia:'Dejar una sola regla y alinear con ella la designación de peritos del acta.'}];
+  return [];
+});
+
+R('L13', null, 'baja', 'Texto por ítem en un pliego de adjudicación a único oferente', ctx => {
+  if (!ctx.pliego) return [];
+  const t = ctx.pliego.texto;
+  if (!/adjudicaci[oó]n ser[áa] decidida a favor de un [úu]nico oferente/i.test(t)) return [];
+  const h = [];
+  [[/descalificadas respecto del [íi]tem correspondiente/i, 'descalificadas respecto del ítem correspondiente'],
+   [/evaluaci[oó]n econ[oó]mica ser[áa] realizada por [íi]tem/i, 'la evaluación económica será realizada por ítem']]
+  .forEach(([re, frag]) => { if (re.test(t))
+    h.push({ubicacion:'Pliego', encontrado:`«${frag}»`,
+      problema:'El pliego adjudica a un único oferente, de modo que el tratamiento por ítem sobra y puede contradecir el criterio de adjudicación.',
+      sugerencia:'Eliminar el texto de plantilla o aclarar su alcance.'}); });
+  return h;
+});
+
+R('L14', null, 'media', 'Cronograma que choca con otro proceso ya revisado', ctx => {
+  const fuente = ctx.pliego || ctx.acta;
+  if (!fuente) return [];
+  const cron = fuente.texto.match(/CRONOGRAMA[\s\S]{0,2600}/i);
+  if (!cron) return [];
+  const mRec = cron[0].match(/Recepci[oó]n de ofertas[^\n]{0,260}/i);
+  if (!mRec) return [];
+  const f = extraerFechas(mRec[0])[0];
+  const hora = (mRec[0].match(/\d{1,2}:\d{2}\s*[AP]\.?M/i) || [''])[0];
+  if (!f) return [];
+  const ref = refProceso();
+  const huella = `${f.iso} ${hora}`.trim();
+  let banco = {};
+  try { banco = JSON.parse(localStorage.getItem('vai_cronogramas') || '{}'); } catch(e){ banco = {}; }
+  const choques = Object.entries(banco).filter(([k,v]) => k !== ref && v === huella).map(([k]) => k);
+  banco[ref] = huella;
+  try { localStorage.setItem('vai_cronogramas', JSON.stringify(banco)); } catch(e){}
+  if (choques.length)
+    return [{ubicacion:'Cronograma', encontrado:`Recepción y apertura: ${huella}`,
+      problema:`Coincide con ${choques.join(', ')}, ya revisado en este equipo: dos procesos recibiendo y abriendo sobres el mismo día a la misma hora.`,
+      sugerencia:'Separar las horas de recepción y apertura, y prever notario para cada acto.'}];
+  return [];
+});
+
+/* ============================ estado ============================ */
+const estado = {acta:null, insumos:[], pliego:null, tipos:new Set(), hallazgos:[], params:null};
+
+function pintarChips(){
+  const c = $('#chips'); c.innerHTML = '';
+  TIPOS.forEach(t => {
+    const d = document.createElement('div');
+    d.className = 'chip' + (estado.tipos.has(t.id) ? ' on' : '');
+    d.textContent = t.etiqueta;
+    d.onclick = () => { estado.tipos.has(t.id) ? estado.tipos.delete(t.id) : estado.tipos.add(t.id); pintarChips(); };
+    c.appendChild(d);
+  });
+}
+function pintarListas(){
+  const la = $('#lActa'); la.innerHTML = '';
+  if (estado.acta){
+    la.innerHTML = `<li><span>${esc(estado.acta.nombre)}</span><span class="rol">${estado.acta.parrafos.length} párrafos</span></li>`;
+    $('#zActa').classList.add('ok');
+  }
+  const li = $('#lIns'); li.innerHTML = '';
+  estado.insumos.forEach((i, idx) => {
+    const el = document.createElement('li');
+    const esPliego = estado.pliego === i;
+    el.innerHTML = `<span>${esc(i.nombre)}</span>`;
+    const rol = document.createElement('span');
+    rol.className = 'rol';
+    rol.innerHTML = `${i.numPaginas} pág. · <a href="#" data-i="${idx}">${esPliego ? 'pliego ✓' : 'marcar pliego'}</a>`;
+    el.appendChild(rol);
+    li.appendChild(el);
+  });
+  li.querySelectorAll('a').forEach(a => a.onclick = e => {
+    e.preventDefault();
+    estado.pliego = estado.insumos[+a.dataset.i];
+    pintarListas();
+  });
+  if (estado.insumos.length) $('#zIns').classList.add('ok');
+  $('#btnAnalizar').disabled = !estado.acta;
+  $('#btnIA').disabled = !estado.acta;
+}
+function detectarPliego(){
+  estado.pliego = estado.insumos.find(i => /pliego/i.test(i.nombre))
+    || estado.insumos.find(i => /PLIEGO DE CONDICIONES/i.test(i.texto.slice(0,4000)))
+    || null;
+}
+
+function cargarActa(doc){
+  estado.acta = doc;
+  estado.tipos = detectarTipos(doc);
+  pintarChips();
+}
+/* un .docx dentro del zip se toma como acta solo si parece un acta y no hay otra cargada */
+function pareceActa(nombre){ return /acta/i.test(nombre); }
+
+async function procesarZip(f, avisar){
+  const entradas = await abrirZip(f);
+  if (!entradas.length) throw new Error('la carpeta comprimida no trae .pdf ni .docx');
+  let nPdf = 0, acta = null;
+  for (const {base, ent} of entradas){
+    avisar('Leyendo ' + base + '…');
+    const buf = await ent.async('arraybuffer');
+    if (/\.docx$/i.test(base)){
+      const doc = await leerDocxBuf(base, buf);
+      if (!estado.acta && !acta && pareceActa(base)) acta = doc;
+      continue;
+    }
+    estado.insumos.push(await leerPdfBuf(base, buf));
+    nPdf++;
+  }
+  if (acta) cargarActa(acta);
+  return {nPdf, acta: !!acta};
+}
+
+$('#fActa').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  $('#estado').textContent = 'Leyendo el acta…';
+  try{
+    await asegurarLibs();
+    if (/\.zip$/i.test(f.name)){
+      const r = await procesarZip(f, t => $('#estado').textContent = t);
+      detectarPliego(); pintarListas();
+      $('#estado').textContent = `Carpeta leída: ${r.acta ? 'acta' : 'sin acta'} y ${r.nPdf} insumo(s).`;
+      return;
+    }
+    cargarActa(await leerDocx(f));
+    pintarListas();
+    $('#estado').textContent = 'Acta cargada.';
+  }catch(err){ $('#estado').textContent = 'No se pudo leer el acta: ' + err.message; }
+};
+$('#fIns').onchange = async e => {
+  const files = [...e.target.files]; if (!files.length) return;
+  $('#estado').textContent = 'Leyendo insumos…';
+  try{
+    await asegurarLibs();
+    let zips = 0, actaDeZip = false;
+    for (const f of files){
+      $('#estado').textContent = 'Leyendo ' + f.name + '…';
+      if (/\.zip$/i.test(f.name)){
+        const r = await procesarZip(f, t => $('#estado').textContent = t);
+        zips++; actaDeZip = actaDeZip || r.acta;
+      } else if (/\.docx$/i.test(f.name)){
+        const doc = await leerDocx(f);
+        if (!estado.acta && pareceActa(f.name)){ cargarActa(doc); actaDeZip = true; }
+      } else {
+        estado.insumos.push(await leerPdf(f));
+      }
+    }
+    detectarPliego(); pintarListas();
+    $('#estado').textContent = `${estado.insumos.length} insumo(s) cargado(s)` +
+      (zips ? ` desde ${zips} carpeta(s) comprimida(s)` : '') +
+      (actaDeZip ? ', y el acta se tomó de ahí.' : '.');
+  }catch(err){ $('#estado').textContent = 'No se pudo leer: ' + err.message; }
+};
+$('#btnLimpiar').onclick = () => location.reload();
+
+/* ============================ ejecución ============================ */
+$('#btnAnalizar').onclick = () => {
+  const feriados = new Set($('#pFeriados').value.split(/\n/).map(s => s.trim()).filter(Boolean));
+  const params = {
+    anio: parseInt($('#pAnio').value, 10) || new Date().getFullYear(),
+    umbral: aNumero($('#pUmbral').value) || 0,
+    umbralObras: aNumero($('#pUmbralObras').value) || 0,
+    feriados
+  };
+  estado.params = params;
+  const textoActa = estado.acta.texto;
+  const iDisp = textoActa.search(/\bdecide\s*:/i);
+  const ctx = {
+    acta: estado.acta,
+    actaNorm: norm(textoActa),
+    dispositiva: iDisp >= 0 ? textoActa.slice(iDisp) : null,
+    insumos: estado.insumos,
+    insumosNorm: estado.insumos.map(i => norm(i.texto)).join(' \n '),
+    pliego: estado.pliego,
+    params
+  };
+  const hallazgos = [];
+  REGLAS.forEach(r => {
+    if (r.tipos && !r.tipos.some(t => estado.tipos.has(t))) return;
+    let res = [];
+    try { res = r.fn(ctx) || []; }
+    catch(err){ res = [{ubicacion:'—', encontrado:'—', problema:'La regla no pudo ejecutarse: ' + err.message, sugerencia:'—'}]; }
+    res.forEach(x => hallazgos.push(Object.assign({regla: r.id, titulo: r.titulo, severidad: r.severidad}, x)));
+  });
+  hallazgos.sort((a,b) => (SEV_ORDEN[a.severidad] - SEV_ORDEN[b.severidad]) || a.regla.localeCompare(b.regla));
+  estado.hallazgos = hallazgos;
+  pintarResultados();
+  $('#btnWord').disabled = false;
+  $('#estado').textContent = `Análisis terminado: ${hallazgos.length} punto(s).`;
+};
+
+function pintarResultados(){
+  const h = estado.hallazgos;
+  const cuenta = s => h.filter(x => x.severidad === s).length;
+  $('#resumen').innerHTML = `
+    <div class="tarjeta"><b class="s-alta">${cuenta('alta')}</b><span>Alta</span></div>
+    <div class="tarjeta"><b class="s-media">${cuenta('media')}</b><span>Media</span></div>
+    <div class="tarjeta"><b class="s-baja">${cuenta('baja')}</b><span>Baja</span></div>
+    <div class="tarjeta"><b class="s-info">${cuenta('info')}</b><span>Informativo</span></div>`;
+  if (!h.length){
+    $('#tabla').innerHTML = '<p class="nota">No se detectaron hallazgos con las reglas activas. Esto no sustituye la lectura del acta.</p>';
+  } else {
+    $('#tabla').innerHTML = `<table><thead><tr>
+      <th style="width:70px">Sev.</th><th style="width:150px">Regla</th><th style="width:130px">Ubicación</th>
+      <th>Dice</th><th>Problema</th><th>Debe decir / acción</th></tr></thead><tbody>` +
+      h.map(x => `<tr class="${esc(x.severidad)}">
+        <td class="sev s-${esc(x.severidad)}">${esc(x.severidad.toUpperCase())}</td>
+        <td><code>${esc(x.regla)}</code><br>${esc(x.titulo)}</td>
+        <td>${esc(x.ubicacion)}</td>
+        <td>${esc(x.encontrado)}</td>
+        <td>${esc(x.problema)}</td>
+        <td>${esc(x.sugerencia)}</td></tr>`).join('') + '</tbody></table>';
+  }
+  $('#panelRes').classList.remove('oculto');
+  $('#panelRes').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+/* ============================ exportación ============================ */
+function sello(){
+  const d = new Date(), p = n => String(n).padStart(2,'0');
+  return `${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
+}
+function refProceso(){
+  const m = (estado.acta && estado.acta.texto.match(/INSEPI-[A-Z]{3}-[A-Z]{2,4}-\d{4}-\d{4}/)) || [];
+  return (m[0] || 'proceso').replace(/[^\w-]/g,'');
+}
+$('#btnWord').onclick = () => {
+  const h = estado.hallazgos;
+  const tipos = TIPOS.filter(t => estado.tipos.has(t.id)).map(t => t.etiqueta).join(', ');
+  const fecha = new Date().toLocaleString('es-DO');
+  const filas = h.map(x => `<tr>
+      <td>${esc(x.severidad.toUpperCase())}</td><td>${esc(x.titulo)}</td><td>${esc(x.ubicacion)}</td>
+      <td>${esc(x.encontrado)}</td><td>${esc(x.problema)}</td><td>${esc(x.sugerencia)}</td></tr>`).join('');
+  const doc = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+<head><meta charset="utf-8"><title>Informe de revisión</title>
+<style>
+@page{size:Legal landscape;margin:1.6cm}
+body{font-family:"Times New Roman",serif;font-size:10.5pt;color:#000}
+h1{font-size:14pt;text-align:center;margin:0 0 4pt}
+h2{font-size:11pt;margin:14pt 0 4pt}
+p.meta{text-align:center;font-size:9.5pt;margin:0 0 12pt}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid #666;padding:4pt 5pt;vertical-align:top;font-size:9pt}
+th{background:#e6ebf0;font-weight:bold}
+</style></head><body>
+<h1>Informe de revisión de acta</h1>
+<p class="meta">Referencia ${esc(refProceso())} &middot; Tipo: ${esc(tipos || 'no determinado')} &middot; Generado: ${esc(fecha)}</p>
+<h2>Resumen</h2>
+<p>Alta: ${h.filter(x=>x.severidad==='alta').length} &middot; Media: ${h.filter(x=>x.severidad==='media').length} &middot; Baja: ${h.filter(x=>x.severidad==='baja').length} &middot; Informativo: ${h.filter(x=>x.severidad==='info').length}</p>
+<h2>Detalle</h2>
+<table><thead><tr><th>Severidad</th><th>Punto revisado</th><th>Ubicación</th><th>Dice</th><th>Problema</th><th>Debe decir / acción</th></tr></thead>
+<tbody>${filas || '<tr><td colspan="6">Sin hallazgos.</td></tr>'}</tbody></table>
+<h2>Documentos cotejados</h2>
+<p>Acta: ${esc(estado.acta ? estado.acta.nombre : '—')}<br>
+Insumos: ${esc(estado.insumos.map(i => i.nombre).join('; ') || '—')}<br>
+Pliego: ${esc(estado.pliego ? estado.pliego.nombre : 'no identificado')}</p>
+</body></html>`;
+  const blob = new Blob(['﻿', doc], {type: 'application/msword'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `Revision_acta_${refProceso()}_${sello()}.doc`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+};
+
+/* ============================ módulo asistido (opcional) ============================ */
+$('#apiKey').value = localStorage.getItem('vai_key') || '';
+$('#apiKey').onchange = e => localStorage.setItem('vai_key', e.target.value.trim());
+$('#modelo').value = localStorage.getItem('vai_modelo') || $('#modelo').value;
+$('#modelo').onchange = e => localStorage.setItem('vai_modelo', e.target.value.trim());
+
+/* la lista de modelos se trae de la cuenta, para que no envejezca con el archivo */
+try{
+  const guardados = JSON.parse(localStorage.getItem('vai_modelos') || '[]');
+  if (guardados.length) pintarModelos(guardados);
+}catch(e){}
+
+function pintarModelos(nombres){
+  $('#modelos').innerHTML = nombres.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
+}
+
+$('#btnModelos').onclick = async () => {
+  const key = $('#apiKey').value.trim();
+  if (!key){ $('#estadoIA').textContent = 'Falta la clave de API.'; return; }
+  $('#estadoIA').textContent = 'Consultando los modelos de tu cuenta…';
+  $('#btnModelos').disabled = true;
+  const ctrl = new AbortController();
+  const to = setTimeout(() => ctrl.abort(), 30000);
+  try{
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key=${encodeURIComponent(key)}`, {signal: ctrl.signal});
+    clearTimeout(to);
+    const j = await r.json();
+    if (j.error) throw new Error(j.error.message);
+    const nombres = (j.models || [])
+      .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
+      .map(m => (m.name || '').replace(/^models\//,''))
+      .filter(n => n && !/embedding|aqa|tts|image|live|transcribe/i.test(n))
+      .sort((a,b) => b.localeCompare(a, 'en', {numeric:true}));
+    if (!nombres.length) throw new Error('la cuenta no devolvió modelos de generación de texto');
+    pintarModelos(nombres);
+    localStorage.setItem('vai_modelos', JSON.stringify(nombres));
+    if (!nombres.includes($('#modelo').value.trim())){
+      $('#modelo').value = nombres[0];
+      localStorage.setItem('vai_modelo', nombres[0]);
+    }
+    $('#estadoIA').textContent = `${nombres.length} modelo(s) disponibles. Seleccionado: ${$('#modelo').value}.`;
+  }catch(err){
+    clearTimeout(to);
+    $('#estadoIA').textContent = 'No se pudo traer la lista: ' + err.message + '. Puedes escribir el modelo a mano.';
+  }finally{ $('#btnModelos').disabled = false; }
+};
+
+$('#btnIA').onclick = async () => {
+  const key = $('#apiKey').value.trim();
+  if (!key){ $('#estadoIA').textContent = 'Falta la clave de API.'; return; }
+  const modelo = $('#modelo').value.trim();
+  if (!modelo){ $('#estadoIA').textContent = 'Falta el nombre del modelo.'; return; }
+  $('#estadoIA').textContent = 'Consultando…';
+  $('#btnIA').disabled = true;
+  const extracto = d => (d.texto || '').slice(0, 14000);
+  const prompt =
+`Eres revisor de actas del Comité de Compras y Contrataciones del INSEPI (Instituto Nacional de Servicios Públicos Integrados, institución pública ficticia de la República Dominicana).
+Reglas del marco normativo que debes aplicar:
+- La Ley 340-06 está derogada; solo cabe mencionarla como derogada o por el régimen transitorio.
+- La norma aplicable es la Ley núm. 47-25, de Contrataciones Públicas, promulgada el 28 de julio de 2025, y su reglamento de aplicación.
+- Toda competencia, plazo o procedimiento debe sostenerse en la Ley 47-25, su reglamento o el manual interno del INSEPI, con su artículo.
+- La Constitución fue proclamada el 27 de octubre de 2024.
+- Las garantías se constituyen a favor del INSEPI.
+- Nunca inventes un número de artículo. Si no consta, escribe "sin base normativa en los insumos".
+- No afirmes como hecho lo que el expediente no acredite.
+
+Tipo(s) de acta: ${TIPOS.filter(t=>estado.tipos.has(t.id)).map(t=>t.etiqueta).join(', ')}.
+
+Revisa redacción, concordancia, coherencia normativa y congruencia del ACTA contra los INSUMOS.
+Devuelve una tabla en markdown con estas columnas exactas: Severidad | Ubicación | Dice | Problema | Debe decir.
+No repitas puntos triviales de formato. Sé concreto y breve.
+
+=== ACTA ===
+${extracto(estado.acta)}
+
+=== INSUMOS ===
+${estado.insumos.map(i => `--- ${i.nombre} ---\n${(i.texto||'').slice(0,7000)}`).join('\n\n')}`;
+
+  const ctrl = new AbortController();
+  const to = setTimeout(() => ctrl.abort(), 90000);
+  try{
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent?key=${encodeURIComponent(key)}`, {
+      method: 'POST', headers: {'Content-Type':'application/json'}, signal: ctrl.signal,
+      body: JSON.stringify({contents:[{parts:[{text: prompt}]}], generationConfig:{temperature:0.2}})
+    });
+    clearTimeout(to);
+    const j = await r.json();
+    const txt = (((j.candidates||[])[0]||{}).content||{}).parts?.[0]?.text;
+    if (!txt) throw new Error(j.error ? j.error.message : 'respuesta vacía');
+    $('#salidaIA').classList.remove('oculto');
+    $('#salidaIA').innerHTML = markdownATabla(txt);
+    $('#estadoIA').textContent = 'Listo.';
+  }catch(err){
+    clearTimeout(to);
+    $('#estadoIA').textContent = 'No se completó: ' + err.message + '. El informe de reglas no se ve afectado.';
+  }finally{ $('#btnIA').disabled = false; }
+};
+
+function markdownATabla(md){
+  const lineas = md.split('\n').filter(l => l.trim().startsWith('|'));
+  if (lineas.length < 2) return '<pre style="white-space:pre-wrap;font:13px/1.5 inherit">' + esc(md) + '</pre>';
+  const filas = lineas.map(l => l.replace(/^\||\|$/g,'').split('|').map(c => c.trim()))
+                      .filter(f => !f.every(c => /^:?-+:?$/.test(c)));
+  const [cab, ...cuerpo] = filas;
+  return `<table><thead><tr>${cab.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead>
+    <tbody>${cuerpo.map(f => `<tr>${f.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+
+pintarChips();
+</script>
+<script>
+document.getElementById('cc-ejemplo').addEventListener('click', async function(){
+  const bajar = async n => { const r = await fetch('ejemplos/' + n); if (!r.ok) throw new Error('no se pudo descargar ' + n); return new File([await r.blob()], n); };
+  try{
+    $('#estado').textContent = 'Cargando el ejemplo…';
+    await asegurarLibs();
+    estado.insumos.length = 0;
+    cargarActa(await leerDocx(await bajar('Acta_12-2026_INSEPI-CCC-CP-2026-0002.docx')));
+    estado.insumos.push(await leerPdf(await bajar('Requerimiento_INSEPI-CCC-CP-2026-0002.pdf')));
+    detectarPliego(); pintarListas();
+    $('#btnAnalizar').disabled = false; $('#btnAnalizar').click();
+  }catch(e){ $('#estado').textContent = 'Ejemplo: ' + e.message; }
+});
+</script>
+<script>
+/* Recorrido: ?ejemplo=1 carga el ejemplo al abrir; ?recorrido=N agrega el enlace de vuelta al paso N. */
+(function(){
+  var q = new URLSearchParams(location.search), paso = q.get('recorrido');
+  if (paso && /^\d{1,2}$/.test(paso)) {
+    var bar = document.querySelector('.cc-demo-bar');
+    if (bar) {
+      var a = document.createElement('a');
+      a.className = 'cc-brand'; a.href = '../../recorrido/#paso-' + paso;
+      a.textContent = '↩ Volver al recorrido (paso ' + paso + ')';
+      a.style.marginLeft = '10px';
+      var ref = bar.querySelector('.cc-brand');
+      bar.insertBefore(a, ref ? ref.nextSibling : bar.firstChild);
+    }
+  }
+  if (q.get('ejemplo') === '1') {
+    window.addEventListener('load', function(){
+      setTimeout(function(){ var b = document.getElementById('cc-ejemplo'); if (b) b.click(); }, 400);
+    });
+  }
+})();
+</script>
+</body>
+</html>
