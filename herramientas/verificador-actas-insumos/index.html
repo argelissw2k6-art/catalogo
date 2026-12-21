@@ -134,7 +134,7 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:600;font-size:13px;co
 2027-01-21
 2027-01-25
 2027-02-27</textarea>
-      <p class="nota">Agrega aquí el asueto de fin de año si aplica; el cómputo del artículo 66 lo descuenta.</p>
+      <p class="nota">Agrega aquí el asueto de fin de año si aplica; el cómputo del artículo 66 del Manual de Compras lo descuenta.</p>
     </div>
   </div>
 </div>
@@ -591,18 +591,16 @@ R('T07', null, 'alta', 'Normativa del gobierno central citada como aplicable', c
   while ((m = re2.exec(t)) !== null){
     const art = m[1] || m[2];
     continue; /* demo INSEPI: la Ley 47-25 se aplica directamente */
-    h.push({ubicacion:'Considerando', encontrado: recorte(t.slice(Math.max(0,m.index-80), m.index+120),160),
-      problema:`Se invoca el artículo ${art} de la Ley 47-25 como norma sustantiva. En los documentos del Consejo la 47-25 se nombra por la potestad reglamentaria (artículo 2, numeral 3 y Párrafo II).`,
-      sugerencia:'Sostener la regla en la Resolución 01-2023 [art. por confirmar] o en la normativa interna.'});
+
   }
   return h;
 });
 
-R('T08', null, 'media', 'Publicación: "días hábiles" contra el artículo 66', ctx => {
+R('T08', null, 'media', 'Publicación: "días hábiles" contra el artículo 66 del Manual de Compras', ctx => {
   const h = [];
   if (/dos \(2\) d[ií]as h[áa]biles consecutivos/i.test(ctx.acta.texto))
     h.push({ubicacion:'Ordinal de publicación', encontrado:'«por dos (2) días hábiles consecutivos»',
-      problema:'El artículo 66 de la Resolución 01-2023 dice "por el término de dos (2) días consecutivos", sin "hábiles".',
+      problema:'El Manual de Compras del INSEPI (ficticio) dice "por el término de dos (2) días consecutivos", sin "hábiles".',
       sugerencia:'…la publicación de la convocatoria en dos (2) periódicos de amplia circulación nacional, por dos (2) días consecutivos.'});
   return h;
 });
@@ -1328,10 +1326,10 @@ R('L08', null, 'alta', 'Plazo de convocatoria menor a 30 días hábiles', ctx =>
   const habiles = habilesEntre(desde, apertura.iso, ctx.params.feriados);
   if (habiles < 30)
     return [{ubicacion:'Cronograma', encontrado:`Última publicación ${ultimaPub.iso}, apertura ${apertura.iso}`,
-      problema:`Son ${habiles} días hábiles de anticipación; el artículo 66 exige un mínimo de 30, computados desde el día siguiente a la última publicación.`,
+      problema:`Son ${habiles} días hábiles de anticipación; el artículo 66 del Manual de Compras exige un mínimo de 30, computados desde el día siguiente a la última publicación.`,
       sugerencia:`Mover la apertura al menos ${30 - habiles} día(s) hábil(es) más adelante, y revisar si hay asueto que descontar.`}];
   return [{ubicacion:'Cronograma', encontrado:`${habiles} días hábiles entre la publicación y la apertura`,
-    problema:'Cumple el artículo 66.', sugerencia:'—', severidad:'info'}];
+    problema:'Cumple el artículo 66 del Manual de Compras.', sugerencia:'—', severidad:'info'}];
 });
 
 R('L09', null, 'media', 'Páginas de insumo sin texto legible', ctx => {
