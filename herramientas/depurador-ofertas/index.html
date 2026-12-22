@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Depurador de Ofertas · Compras en Claro</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  :root{
+    --bg:#F4F1EA;
+    --panel:#ffffff;
+    --ink:#1E2A2B;
+    --ink-soft:#5b6676;
+    --line:#d7dce4;
+    --accent:#0F5257;
+    --accent-soft:#e6efee;
+    --ok:#1d6b45;
+    --warn:#8a5a00;
+    --danger:#a32020;
+    --mark:#c81e1e;
+    --radius:8px;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-size:14px;line-height:1.5;
+  }
+  header{
+    background:var(--accent);color:#fff;padding:14px 22px;
+    display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  }
+  header h1{font-size:16px;margin:0;font-weight:600;letter-spacing:.2px;}
+  header .sub{font-size:12px;opacity:.82;margin-top:2px;}
+  .badge-local{
+    font-size:11px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);
+    padding:5px 10px;border-radius:999px;white-space:nowrap;
+  }
+  main{display:flex;gap:16px;padding:16px;align-items:flex-start;}
+  .side{
+    width:380px;flex-shrink:0;background:var(--panel);border:1px solid var(--line);
+    border-radius:var(--radius);position:sticky;top:16px;max-height:calc(100vh - 32px);
+    display:flex;flex-direction:column;overflow:hidden;
+  }
+  .side-head{padding:14px 16px;border-bottom:1px solid var(--line);}
+  .side-body{overflow-y:auto;padding:4px 0;flex:1;}
+  .side-foot{padding:12px 16px;border-top:1px solid var(--line);background:#fafbfd;}
+  .viewer{flex:1;min-width:0;}
+  .drop{
+    background:var(--panel);border:2px dashed var(--line);border-radius:var(--radius);
+    padding:48px 24px;text-align:center;cursor:pointer;transition:.15s;
+  }
+  .drop:hover,.drop.over{border-color:var(--accent);background:var(--accent-soft);}
+  .drop strong{display:block;font-size:15px;margin-bottom:6px;}
+  .drop span{color:var(--ink-soft);font-size:13px;}
+  button{
+    font:inherit;cursor:pointer;border-radius:6px;border:1px solid var(--line);
+    background:#fff;color:var(--ink);padding:8px 14px;transition:.12s;
+  }
+  button:hover:not(:disabled){background:#f2f5fa;border-color:#b9c2d0;}
+  button:disabled{opacity:.45;cursor:not-allowed;}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff;}
+  button.primary:hover:not(:disabled){background:#3A7D7B;}
+  button.ghost{background:transparent;border-color:transparent;color:var(--accent);padding:4px 8px;font-size:12px;}
+  button.ghost:hover{background:var(--accent-soft);}
+  .btn-row{display:flex;gap:8px;flex-wrap:wrap;}
+  .group{border-bottom:1px solid #eceff4;}
+  .group-head{
+    display:flex;align-items:center;gap:9px;padding:9px 16px;background:#f7f9fc;
+    font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--ink-soft);
+  }
+  .group-head .count{
+    margin-left:auto;background:var(--accent-soft);color:var(--accent);
+    padding:1px 8px;border-radius:999px;font-size:11px;
+  }
+  .hit{display:flex;align-items:flex-start;gap:9px;padding:8px 16px;border-top:1px solid #f3f5f9;}
+  .hit:hover{background:#fafbfd;}
+  .hit input{margin-top:3px;flex-shrink:0;width:15px;height:15px;accent-color:var(--mark);}
+  .hit-txt{flex:1;min-width:0;}
+  .hit-val{font-family:var(--mono);font-size:12.5px;word-break:break-all;}
+  .hit-meta{font-size:11px;color:var(--ink-soft);margin-top:1px;}
+  .hit.off .hit-val{text-decoration:line-through;opacity:.45;}
+  .hit .jump{background:none;border:none;color:var(--accent);cursor:pointer;font-size:11px;padding:0;}
+  .pg{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    margin-bottom:16px;padding:12px;
+  }
+  .pg-label{font-size:12px;color:var(--ink-soft);margin-bottom:8px;display:flex;gap:10px;align-items:center;}
+  .canvas-wrap{position:relative;display:inline-block;line-height:0;max-width:100%;border:1px solid var(--line);}
+  .canvas-wrap canvas{display:block;max-width:100%;height:auto;}
+  .ov{position:absolute;inset:0;cursor:crosshair;}
+  .rect{
+    position:absolute;background:rgba(200,30,30,.34);border:1.5px solid var(--mark);
+    cursor:pointer;
+  }
+  .rect.off{background:rgba(120,130,145,.1);border-style:dashed;border-color:#8c95a3;}
+  .rect.manual{background:rgba(15,82,87,.32);border-color:var(--accent);}
+  .drawing{position:absolute;background:rgba(15,82,87,.25);border:1.5px dashed var(--accent);pointer-events:none;}
+  .note{
+    font-size:12px;color:var(--ink-soft);background:#f7f9fc;border-left:3px solid var(--accent);
+    padding:9px 12px;border-radius:0 4px 4px 0;margin:10px 0;
+  }
+  .note.warn{border-left-color:var(--warn);background:#fdf8ee;color:#6b4e12;}
+  .stat{display:flex;justify-content:space-between;font-size:12.5px;padding:3px 0;}
+  .stat b{font-variant-numeric:tabular-nums;}
+  .empty{padding:28px 18px;text-align:center;color:var(--ink-soft);font-size:13px;}
+  .bar{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:12px 16px;margin-bottom:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;
+  }
+  .fname{font-weight:600;font-size:13.5px;}
+  .prog{font-size:12px;color:var(--ink-soft);}
+  .spin{
+    width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--accent);
+    border-radius:50%;animation:sp .7s linear infinite;display:inline-block;vertical-align:-2px;
+  }
+  @keyframes sp{to{transform:rotate(360deg);}}
+  .canvas-wrap canvas{max-width:none;}
+  #pages .pg{overflow-x:auto;}
+  @media (max-width:900px){main{flex-direction:column;align-items:stretch;} .side{width:auto;position:static;max-height:60vh;}}
+  label.chk{display:flex;gap:7px;align-items:center;font-size:12.5px;cursor:pointer;}
+</style>
+<style>
+  .cc-demo-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#0F5257;color:#fff;
+    padding:8px 18px;font:13px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;border-bottom:3px solid #D9A441;position:relative;z-index:20}
+  .cc-demo-bar a.cc-brand{color:#fff;font-weight:700;text-decoration:none;letter-spacing:.03em;text-transform:uppercase;font-size:12px;
+    border-left:3px solid #D9A441;padding-left:8px}
+  .cc-demo-bar a.cc-brand:hover{text-decoration:underline}
+  .cc-demo-bar .cc-txt{flex:1;min-width:220px;opacity:.92}
+  .cc-demo-bar button{font:inherit;font-weight:700;background:#D9A441;color:#1E2A2B;border:none;border-radius:6px;padding:7px 14px;cursor:pointer}
+  .cc-demo-bar button:hover{background:#E6B65C}
+  @media print{.cc-demo-bar{display:none!important}}
+</style>
+<script src="../../datos/institucion.js"></script>
+<script>/* si el archivo se abre suelto, sin la carpeta datos/ */
+window.DEMO_INSTITUCION = window.DEMO_INSTITUCION || {"catalogo": {"nombre": "Compras en Claro"}, "institucion": {"nombre": "Instituto Nacional de Servicios Públicos Integrados", "siglas": "INSEPI", "direccion": "Av. Los Próceres Imaginarios núm. 100, Santo Domingo", "telefono": "809-000-0000", "correoCompras": "compras@insepi.demo", "web": "www.insepi.demo", "unidadCompras": "Departamento de Compras y Contrataciones"}};</script>
+</head>
+<body>
+<div class="cc-demo-bar" role="note"><a class="cc-brand" href="../../" title="Volver al catálogo">← Compras en Claro</a><span class="cc-txt">Demostración con datos ficticios del <b>INSEPI</b>. El ejemplo carga una oferta inventada de cuatro páginas; el PDF se procesa en tu navegador y no se sube a ningún servidor.</span><button type="button" id="cc-ejemplo">Cargar ejemplo</button></div>
+
+<header>
+  <div>
+    <h1>Depurador de Datos Protegidos en Ofertas Técnicas</h1>
+    <div class="sub">Supresión de datos sensibles de personas físicas — Ley 172-13</div>
+  </div>
+  <div class="badge-local">Procesamiento 100% local — ningún dato sale de este navegador</div>
+</header>
+
+<main>
+  <aside class="side">
+    <div class="side-head">
+      <div style="font-weight:600;margin-bottom:3px;">Hallazgos</div>
+      <div style="font-size:12px;color:var(--ink-soft);">Desmarque lo que no deba suprimirse.</div>
+      <div class="btn-row" style="margin-top:9px;">
+        <button class="ghost" id="allOn">Marcar todo</button>
+        <button class="ghost" id="allOff">Desmarcar todo</button>
+      </div>
+    </div>
+    <div class="side-body" id="hits">
+      <div class="empty">Cargue un PDF para comenzar.</div>
+    </div>
+    <div class="side-foot">
+      <div class="stat"><span>Detectados</span><b id="nTotal">0</b></div>
+      <div class="stat"><span>A suprimir</span><b id="nOn">0</b></div>
+      <div class="stat"><span>Manuales</span><b id="nMan">0</b></div>
+      <div class="btn-row" style="margin-top:11px;">
+        <button class="primary" id="btnPdf" disabled>Exportar PDF depurado</button>
+        <button id="btnXls" disabled>Registro (Excel)</button>
+      </div>
+    </div>
+  </aside>
+
+  <section class="viewer">
+    <div class="drop" id="drop">
+      <strong>Arrastre aquí la oferta técnica en PDF</strong>
+      <span>o haga clic para seleccionar — PDF con texto seleccionable</span>
+      <input type="file" id="file" accept="application/pdf" hidden>
+    </div>
+    <div id="work"></div>
+  </section>
+</main>
+
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+/* ============================================================
+   REGLAS DE DETECCIÓN — datos sensibles de personas físicas
+   Los NOMBRES no se detectan: se conservan por decisión de alcance.
+   ============================================================ */
+const REGLAS = [
+  { id:'cedula_f', tipo:'Cédula de identidad',
+    re:/\b\d{3}[-\s]?\d{7}[-\s]?\d\b/g },
+
+  { id:'cedula_11', tipo:'Cédula (11 dígitos)',
+    re:/(?<![\d-])\d{11}(?![\d-])/g },
+
+  { id:'pasaporte', tipo:'Pasaporte',
+    re:/\bpasaporte\s*(?:n[oº°.]*|núm(?:ero)?\.?|#)?\s*:?\s*([A-Z]{0,3}\s?\d{6,10})\b/gi, grupo:1 },
+
+  { id:'nss', tipo:'Seguridad Social (NSS)',
+    re:/\b(?:nss|n\.s\.s\.|seguridad\s+social)\s*:?\s*(\d[\d-]{5,14}\d)\b/gi, grupo:1 },
+
+  { id:'tel', tipo:'Teléfono',
+    re:/(?:\+?1[\s.-]?)?\(?\b(?:809|829|849)\)?[\s.-]?\d{3}[\s.-]?\d{4}\b/g },
+
+  { id:'email', tipo:'Correo electrónico',
+    re:/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g },
+
+  { id:'nacim', tipo:'Fecha / lugar de nacimiento',
+    re:/\bnacid[oa]\s+(?:el\s+)?[^\n.;]{4,60}|\bfecha\s+de\s+nacimiento\s*:?\s*[^\n.;]{4,45}|\blugar\s+de\s+nacimiento\s*:?\s*[^\n.;]{3,45}/gi },
+
+  { id:'dir', tipo:'Domicilio / dirección',
+    re:/\b(?:domiciliad[oa]\s+(?:y\s+residente\s+)?en|domicilio\s*:?|direcci[oó]n\s+(?:residencial|particular|de\s+domicilio)?\s*:?)\s*[^\n;]{6,90}/gi },
+
+  { id:'dir2', tipo:'Domicilio / dirección',
+    re:/\b(?:calle|c\/|avenida|av\.|autopista|carretera|residencial|apartamento|apto\.?|edificio|manzana|mz\.)\s+[^\n;]{4,70}/gi },
+
+  { id:'cuenta', tipo:'Cuenta bancaria',
+    re:/\b(?:cuenta|cta\.?|no\.?\s*de\s*cuenta)\s*(?:bancaria|de\s+ahorros?|corriente)?\s*(?:n[oº°.]*|núm(?:ero)?\.?|#)?\s*:?\s*(\d[\d\s-]{6,22}\d)\b/gi, grupo:1 },
+
+  { id:'civil', tipo:'Estado civil',
+    re:/\b(?:solter[oa]|casad[oa]|divorciad[oa]|viud[oa]|uni[oó]n\s+libre|concubinat[oa])\b/gi }
+];
+
+/* ============================================================ */
+let doc=null, fileName='', paginas=[], hits=[], manuales=[], uidc=0;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- carga ---------- */
+const drop=$('#drop'), inp=$('#file');
+drop.onclick=()=>inp.click();
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('over');};
+drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');
+  const f=e.dataTransfer.files[0]; if(f) cargar(f);};
+inp.onchange=e=>{const f=e.target.files[0]; if(f) cargar(f);};
+
+async function cargar(f){
+  if(f.type!=='application/pdf'&&!/\.pdf$/i.test(f.name)){alert('El archivo debe ser un PDF.');return;}
+  fileName=f.name.replace(/\.pdf$/i,'');
+  hits=[];manuales=[];paginas=[];uidc=0;
+  $('#work').innerHTML='<div class="bar"><span class="spin"></span><span class="prog">Leyendo documento…</span></div>';
+  const buf=await f.arrayBuffer();
+  try{ doc=await pdfjsLib.getDocument({data:buf}).promise; }
+  catch(err){ $('#work').innerHTML='<div class="note warn">No se pudo abrir el PDF: '+esc(err.message)+'</div>'; return; }
+  await analizar();
+}
+
+/* ---------- análisis ---------- */
+async function analizar(){
+  const work=$('#work');
+  work.innerHTML='<div class="bar"><span class="spin"></span><span class="prog" id="pr">Analizando…</span></div>';
+  let sinTexto=0;
+
+  for(let p=1;p<=doc.numPages;p++){
+    $('#pr').textContent=`Analizando página ${p} de ${doc.numPages}…`;
+    const page=await doc.getPage(p);
+    const vp=page.getViewport({scale:1});
+    const tc=await page.getTextContent();
+
+    // Reconstruir el texto de la página conservando el mapeo a cada item
+    let texto='', mapa=[], prevX=null, prevY=null;
+    for(const it of tc.items){
+      if(!it.str) continue;
+      const x=it.transform[4], y=it.transform[5];
+      if(prevY!==null){
+        if(Math.abs(y-prevY)>1.2) texto+='\n';
+        else if(x-prevX>1.4) texto+=' ';
+      }
+      const ini=texto.length;
+      texto+=it.str;
+      it.familia=(tc.styles[it.fontName]||{}).fontFamily||'sans-serif';
+      mapa.push({ini,fin:texto.length,it});
+      prevX=x+(it.width||0); prevY=y;
+    }
+
+    if(texto.replace(/\s/g,'').length<20) sinTexto++;
+    paginas.push({num:p,page,vp,texto,mapa,w:vp.width,h:vp.height});
+
+    // Aplicar reglas
+    const ocupado=[]; // evita solapes entre reglas
+    for(const r of REGLAS){
+      r.re.lastIndex=0; let m;
+      while((m=r.re.exec(texto))!==null){
+        if(m[0]==='') {r.re.lastIndex++; continue;}
+        let valor, desde;
+        if(r.grupo && m[r.grupo]!==undefined){
+          valor=m[r.grupo]; desde=m.index+m[0].indexOf(m[r.grupo]);
+        }else{ valor=m[0]; desde=m.index; }
+        const hasta=desde+valor.length;
+        // Si otra regla ya cubrió una parte (p. ej. un teléfono dentro de la línea
+        // de la dirección), se suprime el resto en vez de descartar el hallazgo.
+        for(const [a,b] of tramosLibres(desde,hasta,ocupado)){
+          const parte=texto.slice(a,b);
+          if((parte.match(/[\p{L}\d]/gu)||[]).length<3) continue;
+          const rects=rectsDe(mapa,a,b,vp);
+          if(!rects.length) continue;
+          ocupado.push([a,b]);
+          hits.push({uid:++uidc,pag:p,tipo:r.tipo,regla:r.id,valor:parte.trim(),rects,on:true});
+        }
+      }
+    }
+  }
+
+  pintarBarra(sinTexto);
+  pintarHits();
+  await pintarPaginas();
+  $('#btnPdf').disabled=false; $('#btnXls').disabled=false;
+  drop.style.display='none';
+}
+
+// Partes de [desde,hasta) que ninguna regla anterior ha cubierto
+function tramosLibres(desde,hasta,ocupado){
+  let libres=[[desde,hasta]];
+  for(const [x,y] of ocupado){
+    libres=libres.flatMap(([a,b])=>
+      (y<=a||x>=b)?[[a,b]]:[[a,x],[y,b]].filter(t=>t[1]>t[0]));
+  }
+  return libres;
+}
+
+// Posición relativa (0 a 1) de los caracteres a..b dentro del item, según el ancho de cada
+// letra. Repartir el ancho por igual dejaba visibles los primeros o últimos caracteres.
+const medidor=document.createElement('canvas').getContext('2d');
+function fraccion(it,a,b){
+  medidor.font='100px '+(it.familia==='sans-serif'?'Helvetica, Arial, sans-serif':it.familia);
+  const ancho=t=>medidor.measureText(t).width, total=ancho(it.str);
+  if(!total) return [a/it.str.length,b/it.str.length];
+  return [ancho(it.str.slice(0,a))/total, ancho(it.str.slice(0,b))/total];
+}
+
+// Convierte un rango de caracteres en rectángulos (espacio viewport escala 1)
+function rectsDe(mapa,desde,hasta,vp){
+  const out=[];
+  for(const seg of mapa){
+    if(seg.fin<=desde||seg.ini>=hasta) continue;
+    const it=seg.it, len=it.str.length||1;
+    const a=Math.max(0,desde-seg.ini), b=Math.min(len,hasta-seg.ini);
+    if(b<=a) continue;
+    const w=it.width||0, h=it.height||Math.abs(it.transform[3])||10;
+    const f=fraccion(it,a,b), m=h*0.12; // margen para no dejar asomar un carácter
+    const x0=it.transform[4]+w*f[0]-(a>0?m:0);
+    const x1=it.transform[4]+w*f[1]+(b<len?m:0);
+    const yb=it.transform[5];
+    const p1=vp.convertToViewportPoint(x0,yb-h*0.28);
+    const p2=vp.convertToViewportPoint(x1,yb+h*1.02);
+    const X=Math.min(p1[0],p2[0]), Y=Math.min(p1[1],p2[1]);
+    const W=Math.abs(p2[0]-p1[0]), H=Math.abs(p2[1]-p1[1]);
+    if(W<0.5||H<0.5) continue;
+    out.push({x:X-1,y:Y-1,w:W+2,h:H+2});
+  }
+  return out;
+}
+
+/* ---------- interfaz ---------- */
+function pintarBarra(sinTexto){
+  const aviso = sinTexto>0
+    ? `<div class="note warn" style="margin:0;flex-basis:100%;">${sinTexto} página(s) sin texto extraíble — probablemente escaneadas. En esas páginas la detección automática no aplica: revíselas y marque a mano lo que deba suprimirse.</div>`
+    : '';
+  $('#work').innerHTML=`
+    <div class="bar">
+      <span class="fname">${esc(fileName)}.pdf</span>
+      <span class="prog">${doc.numPages} página(s)</span>
+      <label class="chk" style="margin-left:auto;">
+        <input type="checkbox" id="verMarcas" checked> Ver marcas
+      </label>
+      <button id="btnOtro">Cargar otro</button>
+      ${aviso}
+    </div>
+    <div class="note">
+      Arrastre el cursor sobre cualquier página para suprimir manualmente firmas, sellos, fotos de cédula u otros elementos que no sean texto. Haga clic sobre una marca para activarla o desactivarla.
+    </div>
+    <div id="pages"></div>`;
+  $('#btnOtro').onclick=()=>location.reload();
+  $('#verMarcas').onchange=e=>{
+    document.querySelectorAll('.ov').forEach(o=>o.style.visibility=e.target.checked?'visible':'hidden');
+  };
+}
+
+function pintarHits(){
+  const cont=$('#hits');
+  if(!hits.length&&!manuales.length){
+    cont.innerHTML='<div class="empty">No se detectaron datos sensibles por patrón.<br><br>Revise igualmente las páginas y marque a mano lo que corresponda.</div>';
+    stats(); return;
+  }
+  const grupos={};
+  hits.forEach(h=>{(grupos[h.tipo]=grupos[h.tipo]||[]).push(h);});
+  let html='';
+  for(const tipo in grupos){
+    const g=grupos[tipo];
+    html+=`<div class="group"><div class="group-head">${esc(tipo)}<span class="count">${g.length}</span></div>`;
+    g.forEach(h=>{
+      html+=`<div class="hit ${h.on?'':'off'}" data-uid="${h.uid}">
+        <input type="checkbox" ${h.on?'checked':''} data-uid="${h.uid}">
+        <div class="hit-txt">
+          <div class="hit-val">${esc(h.valor.length>62?h.valor.slice(0,62)+'…':h.valor)}</div>
+          <div class="hit-meta">Pág. ${h.pag} · <button class="jump" data-pag="${h.pag}">ver</button></div>
+        </div></div>`;
+    });
+    html+='</div>';
+  }
+  if(manuales.length){
+    html+=`<div class="group"><div class="group-head">Marcas manuales<span class="count">${manuales.length}</span></div>`;
+    manuales.forEach(m=>{
+      html+=`<div class="hit" data-uid="${m.uid}">
+        <input type="checkbox" checked data-uid="${m.uid}">
+        <div class="hit-txt">
+          <div class="hit-val">Área marcada a mano</div>
+          <div class="hit-meta">Pág. ${m.pag} · <button class="jump" data-pag="${m.pag}">ver</button>
+          · <button class="jump del" data-uid="${m.uid}">eliminar</button></div>
+        </div></div>`;
+    });
+    html+='</div>';
+  }
+  cont.innerHTML=html;
+
+  cont.querySelectorAll('input[type=checkbox]').forEach(cb=>{
+    cb.onchange=()=>{
+      const t=buscar(+cb.dataset.uid); if(!t) return;
+      t.on=cb.checked;
+      cb.closest('.hit').classList.toggle('off',!cb.checked);
+      document.querySelectorAll(`.rect[data-uid="${t.uid}"]`).forEach(r=>r.classList.toggle('off',!cb.checked));
+      stats();
+    };
+  });
+  cont.querySelectorAll('.jump').forEach(b=>{
+    b.onclick=()=>{
+      if(b.classList.contains('del')){
+        manuales=manuales.filter(m=>m.uid!==+b.dataset.uid);
+        const r=document.querySelector(`.rect[data-uid="${b.dataset.uid}"]`);
+        if(r) r.remove();
+        pintarHits(); return;
+      }
+      const el=document.getElementById('pg'+b.dataset.pag);
+      if(el) el.scrollIntoView({behavior:'smooth',block:'start'});
+    };
+  });
+  stats();
+}
+
+function buscar(uid){ return hits.find(h=>h.uid===uid)||manuales.find(m=>m.uid===uid); }
+function activos(){ return [...hits.filter(h=>h.on),...manuales.filter(m=>m.on!==false)]; }
+function stats(){
+  $('#nTotal').textContent=hits.length;
+  $('#nOn').textContent=activos().length;
+  $('#nMan').textContent=manuales.length;
+}
+$('#allOn').onclick=()=>{hits.forEach(h=>h.on=true);pintarHits();sincronizarRects();};
+$('#allOff').onclick=()=>{hits.forEach(h=>h.on=false);pintarHits();sincronizarRects();};
+function sincronizarRects(){
+  document.querySelectorAll('.rect').forEach(r=>{
+    const t=buscar(+r.dataset.uid);
+    if(t) r.classList.toggle('off',t.on===false);
+  });
+}
+
+/* ---------- render de páginas ---------- */
+async function pintarPaginas(){
+  const cont=$('#pages');
+  const anchoDisp=Math.min(880,(cont.clientWidth||908)-28) /* menos el relleno de .pg: si no, las marcas se desalinean */;
+  for(const P of paginas){
+    const escala=anchoDisp/P.w;
+    const dpr=Math.min(2,window.devicePixelRatio||1);
+    const vp=P.page.getViewport({scale:escala*dpr});
+    const cv=document.createElement('canvas');
+    cv.width=vp.width; cv.height=vp.height;
+    cv.style.width=(P.w*escala)+'px'; cv.style.height=(P.h*escala)+'px';
+    await P.page.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
+
+    const box=document.createElement('div');
+    box.className='pg'; box.id='pg'+P.num;
+    box.innerHTML=`<div class="pg-label">Página ${P.num} de ${doc.numPages}</div>`;
+    const wrap=document.createElement('div');
+    wrap.className='canvas-wrap';
+    wrap.style.width=(P.w*escala)+'px';
+    wrap.appendChild(cv);
+    const ov=document.createElement('div'); ov.className='ov'; ov.dataset.pag=P.num;
+    wrap.appendChild(ov);
+    box.appendChild(wrap); cont.appendChild(box);
+    P.escala=escala; P.ov=ov;
+
+    hits.filter(h=>h.pag===P.num).forEach(h=>h.rects.forEach(r=>dibujar(ov,r,escala,h,'')));
+    dibujable(ov,P);
+  }
+}
+
+function dibujar(ov,r,escala,obj,clase){
+  const d=document.createElement('div');
+  d.className='rect '+clase+(obj.on===false?' off':'');
+  d.dataset.uid=obj.uid;
+  d.style.left=(r.x*escala)+'px'; d.style.top=(r.y*escala)+'px';
+  d.style.width=(r.w*escala)+'px'; d.style.height=(r.h*escala)+'px';
+  d.title=obj.tipo||'Marca manual';
+  d.onclick=ev=>{
+    ev.stopPropagation();
+    const t=buscar(+d.dataset.uid); if(!t) return;
+    t.on=t.on===false;
+    pintarHits(); sincronizarRects();
+  };
+  ov.appendChild(d);
+}
+
+function dibujable(ov,P){
+  let ini=null,tmp=null;
+  ov.onmousedown=e=>{
+    if(e.target!==ov) return;
+    const b=ov.getBoundingClientRect();
+    ini={x:e.clientX-b.left,y:e.clientY-b.top};
+    tmp=document.createElement('div'); tmp.className='drawing'; ov.appendChild(tmp);
+  };
+  ov.onmousemove=e=>{
+    if(!ini) return;
+    const b=ov.getBoundingClientRect();
+    const x=e.clientX-b.left, y=e.clientY-b.top;
+    tmp.style.left=Math.min(ini.x,x)+'px'; tmp.style.top=Math.min(ini.y,y)+'px';
+    tmp.style.width=Math.abs(x-ini.x)+'px'; tmp.style.height=Math.abs(y-ini.y)+'px';
+  };
+  ov.onmouseup=e=>{
+    if(!ini) return;
+    const b=ov.getBoundingClientRect();
+    const x=e.clientX-b.left, y=e.clientY-b.top;
+    const X=Math.min(ini.x,x),Y=Math.min(ini.y,y),W=Math.abs(x-ini.x),H=Math.abs(y-ini.y);
+    tmp.remove(); ini=null; tmp=null;
+    if(W<6||H<6) return;
+    const m={uid:++uidc,pag:P.num,tipo:'Marca manual',regla:'manual',valor:'(área gráfica)',
+             rects:[{x:X/P.escala,y:Y/P.escala,w:W/P.escala,h:H/P.escala}],on:true};
+    manuales.push(m);
+    dibujar(ov,m.rects[0],P.escala,m,'manual');
+    pintarHits();
+  };
+}
+
+/* ---------- exportación ---------- */
+function sello(){
+  const d=new Date(),z=n=>String(n).padStart(2,'0');
+  return `${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}`;
+}
+function enmascarar(v){
+  const s=String(v).trim();
+  if(s.length<=4) return '•'.repeat(s.length);
+  return s.slice(0,3)+'•'.repeat(Math.max(3,s.length-4))+s.slice(-1);
+}
+
+$('#btnPdf').onclick=async()=>{
+  const b=$('#btnPdf'), txt=b.textContent;
+  b.disabled=true; b.innerHTML='<span class="spin"></span> Generando…';
+  try{
+    const {jsPDF}=window.jspdf;
+    let pdf=null;
+    const ESC=2.2; // ~160 dpi
+    for(const P of paginas){
+      const vp=P.page.getViewport({scale:ESC});
+      const cv=document.createElement('canvas');
+      cv.width=vp.width; cv.height=vp.height;
+      const ctx=cv.getContext('2d');
+      ctx.fillStyle='#fff'; ctx.fillRect(0,0,cv.width,cv.height);
+      await P.page.render({canvasContext:ctx,viewport:vp}).promise;
+
+      // Quemar las supresiones sobre el mapa de bits: el texto deja de existir
+      ctx.fillStyle='#000';
+      activos().filter(h=>h.pag===P.num).forEach(h=>{
+        h.rects.forEach(r=>ctx.fillRect(r.x*ESC,r.y*ESC,r.w*ESC,r.h*ESC));
+      });
+
+      const img=cv.toDataURL('image/jpeg',0.9);
+      const orient=P.w>P.h?'landscape':'portrait';
+      if(!pdf) pdf=new jsPDF({unit:'pt',format:[P.w,P.h],orientation:orient});
+      else pdf.addPage([P.w,P.h],orient);
+      pdf.addImage(img,'JPEG',0,0,P.w,P.h);
+    }
+    pdf.setProperties({
+      title:'Oferta técnica — datos protegidos suprimidos (Ley 172-13)',
+      subject:'Documento depurado. Original conservado en el expediente.'
+    });
+    pdf.save(`Depurado_${fileName}_${sello()}.pdf`);
+  }catch(err){ alert('Error al generar el PDF: '+err.message); }
+  b.disabled=false; b.textContent=txt;
+};
+
+$('#btnXls').onclick=()=>{
+  const ahora=new Date().toLocaleString('es-DO');
+  const todos=[...hits,...manuales];
+  const filas=todos.map(h=>({
+    'Página':h.pag,
+    'Tipo de dato':h.tipo,
+    'Valor (enmascarado)':h.regla==='manual'?'(área gráfica)':h.regla==='civil'?'••••••':enmascarar(h.valor),
+    'Origen':h.regla==='manual'?'Manual':'Automático',
+    'Suprimido':(h.on===false?'No':'Sí')
+  })).sort((a,b)=>a['Página']-b['Página']);
+
+  const meta=[
+    ['REGISTRO DE SUPRESIÓN DE DATOS PROTEGIDOS'],
+    ['Ley No. 172-13 sobre Protección de Datos de Carácter Personal'],
+    [],
+    ['Documento de origen',fileName+'.pdf'],
+    ['Páginas',doc.numPages],
+    ['Fecha y hora del proceso',ahora],
+    ['Elementos detectados',hits.length],
+    ['Marcas manuales',manuales.length],
+    ['Elementos suprimidos',activos().length],
+    [],
+    ['Alcance','Supresión de datos sensibles de personas físicas. Los nombres, la profesión, la formación y el contenido técnico de la oferta se conservan.'],
+    ['Método','Supresión por rasterizado: el texto suprimido deja de existir en el archivo de salida; no es un tachado superpuesto.'],
+    ['Procesamiento','Local en el navegador. No hubo transferencia de datos a terceros.'],
+    ['Nota','El documento original se conserva íntegro en el expediente. Este registro enmascara los valores suprimidos para no reproducirlos.']
+  ];
+
+  const wb=XLSX.utils.book_new();
+  const h1=XLSX.utils.aoa_to_sheet(meta);
+  h1['!cols']=[{wch:26},{wch:92}];
+  XLSX.utils.book_append_sheet(wb,h1,'Acta');
+  const h2=XLSX.utils.json_to_sheet(filas.length?filas:[{'Página':'','Tipo de dato':'Sin elementos','Valor (enmascarado)':'','Origen':'','Suprimido':''}]);
+  h2['!cols']=[{wch:9},{wch:30},{wch:28},{wch:13},{wch:11}];
+  XLSX.utils.book_append_sheet(wb,h2,'Detalle');
+  XLSX.writeFile(wb,`Registro_Supresion_${fileName}_${sello()}.xlsx`);
+};
+
+/* ====================== Ejemplo de 1 clic (demo) ======================
+   Arma en el navegador una oferta técnica ficticia y la pasa por cargar(), igual que un PDF
+   propio. Personas, cédulas, teléfonos y cuentas son inventados. */
+function ofertaEjemplo(){
+  const D=window.DEMO_INSTITUCION||{}, inst=D.institucion||{};
+  const prov=(D.proveedores||[])[1]||{nombre:'Tecnologías Arrecife Azul, S.A.S.',rnc:'000-00002-2'};
+  const proceso=((D.codigos||{}).ejemplos||[])[1]||'INSEPI-CCC-CP-2026-0002';
+  const pdf=new window.jspdf.jsPDF({unit:'pt',format:'letter'});
+  const X=62, ANCHO=488; let y;
+  const encabezado=titulo=>{
+    pdf.setFillColor(58,125,123); pdf.rect(0,0,612,8,'F');
+    pdf.setFont('helvetica','bold').setFontSize(12).setTextColor(15,82,87).text(prov.nombre,X,44);
+    pdf.setFont('helvetica','normal').setFontSize(9).setTextColor(90).text('RNC '+prov.rnc+' · Oferta técnica · '+proceso,X,58);
+    pdf.setFont('helvetica','bold').setFontSize(14).setTextColor(30).text(titulo,X,96);
+    y=122;
+  };
+  const linea=t=>{pdf.setFont('helvetica','normal').setFontSize(10.5).setTextColor(30).text(t,X,y); y+=17;};
+  const parrafo=t=>{pdf.setFont('helvetica','normal').setFontSize(10.5).setTextColor(30);
+    pdf.splitTextToSize(t,ANCHO).forEach(l=>{pdf.text(l,X,y); y+=15;}); y+=8;};
+  const sub=t=>{y+=8; pdf.setFont('helvetica','bold').setFontSize(11).setTextColor(15,82,87).text(t,X,y); y+=18;};
+  const firma=(nombre,cargo)=>{
+    y+=42; pdf.setDrawColor(30,50,120).setLineWidth(1.2);
+    pdf.lines([[14,-26,22,-20,20,4],[6,14,16,-24,30,-12],[10,10,18,-14,44,2],[16,-8,26,6,40,-6]],X+8,y);
+    pdf.setDrawColor(120).setLineWidth(.6).line(X,y+10,X+210,y+10); y+=26; linea(nombre); linea(cargo);
+  };
+
+  encabezado('Carta de presentación de la oferta');
+  linea('Teléfono: 809-555-0100 · Correo: ofertas@arrecifeazul.demo');
+  linea('Av. del Arrecife núm. 22, Santo Domingo');
+  y+=8;
+  linea('Señores');
+  linea((inst.unidadCompras||'Departamento de Compras y Contrataciones')+' del '+(inst.siglas||'INSEPI'));
+  y+=8;
+  parrafo('Presentamos nuestra oferta técnica para la adquisición de equipos informáticos, proceso '+proceso+'. Incluye el personal propuesto, su experiencia y las declaraciones requeridas.');
+  sub('Datos del representante legal');
+  linea('Nombre: Leandro Ismael Quezada Montás');
+  linea('Cédula de identidad: 000-1234567-8');
+  linea('Estado civil: casado');
+  linea('Domicilio: Calle Las Caracolas núm. 14, Ensanche Marisol, tel. 829-555-0142');
+  linea('Correo personal: leandro.quezada@correo.demo');
+  y+=8;
+  parrafo('Los equipos cuentan con garantía de tres años en sitio, soporte técnico local y entrega en un plazo de 30 días calendario a partir de la orden de compra.');
+  firma('Leandro Ismael Quezada Montás','Gerente general');
+
+  pdf.addPage(); encabezado('Personal propuesto: gerente del proyecto');
+  linea('Nombre: Ing. Nerea Paola Santelises Ureña');
+  linea('Cédula: 00023456789');
+  linea('Pasaporte No. XX0012345');
+  linea('NSS: 01234567-8');
+  linea('Fecha de nacimiento: 14 de marzo de 1985');
+  linea('Lugar de nacimiento: Puerto Marisol');
+  linea('Estado civil: soltera');
+  linea('Dirección residencial: Residencial Brisas del Coral, Apto. 3-B');
+  linea('Celular: (849) 555-0177');
+  linea('Correo: nerea.santelises@correo.demo');
+  sub('Formación');
+  linea('Ingeniería en Sistemas, Universidad del Litoral (2008)');
+  linea('Maestría en Gestión de Proyectos, Universidad del Litoral (2013)');
+  sub('Experiencia');
+  parrafo('Quince años dirigiendo renovaciones de plataforma tecnológica. Coordinó la entrega e instalación de 1,200 estaciones de trabajo en catorce localidades, con migración de datos y capacitación a usuarios.');
+
+  pdf.addPage(); encabezado('Personal propuesto: técnico de soporte');
+  linea('Nombre: Téc. Joel Amaury Batista Corcino');
+  linea('Cédula: 000-3456789-0');
+  linea('Nacido el 2 de julio de 1992 en Loma Serena');
+  linea('Teléfono: 809 555 0163');
+  linea('Cuenta de ahorros núm. 9600-123456-7 (para pago de viáticos)');
+  sub('Experiencia');
+  linea('2019-2025: soporte en sitio de 300 equipos.');
+  linea('2017-2019: cableado estructurado del');
+  linea('Edificio Administrativo Bahía Clara, 6 niveles y 240 puntos de red.');
+  sub('Declaración');
+  parrafo('Yo, Joel Amaury Batista Corcino, portador de la cédula 000-3456789-0, acepto formar parte del equipo propuesto y declaro que la información suministrada es verdadera.');
+  firma('Joel Amaury Batista Corcino','Técnico de soporte');
+
+  // Página 4: imagen sin texto, como un escaneo
+  const cv=document.createElement('canvas'); cv.width=1224; cv.height=1584;
+  const g=cv.getContext('2d');
+  g.fillStyle='#f7f6f2'; g.fillRect(0,0,1224,1584);
+  g.fillStyle='#333'; g.font='bold 34px Arial'; g.fillText('Anexo: copia de documento de identidad (escaneada)',124,190);
+  g.save(); g.translate(220,330); g.rotate(-0.015);
+  g.fillStyle='#dfe9e6'; g.strokeStyle='#7d9a96'; g.lineWidth=4; g.fillRect(0,0,780,480); g.strokeRect(0,0,780,480);
+  g.fillStyle='#0F5257'; g.font='bold 30px Arial'; g.fillText('DOCUMENTO DE MUESTRA · SIN VALIDEZ',40,58);
+  g.fillStyle='#b9c9c6'; g.fillRect(40,100,220,280);
+  g.fillStyle='#8aa19d'; g.beginPath(); g.arc(150,200,54,0,7); g.fill();
+  g.beginPath(); g.ellipse(150,380,92,96,0,Math.PI,0); g.fill();
+  g.fillStyle='#222'; g.font='28px Arial';
+  ['Núm. 000-3456789-0','JOEL AMAURY','BATISTA CORCINO','Nac.: 02/07/1992','Loma Serena'].forEach((t,i)=>g.fillText(t,300,140+i*56));
+  g.restore();
+  pdf.addPage(); pdf.addImage(cv.toDataURL('image/jpeg',.85),'JPEG',0,0,612,792);
+
+  pdf.setProperties({title:'Oferta técnica ficticia (demo)'});
+  return new File([pdf.output('blob')],'oferta_tecnica_arrecife_azul_demo.pdf',{type:'application/pdf'});
+}
+$('#cc-ejemplo').onclick=async()=>{
+  const b=$('#cc-ejemplo'); b.disabled=true;
+  try{ await cargar(ofertaEjemplo()); }
+  catch(err){ alert('No se pudo cargar el ejemplo: '+err.message); }
+  b.disabled=false;
+};
+</script>
+<script>
+/* Recorrido: ?ejemplo=1 carga el ejemplo al abrir; ?recorrido=N agrega el enlace de vuelta al paso N. */
+(function(){
+  var q = new URLSearchParams(location.search), paso = q.get('recorrido');
+  if (paso && /^\d{1,2}$/.test(paso)) {
+    var bar = document.querySelector('.cc-demo-bar');
+    if (bar) {
+      var a = document.createElement('a');
+      a.className = 'cc-brand'; a.href = '../../recorrido/#paso-' + paso;
+      a.textContent = '↩ Volver al recorrido (paso ' + paso + ')';
+      a.style.marginLeft = '10px';
+      var ref = bar.querySelector('.cc-brand');
+      bar.insertBefore(a, ref ? ref.nextSibling : bar.firstChild);
+    }
+  }
+  if (q.get('ejemplo') === '1') {
+    window.addEventListener('load', function(){
+      setTimeout(function(){ var b = document.getElementById('cc-ejemplo'); if (b) b.click(); }, 400);
+    });
+  }
+})();
+</script>
+</body>
+</html>
