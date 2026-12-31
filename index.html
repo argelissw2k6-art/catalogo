@@ -44,6 +44,8 @@
   .card.auto { border-left:4px solid var(--accent2); }
   .card.negocio { flex-direction:row; flex-wrap:wrap; gap:20px; align-items:center; }
   .card.negocio > div { flex:1 1 300px; min-width:0; }
+  .card.negocio .entrada { margin:12px 0 0; }
+  .card.negocio .entrada a { color:var(--accent); }
   .card.negocio img { flex:1 1 380px; min-width:0; width:100%; max-width:560px; height:auto; border:1px solid var(--line); border-radius:6px; }
   footer { padding-top:24px; padding-bottom:48px; color:var(--muted); font-size:.85rem; border-top:1px solid var(--line); }
 </style>
@@ -362,6 +364,7 @@
           <p>El cliente pide su cotización desde un enlace o un código QR, y la solicitud le llega al equipo de ventas con un responsable asignado por turno.</p>
           <dl><dt>Para quién</dt><dd>Ferreterías y otros negocios que cotizan por WhatsApp o en mostrador</dd><dt>Incluye</dt><dd>Solicitudes, pedidos, clientes, artículos, chat del equipo y tablero</dd><dt>Ahorra</dt><dd>Solicitudes perdidas entre mensajes y clientes esperando sin que nadie los atienda.</dd></dl>
           <div class="pie-card"><span class="badge lista">Demo disponible</span><a class="abrir" href="https://crm-compartido.pages.dev/pedir/el-faro" target="_blank" rel="noopener">Abrir formulario del cliente</a></div>
+          <p class="entrada"><a href="https://crm-compartido.pages.dev/" target="_blank" rel="noopener">Entrada del equipo</a> (pide usuario y clave)</p>
         </div>
         <img src="imagenes/crm-solicitudes.png" width="1200" height="558" loading="lazy" alt="Pantalla del equipo con dos solicitudes de ejemplo: una atrasada y una nueva, cada una con su responsable y botones para tomarla o responder por WhatsApp.">
       </article>
