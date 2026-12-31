@@ -42,6 +42,9 @@
   .card dd { margin:0; color:var(--muted); }
   .card dd a { color:var(--accent); }
   .card.auto { border-left:4px solid var(--accent2); }
+  .card.negocio { flex-direction:row; flex-wrap:wrap; gap:20px; align-items:center; }
+  .card.negocio > div { flex:1 1 300px; min-width:0; }
+  .card.negocio img { flex:1 1 380px; min-width:0; width:100%; max-width:560px; height:auto; border:1px solid var(--line); border-radius:6px; }
   footer { padding-top:24px; padding-bottom:48px; color:var(--muted); font-size:.85rem; border-top:1px solid var(--line); }
 </style>
 </head>
@@ -61,6 +64,7 @@
       <a href="#convertidor">Convertidores</a>
       <a href="#verificador">Verificadores</a>
       <a href="#automatizacion">Automatizaciones</a>
+      <a href="#negocios">Soluciones para negocios</a>
     </nav>
   </header>
   <main>
@@ -348,6 +352,19 @@
           <span class="badge">Power Automate + Lista</span>
         </article>
       </div>
+    </section>
+    <section id="negocios">
+      <h2>Soluciones para negocios</h2>
+      <p class="sub">Fuera de las compras públicas: sistemas para empresas privadas. La demostración usa una ferretería inventada, El Faro.</p>
+      <article class="card negocio" data-cat="negocios">
+        <div>
+          <h3>CRM de Cotizaciones y Pedidos</h3>
+          <p>El cliente pide su cotización desde un enlace o un código QR, y la solicitud le llega al equipo de ventas con un responsable asignado por turno.</p>
+          <dl><dt>Para quién</dt><dd>Ferreterías y otros negocios que cotizan por WhatsApp o en mostrador</dd><dt>Incluye</dt><dd>Solicitudes, pedidos, clientes, artículos, chat del equipo y tablero</dd><dt>Ahorra</dt><dd>Solicitudes perdidas entre mensajes y clientes esperando sin que nadie los atienda.</dd></dl>
+          <div class="pie-card"><span class="badge lista">Demo disponible</span><a class="abrir" href="https://crm-compartido.pages.dev/pedir/el-faro" target="_blank" rel="noopener">Abrir formulario del cliente</a></div>
+        </div>
+        <img src="imagenes/crm-solicitudes.png" width="1200" height="558" loading="lazy" alt="Pantalla del equipo con dos solicitudes de ejemplo: una atrasada y una nueva, cada una con su responsable y botones para tomarla o responder por WhatsApp.">
+      </article>
     </section>
   </main>
   <footer>Compras en Claro · Versión de demostración. El INSEPI es una institución ficticia; no contiene datos reales.</footer>
